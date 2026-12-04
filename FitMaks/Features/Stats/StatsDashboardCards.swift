@@ -132,11 +132,14 @@ struct StatsHeroScoreCard: View {
                                 Color(red: 244/255, green: 225/255, blue: 136/255),
                                 Color(red: 213/255, green: 222/255, blue: 242/255)
                             ]
-                            : [
-                                Color.neonGreen,
-                                Color.fitYellow.opacity(0.92),
-                                Color.neonCyan.opacity(0.78)
-                            ],
+                            : (AppTheme.current == .forge
+                                // metal at forging heat, straw to orange; no cold colour in the hot card
+                                ? [ForgeHeat.heat[3], Color.neonGreen, Color.neonGreen.opacity(0.9)]
+                                : [
+                                    Color.neonGreen,
+                                    Color.fitYellow.opacity(0.92),
+                                    Color.neonCyan.opacity(0.78)
+                                ]),
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
@@ -419,19 +422,31 @@ struct StatsCalorieBalanceRow: View {
             }
 
             GeometryReader { proxy in
+                let forge = AppTheme.current == .forge
+                let width = proxy.size.width
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.appBorder)
+                        .fill(forge ? Color.appText.opacity(0.08) : Color.appBorder)
 
-                    Capsule()
-                        .fill(statusColor.opacity(hasFood ? 0.95 : 0.22))
-                        .frame(width: hasFood ? max(CGFloat(8), proxy.size.width * CGFloat(fillRatio)) : 8)
+                    if forge && hasFood && !isOver && !isGrace {
+                        // a day under target is a bar of metal heated as far as the day was eaten
+                        Capsule()
+                            .fill(LinearGradient(colors: ForgeHeat.heat, startPoint: .leading, endPoint: .trailing))
+                            .frame(width: width)
+                            .mask(alignment: .leading) {
+                                Capsule().frame(width: max(CGFloat(4), width * CGFloat(fillRatio)))
+                            }
+                    } else {
+                        Capsule()
+                            .fill(statusColor.opacity(hasFood ? 0.95 : 0.22))
+                            .frame(width: hasFood ? max(CGFloat(forge ? 4 : 8), width * CGFloat(fillRatio)) : (forge ? 4 : 8))
+                    }
                 }
             }
-            .frame(height: 8)
+            .frame(height: AppTheme.current == .forge ? 4 : 8)
         }
         .padding(11)
         .background(RoundedRectangle(cornerRadius: 17).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(statusColor.opacity(hasFood ? 0.22 : 0.10), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(AppTheme.current == .forge ? Color.appBorder : statusColor.opacity(hasFood ? 0.22 : 0.10), lineWidth: 1))
     }
 }

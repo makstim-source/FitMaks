@@ -68,9 +68,9 @@ extension MyFoodView {
             tabButton(title: "Meals", emoji: "🍲", index: 1, color: .fitOrange)
             tabButton(title: "Shopping", emoji: "🛒", index: 2, color: .fitPurple)
         }
-        .padding(6)
-        .background(Capsule().fill(themeChromeGradient()))
-        .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
+        .padding(AppTheme.current == .forge ? 0 : 6)
+        .background(Capsule().fill(AppTheme.current == .forge ? AnyShapeStyle(Color.clear) : AnyShapeStyle(themeChromeGradient())))
+        .overlay(Capsule().stroke(AppTheme.current == .forge ? Color.clear : Color.appBorder, lineWidth: 1))
         .padding(.horizontal, 18)
         .padding(.bottom, 12)
     }
@@ -84,6 +84,10 @@ extension MyFoodView {
                 selectedMealCategory = nil
             }
         } label: {
+            if AppTheme.current == .forge {
+                // same control as the day mode on Home: symbols instead of emoji, the open tab lit in its colour
+                ForgeModeLabel(systemName: forgeTabSymbol(index), title: title, accent: color, isSelected: currentTab == index)
+            } else {
             HStack(spacing: 5) {
                 Text(emoji)
                 Text(title)
@@ -99,8 +103,17 @@ extension MyFoodView {
                         : AnyShapeStyle(Color.clear)
                 )
             )
+            }
         }
         .buttonStyle(.plain)
+    }
+
+    private func forgeTabSymbol(_ index: Int) -> String {
+        switch index {
+        case 0: return "snowflake"
+        case 1: return "fork.knife"
+        default: return "cart.fill"
+        }
     }
 
     func libraryCount(title: String, value: Int, color: Color) -> some View {
@@ -165,7 +178,7 @@ extension MyFoodView {
             HStack(spacing: 8) {
                 foodActionButton(title: "Ideas", systemName: "sparkles", color: .neonCyan, isLoading: isGeneratingRecipe, action: cookSomething)
                     .disabled(isGeneratingRecipe)
-                foodActionButton(title: "Add", systemName: "plus", color: .neonCyan) { isShowingSourceDialog = true }
+                foodActionButton(title: "Add", systemName: "plus", color: .neonCyan, hot: true) { isShowingSourceDialog = true }
                 foodActionButton(title: "Receipt", systemName: "doc.text.viewfinder", color: .fitPurple) { isShowingReceiptSourceDialog = true }
             }
             .padding(.horizontal, 18)
@@ -220,7 +233,7 @@ extension MyFoodView {
             mealBuildBar
         } else if !isSelectionMode {
             HStack(spacing: 8) {
-                foodActionButton(title: "Add Meal", systemName: "plus", color: .fitOrange) { isShowingSourceDialog = true }
+                foodActionButton(title: "Add Meal", systemName: "plus", color: .fitOrange, hot: true) { isShowingSourceDialog = true }
                 foodActionButton(title: "Build from Fridge", systemName: "square.stack.3d.up", color: .fitOrange) {
                     withAnimation(.spring()) { isBuildingMeal = true; currentTab = 0 }
                 }
@@ -629,12 +642,14 @@ extension MyFoodView {
         }
     }
 
-    func foodActionButton(title: String, systemName: String, color: Color, isLoading: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    /// Forge: steel buttons, and only the main one of each tab (`hot`) glows.
+    func foodActionButton(title: String, systemName: String, color: Color, isLoading: Bool = false, hot: Bool = false, action: @escaping () -> Void) -> some View {
+        let forge = AppTheme.current == .forge
+        return Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {
                     Circle()
-                        .fill(color)
+                        .fill(forge ? (hot ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(Color.appText.opacity(0.10))) : AnyShapeStyle(color))
                         .frame(width: 32, height: 32)
 
                     if isLoading {
@@ -643,7 +658,7 @@ extension MyFoodView {
                     } else {
                         Image(systemName: systemName)
                             .font(.system(size: 13, weight: .black))
-                            .foregroundColor(.appAccentText)
+                            .foregroundColor(forge && !hot ? .appText : .appAccentText)
                     }
                 }
 
@@ -660,7 +675,7 @@ extension MyFoodView {
             .background(
                 Capsule()
                     .fill(themeChromeGradient())
-                    .overlay(Capsule().stroke(color.opacity(0.22), lineWidth: 1))
+                    .overlay(Capsule().stroke(forge ? (hot ? Color.neonGreen.opacity(0.45) : Color.appBorder) : color.opacity(0.22), lineWidth: 1))
             )
         }
         .buttonStyle(.plain)

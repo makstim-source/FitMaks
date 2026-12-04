@@ -188,15 +188,16 @@ extension ProfileView {
                         selectedWeightRange = range
                     }
                 } label: {
+                    let forge = AppTheme.current == .forge
                     Text(range.title)
-                        .font(.caption)
+                        .font(forge ? .system(size: 10, weight: .heavy) : .caption)
                         .fontWeight(.heavy)
-                        .foregroundColor(selectedWeightRange == range ? .appAccentText : .appText)
+                        .foregroundColor(selectedWeightRange == range ? (forge ? .appText : .appAccentText) : (forge ? .appMuted : .appText))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, forge ? 6 : 10)
                         .background(
                             Capsule()
-                                .fill(selectedWeightRange == range ? Color.neonGreen : Color.appSurface)
+                                .fill(selectedWeightRange == range ? (forge ? Color.neonGreen.opacity(0.18) : Color.neonGreen) : Color.appSurface)
                         )
                         .overlay(
                             Capsule()
@@ -815,11 +816,12 @@ extension ProfileView {
             Button(role: .destructive) {
                 deleteBodyMetric(entry)
             } label: {
+                // Forge: red only when something is wrong, not on every row of the history
                 Image(systemName: "trash.fill")
-                    .font(.system(size: 13, weight: .black))
-                    .foregroundColor(.fitRed)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.fitRed.opacity(0.12)))
+                    .font(.system(size: AppTheme.current == .forge ? 12 : 13, weight: .black))
+                    .foregroundColor(AppTheme.current == .forge ? .appMuted : .fitRed)
+                    .frame(width: AppTheme.current == .forge ? 30 : 36, height: AppTheme.current == .forge ? 30 : 36)
+                    .background(Circle().fill(AppTheme.current == .forge ? Color.appText.opacity(0.06) : Color.fitRed.opacity(0.12)))
             }
             .buttonStyle(.plain)
         }

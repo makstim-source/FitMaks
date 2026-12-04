@@ -206,21 +206,24 @@ struct AIChatEditView: View {
                             .background(
                                 Capsule()
                                     .fill(
-                                        LinearGradient(
-                                            colors: [
-                                                Color.neonCyan.opacity(0.94),
-                                                Color.neonCyan.opacity(0.78)
-                                            ],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
+                                        // Forge: the screen's one main action is hot metal, like "+" on Home
+                                        AppTheme.current == .forge
+                                            ? themePrimaryButtonGradient()
+                                            : LinearGradient(
+                                                colors: [
+                                                    Color.neonCyan.opacity(0.94),
+                                                    Color.neonCyan.opacity(0.78)
+                                                ],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
                                     )
                             )
                             .overlay(
                                 Capsule()
                                     .stroke(Color.white.opacity(0.12), lineWidth: 1)
                             )
-                            .shadow(color: Color.neonCyan.opacity(0.18), radius: 12, x: 0, y: 6)
+                            .shadow(color: (AppTheme.current == .forge ? Color.neonGreen : Color.neonCyan).opacity(AppTheme.current == .forge ? 0.35 : 0.18), radius: 12, x: 0, y: 6)
                         }
                         .buttonStyle(.plain)
                     }

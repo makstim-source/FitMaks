@@ -47,7 +47,7 @@ struct NewEntrySheet: View {
 
             newEntrySection("CAPTURE FOOD", color: .fitOrange) {
                 HStack(spacing: 10) {
-                    newEntryButton("Camera", icon: "camera.fill", color: .neonGreen, action: onCamera)
+                    newEntryButton("Camera", icon: "camera.fill", color: .neonGreen, hot: true, action: onCamera)
                     newEntryButton("Library", icon: "photo.on.rectangle", color: .fitOrange, action: onLibrary)
                     newEntryButton("Type Food", icon: "pencil", color: .fitPurple, action: onTypeText)
                 }
@@ -114,9 +114,9 @@ struct NewEntrySheet: View {
                     .tracking(1.4)
 
                 Capsule()
-                    .fill(color.opacity(0.82))
+                    .fill(AppTheme.current == .forge ? Color.appBorder : color.opacity(0.82))
                     .frame(width: 58, height: 2)
-                    .shadow(color: color.opacity(0.35), radius: 6)
+                    .shadow(color: AppTheme.current == .forge ? .clear : color.opacity(0.35), radius: 6)
             }
             .padding(.bottom, 1)
 
@@ -124,31 +124,37 @@ struct NewEntrySheet: View {
         }
     }
 
-    private func newEntryButton(_ title: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    /// Forge keeps these tiles in steel and lights only the most used one (`hot`), so the eye finds it first.
+    private func newEntryButton(_ title: String, icon: String, color: Color, hot: Bool = false, action: @escaping () -> Void) -> some View {
+        let forge = AppTheme.current == .forge
+        let color = forge ? (hot ? Color.neonGreen : Color.appMuted) : color
+        let iconColor = forge ? (hot ? Color.appAccentText : Color.appText.opacity(0.9)) : color
+        return Button(action: action) {
             VStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(
-                        LinearGradient(
-                            colors: [
-                                color.opacity(isLightAppTheme() ? 0.18 : 0.24),
-                                Color.appSurface.opacity(isLightAppTheme() ? 0.95 : 0.58)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
+                        forge && hot
+                            ? themePrimaryButtonGradient()
+                            : LinearGradient(
+                                colors: [
+                                    color.opacity(isLightAppTheme() ? 0.18 : 0.24),
+                                    Color.appSurface.opacity(isLightAppTheme() ? 0.95 : 0.58)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
                     )
                     .frame(width: 48, height: 48)
                     .overlay(
                         Image(systemName: icon)
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(color)
+                            .foregroundColor(iconColor)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
                             .stroke(color.opacity(isLightAppTheme() ? 0.24 : 0.34), lineWidth: 1)
                     )
-                    .shadow(color: color.opacity(isLightAppTheme() ? 0.10 : 0.22), radius: 9, x: 0, y: 5)
+                    .shadow(color: color.opacity(isLightAppTheme() ? 0.10 : (forge && hot ? 0.5 : 0.22)), radius: 9, x: 0, y: 5)
 
                 Text(title)
                     .font(.system(size: 10, weight: .heavy))
@@ -178,7 +184,7 @@ struct NewEntrySheet: View {
             )
             .overlay(alignment: .top) {
                 Capsule()
-                    .fill(color.opacity(0.55))
+                    .fill(forge && !hot ? Color.clear : color.opacity(0.55))
                     .frame(width: 28, height: 2)
                     .offset(y: 1)
             }

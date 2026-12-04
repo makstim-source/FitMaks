@@ -702,6 +702,9 @@ struct ContentView: View {
                         }
                     } label: {
                         let isSelected = currentDayMode.includes(mode)
+                        if AppTheme.current == .forge {
+                            ForgeModeLabel(systemName: forgeModeSymbol(mode), title: viewModel.modeLabel(mode), accent: accentColor, isSelected: isSelected)
+                        } else {
                         HStack(spacing: 5) {
                             Text(mode.emoji)
                                 .font(.system(size: 14))
@@ -729,6 +732,7 @@ struct ContentView: View {
                             RoundedRectangle(cornerRadius: 13)
                                 .stroke(isSelected ? accentColor.opacity(0.35) : Color.appBorder, lineWidth: 1)
                         )
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -771,6 +775,14 @@ struct ContentView: View {
         let cal = Calendar.current
         let date = viewModel.selectedDate
         return (cal.isDateInToday(date) || cal.isDateInTomorrow(date)) && viewModel.setupIndex[DateFormatter.yyyyMMdd.string(from: date)] == nil
+    }
+
+    private func forgeModeSymbol(_ mode: DayMode) -> String {
+        switch mode {
+        case .chill: return "moon.zzz.fill"
+        case .cardio: return "figure.run"
+        case .gym, .cardioGym: return "dumbbell.fill"
+        }
     }
 
     private func modeAccentColor(_ mode: DayMode, iphoneGlass: Bool) -> Color {
@@ -820,7 +832,7 @@ struct ContentView: View {
             .padding(.horizontal, 3)
 
             ScrollView(showsIndicators: true) {
-                LazyVStack(spacing: 10) {
+                LazyVStack(spacing: AppTheme.current == .forge ? 0 : 10) {
                     ForEach(visibleProcessingItems) { item in HomeProcessingRow(item: item) }
 
                     if dailyFeed.isEmpty && visibleProcessingItems.isEmpty {
@@ -854,7 +866,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 24)
-                .fill(themeCardGradient())
+                .fill(AppTheme.current == .forge ? AnyShapeStyle(ForgeHeat.plate) : AnyShapeStyle(themeCardGradient()))
                 .overlay(
                     RoundedRectangle(cornerRadius: 24)
                         .stroke(Color.appBorder, lineWidth: 1)

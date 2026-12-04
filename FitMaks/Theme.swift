@@ -432,6 +432,8 @@ enum ForgeHeat {
     static let temper: [Color] = [Color(red: 84/255, green: 58/255, blue: 139/255), Color(red: 86/255, green: 113/255, blue: 216/255), Color(red: 131/255, green: 192/255, blue: 255/255), Color(red: 194/255, green: 231/255, blue: 254/255)]
     /// copper patina: dark -> verdigris -> pale
     static let patina: [Color] = [Color(red: 25/255, green: 100/255, blue: 102/255), Color(red: 56/255, green: 166/255, blue: 153/255), Color(red: 108/255, green: 228/255, blue: 194/255), Color(red: 199/255, green: 249/255, blue: 225/255)]
+    /// the opaque steel the diary list sits on (the "elevated" colour without transparency), so rows blend into it
+    static let plate = Color(red: 18/255, green: 21/255, blue: 25/255)
     /// a few fixed sparks in the glow behind the header (points from the screen centre)
     static let sparks: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double)] = [
         (-150, -372, 2.5, 0.75), (-96, -398, 2, 0.55), (-40, -360, 3, 0.80), (58, -404, 2, 0.60),

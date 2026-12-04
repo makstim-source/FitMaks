@@ -217,6 +217,44 @@ struct ForgeHeatBar: View {
     }
 }
 
+struct ForgeModeLabel: View {
+    var systemName: String
+    var title: String
+    var accent: Color
+    var isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemName)
+                .font(.system(size: 12, weight: .black))
+                .foregroundColor(isSelected ? accent : .appMuted)
+            Text(title.uppercased())
+                .font(.system(size: 9, weight: .heavy))
+                .tracking(0.8)
+                .foregroundColor(isSelected ? .appText : .appMuted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(isSelected ? accent.opacity(0.16) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(isSelected ? accent.opacity(0.55) : Color.appBorder, lineWidth: 1)
+        )
+        .overlay(alignment: .bottom) {
+            if isSelected {
+                Capsule()
+                    .fill(accent)
+                    .frame(width: 22, height: 3)
+                    .shadow(color: accent.opacity(0.9), radius: 4)
+                    .offset(y: 1.5)
+            }
+        }
+    }
+}
+
 enum ForgeFormat {
     /// 5000 -> "5 000", 2400 -> "2 400"
     static func thousands(_ value: Double) -> String {

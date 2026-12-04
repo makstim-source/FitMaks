@@ -5,6 +5,10 @@ struct HomeFoodRow: View {
     @State private var thumbnail: UIImage?
 
     var body: some View {
+        if AppTheme.current == .forge { forgeBody } else { standardBody }
+    }
+
+    @ViewBuilder private var standardBody: some View {
         HStack(spacing: 10) {
             if let image = thumbnail {
                 Image(uiImage: image)
@@ -79,6 +83,10 @@ struct HomeTrainingRow: View {
     @State private var thumbnail: UIImage?
 
     var body: some View {
+        if AppTheme.current == .forge { forgeBody } else { standardBody }
+    }
+
+    @ViewBuilder private var standardBody: some View {
         HStack(spacing: 10) {
             if let image = thumbnail {
                 Image(uiImage: image)
@@ -391,3 +399,155 @@ private extension Array {
         indices.contains(index) ? self[index] : nil
     }
 }
+
+
+// MARK: - Forge rows: one list on one plate, hairlines between rows, calories set like a price on the right
+
+private struct ForgeMacroTag: View {
+    var systemName: String
+    var value: Double
+    var color: Color
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: systemName)
+                .font(.system(size: 8, weight: .black))
+                .foregroundColor(color)
+            Text("\(Int(value))g")
+                .font(.system(size: 10, weight: .heavy))
+                .monospacedDigit()
+                .foregroundColor(.appText.opacity(0.72))
+        }
+    }
+}
+
+private struct ForgeRowFigure: View {
+    var value: String
+    var color: Color
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            Text(value)
+                .font(.system(size: 19, weight: .black))
+                .monospacedDigit()
+                .foregroundColor(color)
+            Text("KCAL")
+                .font(.system(size: 7, weight: .heavy))
+                .tracking(0.9)
+                .foregroundColor(.appMuted)
+        }
+    }
+}
+
+extension HomeFoodRow {
+    fileprivate var forgeBody: some View {
+        HStack(spacing: 12) {
+            Group {
+                if let image = thumbnail {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        Color.appSurface
+                        Image(systemName: "fork.knife")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(.appMuted)
+                    }
+                }
+            }
+            .frame(width: 46, height: 46)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.appBorder, lineWidth: 1))
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(shortFoodName(entry.name, maxChars: 26))
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundColor(.appText)
+                    .lineLimit(1)
+
+                HStack(spacing: 9) {
+                    ForgeMacroTag(systemName: "drop.fill", value: entry.protein, color: .neonCyan)
+                    ForgeMacroTag(systemName: "leaf.fill", value: entry.carbs, color: .fitOrange)
+                    ForgeMacroTag(systemName: "circle.inset.filled", value: entry.fat, color: .fitYellow)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            ForgeRowFigure(value: "\(Int(entry.calories))", color: .neonGreen)
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 4)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.appBorder).frame(height: 1)
+        }
+        .task(id: entry.id) {
+            let id = entry.id.uuidString
+            ImageCache.shared.loadThumbnailAsync(for: id, data: { [entry] in entry.imageData.isEmpty ? nil : entry.imageData }, size: 50) { thumb in
+                self.thumbnail = thumb
+            }
+        }
+    }
+}
+
+extension HomeTrainingRow {
+    fileprivate var forgeBody: some View {
+        HStack(spacing: 12) {
+            Group {
+                if let image = thumbnail {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        Color.neonCyan.opacity(0.14)
+                        Image(systemName: "figure.run")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundColor(.neonCyan)
+                    }
+                }
+            }
+            .frame(width: 46, height: 46)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.neonCyan.opacity(0.3), lineWidth: 1))
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(entry.name)
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundColor(.appText)
+                    .lineLimit(1)
+
+                Text(forgeDetails)
+                    .font(.system(size: 10, weight: .heavy))
+                    .foregroundColor(.appMuted)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 6)
+
+            ForgeRowFigure(value: "\u{2212}\(Int(entry.caloriesBurned))", color: .neonCyan)
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 4)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.appBorder).frame(height: 1)
+        }
+        .task(id: entry.id) {
+            let id = entry.id.uuidString
+            ImageCache.shared.loadThumbnailAsync(for: id, data: { [entry] in entry.imageData }, size: 56) { thumb in
+                self.thumbnail = thumb
+            }
+        }
+    }
+
+    private var forgeDetails: String {
+        var parts = ["WORKOUT", entry.duration.uppercased()]
+        if let steps = entry.steps, steps > 0 { parts.append("\(Int(steps)) STEPS") }
+        if let tonnage = entry.tonnageKg, tonnage > 0 { parts.append("\(Int(tonnage)) KG") }
+        return parts.joined(separator: " · ")
+    }
+}
+

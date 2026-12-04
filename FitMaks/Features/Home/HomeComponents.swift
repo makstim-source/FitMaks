@@ -167,6 +167,10 @@ struct HomeDockButton: View {
     var action: () -> Void
 
     var body: some View {
+        if AppTheme.current == .forge { forgeBody } else { standardBody }
+    }
+
+    @ViewBuilder private var standardBody: some View {
         let pastel = isPastelDayTheme()
         let iphoneGlass = isIPhoneGlassTheme()
 
@@ -330,6 +334,10 @@ struct HomeCarbControlCard: View {
     }
 
     var body: some View {
+        if AppTheme.current == .forge { forgeBody } else { standardBody }
+    }
+
+    @ViewBuilder private var standardBody: some View {
         let pastel = isPastelDayTheme()
 
         VStack(alignment: .leading, spacing: 7) {
@@ -471,6 +479,10 @@ struct HomeFatControlCard: View {
     }
 
     var body: some View {
+        if AppTheme.current == .forge { forgeBody } else { standardBody }
+    }
+
+    @ViewBuilder private var standardBody: some View {
         let pastel = isPastelDayTheme()
 
         VStack(alignment: .leading, spacing: 7) {
@@ -766,5 +778,164 @@ struct CopyDayPickerSheet: View {
         if calendar.isDateInToday(date) { return "Today" }
         if calendar.isDateInYesterday(date) { return "Yesterday" }
         return "\(ShareFormatters.weekdayName(for: date)) · \(DateFormatter.shortDate.string(from: date))"
+    }
+}
+
+// MARK: - Forge versions (same logic as above, drawn as steel plates with hot metal)
+
+private struct ForgeMacroPlate<Bar: View>: View {
+    var title: String
+    var systemName: String
+    var iconColor: Color
+    var status: String
+    var statusColor: Color
+    var value: Double
+    var helper: String
+    @ViewBuilder var bar: () -> Bar
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Image(systemName: systemName)
+                    .font(.system(size: 9, weight: .black))
+                    .foregroundColor(iconColor)
+                Text(title)
+                    .font(.system(size: 8, weight: .heavy))
+                    .tracking(0.9)
+                    .foregroundColor(.appMuted)
+                Spacer(minLength: 4)
+                Circle()
+                    .fill(statusColor)
+                    .frame(width: 6, height: 6)
+                    .shadow(color: statusColor.opacity(0.8), radius: 4)
+                Text(status.uppercased())
+                    .font(.system(size: 8, weight: .heavy))
+                    .tracking(0.6)
+                    .foregroundColor(statusColor)
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(Int(value.rounded()))")
+                    .font(.system(size: 20, weight: .black))
+                    .monospacedDigit()
+                    .foregroundColor(.appText)
+                Text("g")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundColor(.appMuted)
+                Spacer(minLength: 4)
+                Text(helper)
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.appMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+
+            bar()
+                .frame(height: 7)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
+        )
+    }
+}
+
+extension HomeCarbControlCard {
+    fileprivate var forgeBody: some View {
+        ForgeMacroPlate(
+            title: "CARBS",
+            systemName: "leaf.fill",
+            iconColor: .fitOrange,
+            status: statusLabel,
+            statusColor: accentColor,
+            value: consumed,
+            helper: fuelBonus > 0 ? "base \(Int(baseTarget.rounded())) · cap \(Int(activeTarget.rounded()))" : "cap \(Int(activeTarget.rounded()))g"
+        ) {
+            GeometryReader { proxy in
+                let width = max(proxy.size.width, 1)
+                let scale = max(activeTarget, 1)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.appText.opacity(0.08))
+                    // zones: burn (up to 70% of base), base, fuel bonus
+                    Capsule().fill(Color.neonGreen.opacity(0.16))
+                        .frame(width: width * CGFloat(min(burnThreshold / scale, 1)))
+                    Rectangle().fill(Color.fitYellow.opacity(0.14))
+                        .frame(width: width * CGFloat(max(baseTarget - burnThreshold, 0) / scale))
+                        .offset(x: width * CGFloat(min(burnThreshold / scale, 1)))
+                    if fuelBonus > 0 {
+                        Rectangle().fill(Color.neonCyan.opacity(0.14))
+                            .frame(width: width * CGFloat(fuelBonus / scale))
+                            .offset(x: width * markerProgress)
+                    }
+                    Capsule().fill(accentColor)
+                        .frame(width: max(7, width * fillProgress))
+                        .shadow(color: accentColor.opacity(0.6), radius: 5)
+                    // base target: a cut mark across the bar
+                    Capsule().fill(Color.appText.opacity(0.75))
+                        .frame(width: 2, height: 13)
+                        .offset(x: max(0, min(width - 2, width * markerProgress - 1)))
+                }
+                .clipShape(Capsule().inset(by: -4))
+            }
+        }
+    }
+}
+
+extension HomeFatControlCard {
+    fileprivate var forgeBody: some View {
+        ForgeMacroPlate(
+            title: "FAT",
+            systemName: "circle.inset.filled",
+            iconColor: .fitYellow,
+            status: statusLabel,
+            statusColor: accentColor,
+            value: consumed,
+            helper: "zone \(Int(lowerBound.rounded()))–\(Int(upperBound.rounded()))g"
+        ) {
+            GeometryReader { proxy in
+                let width = max(proxy.size.width, 1)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.appText.opacity(0.08))
+                    Capsule().fill(Color.fitYellow.opacity(0.22))
+                        .frame(width: width * zoneWidthProgress)
+                        .offset(x: width * zoneStartProgress)
+                    // where the day is now: a small glowing ingot
+                    Capsule().fill(accentColor)
+                        .frame(width: 14, height: 11)
+                        .shadow(color: accentColor.opacity(0.8), radius: 5)
+                        .offset(x: max(0, min(width - 14, width * currentProgress - 7)))
+                }
+            }
+        }
+    }
+}
+
+extension HomeDockButton {
+    /// Forge: navigation stays steel; colour is kept for data and the one hot button in the middle.
+    fileprivate var forgeBody: some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                Image(systemName: systemName)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(.appText.opacity(0.88))
+                    .frame(width: 46, height: 46)
+                    .background(
+                        Circle()
+                            .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().stroke(Color.appBorder, lineWidth: 1))
+                    )
+
+                Text(title)
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundColor(.appMuted)
+            }
+            .frame(width: 56)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("dock_\(title)")
     }
 }

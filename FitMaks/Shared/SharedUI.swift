@@ -240,6 +240,8 @@ struct SwipeToDeleteModifier: ViewModifier {
                     .foregroundColor(.appText)
                     .padding(.trailing, 20)
             }
+            // shown only while the row is pulled aside; at rest its edge used to bleed red around the row's corners
+            .opacity(offset < 0 ? 1 : 0)
             .onTapGesture {
                 withAnimation(.spring()) {
                     offset = 0
@@ -251,7 +253,8 @@ struct SwipeToDeleteModifier: ViewModifier {
             }
 
             content
-                .background(Color.appBackgroundMid)
+                // Forge diary rows sit on one flat plate, so the cover under a row matches that plate
+                .background(AppTheme.current == .forge ? ForgeHeat.plate : Color.appBackgroundMid)
                 .cornerRadius(15)
                 .offset(x: offset)
                 .gesture(

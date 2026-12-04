@@ -16,10 +16,10 @@ extension MyFoodView {
             HStack(spacing: 13) {
                 ZStack {
                     Circle()
-                        .stroke(isSelected ? Color.orange : Color.appMuted.opacity(0.4), lineWidth: 2)
+                        .stroke(isSelected ? Color.fitWarm : Color.appMuted.opacity(0.4), lineWidth: 2)
                         .frame(width: 26, height: 26)
                     if isSelected {
-                        Circle().fill(Color.orange).frame(width: 26, height: 26)
+                        Circle().fill(Color.fitWarm).frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .black))
                             .foregroundColor(.appAccentText)
@@ -52,8 +52,8 @@ extension MyFoodView {
             .padding(11)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(isSelected ? Color.orange.opacity(0.10) : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.orange.opacity(0.3) : Color.neonCyan.opacity(0.14), lineWidth: 1))
+                    .fill(isSelected ? Color.fitWarm.opacity(0.10) : Color.appSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.fitWarm.opacity(0.3) : Color.neonCyan.opacity(0.14), lineWidth: 1))
             )
         }
         .buttonStyle(.plain)
@@ -69,10 +69,10 @@ extension MyFoodView {
             HStack(spacing: 13) {
                 ZStack {
                     Circle()
-                        .stroke(isSelected ? Color.orange : Color.appMuted.opacity(0.4), lineWidth: 2)
+                        .stroke(isSelected ? Color.fitWarm : Color.appMuted.opacity(0.4), lineWidth: 2)
                         .frame(width: 26, height: 26)
                     if isSelected {
-                        Circle().fill(Color.orange).frame(width: 26, height: 26)
+                        Circle().fill(Color.fitWarm).frame(width: 26, height: 26)
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .black))
                             .foregroundColor(.appAccentText)
@@ -86,8 +86,8 @@ extension MyFoodView {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 } else {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 14).fill(Color.orange.opacity(0.13))
-                        Image(systemName: "fork.knife").font(.caption.bold()).foregroundColor(.orange)
+                        RoundedRectangle(cornerRadius: 14).fill(Color.fitWarm.opacity(0.13))
+                        Image(systemName: "fork.knife").font(.caption.bold()).foregroundColor(.fitWarm)
                     }.frame(width: 48, height: 48)
                 }
 
@@ -103,7 +103,7 @@ extension MyFoodView {
                         Label("\(Int(recipe.carbs))g", systemImage: "leaf.fill")
                             .foregroundColor(.fitOrange)
                         Label("\(Int(recipe.fat))g", systemImage: "circle.inset.filled")
-                            .foregroundColor(.yellow)
+                            .foregroundColor(.fitYellow)
                     }.font(.system(size: 10, weight: .heavy))
                     .lineLimit(1)
                     .fixedSize()
@@ -113,8 +113,8 @@ extension MyFoodView {
             .padding(11)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(isSelected ? Color.orange.opacity(0.10) : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.orange.opacity(0.3) : Color.orange.opacity(0.14), lineWidth: 1))
+                    .fill(isSelected ? Color.fitWarm.opacity(0.10) : Color.appSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.fitWarm.opacity(0.3) : Color.fitWarm.opacity(0.14), lineWidth: 1))
             )
         }
         .buttonStyle(.plain)
@@ -147,7 +147,7 @@ extension MyFoodView {
         let totalFat = items.reduce(0.0) { $0 + $1.fat }
 
         return VStack(spacing: 0) {
-            Divider().background(Color.orange.opacity(0.3))
+            Divider().background(Color.fitWarm.opacity(0.3))
             HStack(spacing: 12) {
                 Button {
                     withAnimation(.spring()) { selectedForMeal.removeAll(); isBuildingMeal = false }
@@ -162,7 +162,7 @@ extension MyFoodView {
                 if !items.isEmpty {
                     Text("\(items.count) · \(Int(totalCal))cal · \(Int(totalProt))p · \(Int(totalCarbs))c · \(Int(totalFat))f")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.orange)
+                        .foregroundColor(.fitWarm)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
@@ -181,7 +181,7 @@ extension MyFoodView {
                         .foregroundColor(.appAccentText)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 8)
-                        .background(Capsule().fill(Color.orange))
+                        .background(Capsule().fill(Color.fitWarm))
                 }
                 .disabled(items.isEmpty)
                 .opacity(items.isEmpty ? 0.4 : 1)

@@ -202,7 +202,7 @@ struct FAQSheet: View {
          "The Fridge stores your favorite foods. When you save a food to the Fridge, you can quickly add it again later without taking a new photo."),
         ("fork.knife", .fitOrange, "What are Meals?",
          "Meals are saved recipes — full dishes you eat regularly. Save any analyzed food as a Meal to reuse it with one tap."),
-        ("link", .yellow, "How does Build Meal work?",
+        ("link", .fitYellow, "How does Build Meal work?",
          "Build Meal lets you combine items from your Fridge into a custom meal. Select ingredients and adjust portions by grams to create a precise nutritional breakdown."),
         ("dumbbell.fill", .neonCyan, "How do I log training?",
          "You can upload a screenshot from your fitness app (Apple Watch, Strava, etc.) or type a description like \"Padel 2 hours\" or \"Gym: bench press 4x10 80kg\"."),
@@ -210,7 +210,7 @@ struct FAQSheet: View {
          "AI analyzes your food photos using visual recognition. It identifies each ingredient, estimates portions, and calculates macros. You can chat with AI to correct any mistakes."),
         ("leaf.fill", .fitOrange, "What are Carbs and Fat targets?",
          "Carbs behave like fuel: rest days keep the cap tighter, while cardio days expand it. Fat is shown as a comfort zone instead of a race to 100%, so you can stay inside a more useful daily range."),
-        ("trophy.fill", .yellow, "How do achievements work?",
+        ("trophy.fill", .fitYellow, "How do achievements work?",
          "You earn badges for streaks, consistency, and milestones — like hitting your goals 7 days in a row. Check the Badges section to see your progress."),
         ("camera.fill", .fitOrange, "How does Post work?",
          "Tap Post to create a share card of your daily progress, meals, workouts, or achievements. Pick a background, customize the look, and share it to Instagram Stories, friends, or save it.")
@@ -222,7 +222,7 @@ struct FAQSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("F.A.Q.")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(.yellow)
+                        .foregroundColor(.fitYellow)
                         .tracking(1)
                     Text("How to use ShapeForge")
                         .font(.system(size: 22, weight: .black))
@@ -263,7 +263,7 @@ struct FAQSheet: View {
             .ignoresSafeArea()
             .overlay(alignment: .topTrailing) {
                 Circle()
-                    .fill(Color.yellow.opacity(0.08))
+                    .fill(Color.fitYellow.opacity(0.08))
                     .frame(width: 220, height: 220)
                     .blur(radius: 54)
                     .offset(x: 72, y: -70)

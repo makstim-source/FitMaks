@@ -118,7 +118,7 @@ struct FavoriteAmountSheet: View {
                         Label("\(Int((favorite.carbs * previewMultiplier).rounded()))g", systemImage: "leaf.fill")
                             .foregroundColor(.fitOrange)
                         Label("\(Int((favorite.fat * previewMultiplier).rounded()))g", systemImage: "circle.inset.filled")
-                            .foregroundColor(.yellow)
+                            .foregroundColor(.fitYellow)
                     }
                     .font(.system(size: 10, weight: .heavy))
                     .lineLimit(1)

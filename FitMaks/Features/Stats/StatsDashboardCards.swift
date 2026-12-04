@@ -54,7 +54,7 @@ struct StatsHeroScoreCard: View {
                                 LinearGradient(
                                     colors: [
                                         Color(red: 1.0, green: 0.02, blue: 0.0).opacity(0.95),
-                                        Color.red.opacity(0.82),
+                                        Color.fitRed.opacity(0.82),
                                         Color.fitOrange.opacity(0.30)
                                     ],
                                     startPoint: .bottom,
@@ -62,7 +62,7 @@ struct StatsHeroScoreCard: View {
                                 )
                             )
                             .scaleEffect(0.98)
-                            .shadow(color: Color.red.opacity(0.45), radius: 14)
+                            .shadow(color: Color.fitRed.opacity(0.45), radius: 14)
 
                         HStack(alignment: .firstTextBaseline, spacing: 1) {
                             Text("\(currentPerfectStreak)")
@@ -134,7 +134,7 @@ struct StatsHeroScoreCard: View {
                             ]
                             : [
                                 Color.neonGreen,
-                                Color.yellow.opacity(0.92),
+                                Color.fitYellow.opacity(0.92),
                                 Color.neonCyan.opacity(0.78)
                             ],
                         startPoint: .topLeading,
@@ -245,17 +245,17 @@ struct StatsDayBadgeRow: View {
                 HStack(spacing: 6) {
                     StatsBadgeChip(text: "C", isOn: stat.calorieWin, color: .neonGreen)
                     StatsBadgeChip(text: "P", isOn: stat.proteinWin, color: .neonCyan)
-                    StatsBadgeChip(text: "S", isOn: stat.stepWin, color: .yellow)
+                    StatsBadgeChip(text: "S", isOn: stat.stepWin, color: .fitYellow)
                 }
 
                 Spacer(minLength: 6)
 
                 if stat.isPerfect {
                     Image(systemName: "sparkles")
-                        .foregroundColor(.yellow)
+                        .foregroundColor(.fitYellow)
                         .font(.headline)
                         .frame(width: 24)
-                        .shadow(color: .yellow.opacity(0.8), radius: 8)
+                        .shadow(color: .fitYellow.opacity(0.8), radius: 8)
                 }
             }
 
@@ -264,7 +264,7 @@ struct StatsDayBadgeRow: View {
                     title: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? "kcal over" : "kcal deficit",
                     value: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
                     isOn: stat.calorieWin,
-                    color: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? .red : .neonGreen,
+                    color: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? .fitRed : .neonGreen,
                     forceHighlight: stat.hasFood && stat.consumed > stat.calorieGraceLimit
                 )
                 StatsDayMetricPill(
@@ -277,7 +277,7 @@ struct StatsDayBadgeRow: View {
                     title: "steps",
                     value: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
                     isOn: stat.stepWin,
-                    color: stat.stepBonus > 0 ? .fitOrange : .yellow,
+                    color: stat.stepBonus > 0 ? .fitOrange : .fitYellow,
                     disablesValueAnimation: true
                 )
             }
@@ -298,7 +298,7 @@ struct StatsDayBadgeRow: View {
             RoundedRectangle(cornerRadius: 18)
                 .stroke(
                     stat.isPerfect
-                        ? (light ? Color.yellow.opacity(0.24) : Color.yellow.opacity(0.38))
+                        ? (light ? Color.fitYellow.opacity(0.24) : Color.fitYellow.opacity(0.38))
                         : (light ? Color.appBorder.opacity(0.65) : Color.appSurface),
                     lineWidth: 1
                 )
@@ -379,7 +379,7 @@ struct StatsCalorieBalanceRow: View {
     }
 
     private var statusColor: Color {
-        !hasFood ? .appMuted : (isOver ? .red : (isGrace ? .yellow : .neonGreen))
+        !hasFood ? .appMuted : (isOver ? .fitRed : (isGrace ? .fitYellow : .neonGreen))
     }
 
     private var statusText: String {

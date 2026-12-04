@@ -7,11 +7,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case performanceDark = "performance_dark"
     case earthFuel = "earth_fuel"
     case iphoneGlass = "iphone_glass"
+    case aurora = "aurora"
 
     static let storageKey = "selectedThemeID"
     static let defaultID = AppTheme.originalV2.rawValue
     static let areAlternateThemesEnabled = true
-    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .iphoneGlass]
+    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .aurora]
 
     var id: String { rawValue }
 
@@ -23,6 +24,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
             return .original
         case AppTheme.cleanLight.rawValue, AppTheme.performanceDark.rawValue:
             return .originalV2
+        case AppTheme.iphoneGlass.rawValue:
+            // Aurora replaced iPhone Glass in the picker; people who had Glass get Aurora.
+            return .aurora
         default:
             return AppTheme(rawValue: storedID) ?? .original
         }
@@ -148,6 +152,33 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 scrim: Color.black.opacity(0.30),
                 preferredScheme: .light
             )
+        case .aurora:
+            // Built in OKLCH (design-1.4/aurora/palette.py): every neutral shares the indigo-night hue 285,
+            // the data colours sit in one perceived-lightness band and stay apart for colour-blind eyes.
+            return AppPalette(
+                name: "Aurora",
+                subtitle: "Northern lights",
+                description: "Aurora green over an indigo night. Every color is tuned to the same brightness and checked for contrast and color blindness.",
+                primary: Color(red: 10/255, green: 232/255, blue: 187/255),
+                secondary: Color(red: 71/255, green: 198/255, blue: 255/255),
+                action: Color(red: 255/255, green: 154/255, blue: 95/255),
+                purple: Color(red: 171/255, green: 115/255, blue: 228/255),
+                backgroundStart: Color(red: 13/255, green: 11/255, blue: 31/255),
+                backgroundMid: Color(red: 22/255, green: 19/255, blue: 44/255),
+                backgroundEnd: Color(red: 5/255, green: 5/255, blue: 18/255),
+                surface: Color(red: 36/255, green: 35/255, blue: 61/255).opacity(0.90),
+                elevated: Color(red: 21/255, green: 20/255, blue: 41/255).opacity(0.96),
+                text: Color(red: 244/255, green: 244/255, blue: 253/255),
+                muted: Color(red: 174/255, green: 174/255, blue: 202/255),
+                border: Color(red: 191/255, green: 191/255, blue: 234/255).opacity(0.16),
+                accentText: Color(red: 20/255, green: 18/255, blue: 41/255),
+                scrim: Color.black.opacity(0.55),
+                preferredScheme: .dark,
+                highlight: Color(red: 255/255, green: 219/255, blue: 106/255),
+                danger: Color(red: 248/255, green: 73/255, blue: 95/255),
+                warm: Color(red: 255/255, green: 154/255, blue: 95/255),
+                info: Color(red: 71/255, green: 198/255, blue: 255/255)
+            )
         case .iphoneGlass:
             return AppPalette(
                 name: "iPhone Glass",
@@ -192,6 +223,11 @@ struct AppPalette {
     let accentText: Color
     let scrim: Color
     let preferredScheme: ColorScheme
+    // Status colours many screens used as fixed system colours. Older themes keep the system ones.
+    var highlight: Color = .yellow
+    var danger: Color = .red
+    var warm: Color = .orange
+    var info: Color = .blue
 }
 
 func themeCardGradient(_ theme: AppTheme = .current) -> LinearGradient {
@@ -245,6 +281,16 @@ func themeCardGradient(_ theme: AppTheme = .current) -> LinearGradient {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+    case .aurora:
+        return LinearGradient(
+            colors: [
+                theme.palette.surface,
+                theme.palette.purple.opacity(0.07),
+                theme.palette.elevated
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     case .iphoneGlass:
         return LinearGradient(
             colors: [
@@ -271,6 +317,8 @@ func themeChromeGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.primary.opacity(0.10), theme.palette.surface, theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.elevated, theme.palette.secondary.opacity(0.08), theme.palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .aurora:
+        return LinearGradient(colors: [theme.palette.primary.opacity(0.16), theme.palette.surface, theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [Color.white.opacity(0.14), theme.palette.secondary.opacity(0.18), theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -288,6 +336,8 @@ func themeShadowColor(_ theme: AppTheme = .current) -> Color {
         return theme.palette.primary.opacity(0.14)
     case .earthFuel:
         return theme.palette.secondary.opacity(0.28)
+    case .aurora:
+        return theme.palette.primary.opacity(0.20)
     case .iphoneGlass:
         return theme.palette.secondary.opacity(0.22)
     }
@@ -304,6 +354,9 @@ func themePrimaryButtonGradient(_ theme: AppTheme = .current) -> LinearGradient 
     case .performanceDark:
         return LinearGradient(colors: [theme.palette.primary, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
+        return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .aurora:
+        // neighbours on the hue wheel, so the blend never passes through grey
         return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.secondary, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -322,6 +375,8 @@ func themeAccentButtonGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.secondary, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.action, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .aurora:
+        return LinearGradient(colors: [theme.palette.action, theme.palette.highlight], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -338,6 +393,8 @@ func themeIdentityButtonGradient(_ theme: AppTheme = .current) -> LinearGradient
     case .performanceDark:
         return LinearGradient(colors: [theme.palette.action, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
+        return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .aurora:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -360,6 +417,15 @@ extension Color {
     static var appBackgroundMid: Color { AppTheme.current.palette.backgroundMid }
     static var appBackgroundEnd: Color { AppTheme.current.palette.backgroundEnd }
     static var appScrim: Color { AppTheme.current.palette.scrim }
+}
+
+// Status colours from the theme. Declared on ShapeStyle so both `Color.fitYellow` and `.fill(.fitYellow)` work,
+// exactly where the screens used `.yellow`, `.red`, `.orange` and `.blue` before.
+extension ShapeStyle where Self == Color {
+    static var fitYellow: Color { AppTheme.current.palette.highlight }
+    static var fitRed: Color { AppTheme.current.palette.danger }
+    static var fitWarm: Color { AppTheme.current.palette.warm }
+    static var fitBlue: Color { AppTheme.current.palette.info }
 }
 
 func isPastelDayTheme(_ theme: AppTheme = .current) -> Bool {
@@ -436,7 +502,7 @@ struct ThemeSelectionView: View {
                 }
             }
 
-            Text("Original stays untouched. Neon Core is the premium neon remix, Pastel Day is the soft daylight alternative, and iPhone Glass is the colder dark-glass take.")
+            Text("Original stays untouched. Neon Core is the premium neon remix, Pastel Day is the soft daylight alternative, and Aurora is northern-light green over an indigo night.")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.appMuted)
                 .lineSpacing(4)
@@ -744,6 +810,31 @@ private struct ThemePreviewAtmosphere: View {
                     .frame(width: 78, height: 18)
                     .rotationEffect(.degrees(14))
                     .offset(x: -2, y: 24)
+            case .aurora:
+                Rectangle()
+                    .fill(
+                        EllipticalGradient(
+                            colors: [palette.primary.opacity(0.45), palette.secondary.opacity(0.16), .clear],
+                            center: .center,
+                            startRadiusFraction: 0,
+                            endRadiusFraction: 0.5
+                        )
+                    )
+                    .frame(width: 170, height: 60)
+                    .rotationEffect(.degrees(-14))
+                    .offset(x: 10, y: -22)
+
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [palette.purple.opacity(0.32), .clear],
+                            center: .center,
+                            startRadius: 4,
+                            endRadius: 46
+                        )
+                    )
+                    .frame(width: 92, height: 92)
+                    .offset(x: -36, y: 26)
             case .iphoneGlass:
                 Circle()
                     .fill(
@@ -959,6 +1050,58 @@ func themeBackground(_ theme: AppTheme = .current) -> some View {
                 )
                 .frame(width: 150, height: 150)
                 .offset(x: 30, y: -24)
+        case .aurora:
+            // Two aurora curtains at the top, a violet glow low on the left: colour where the eye rests least.
+            // Elliptical gradients fade to nothing at their own edges, so no shape ever shows a border.
+            Rectangle()
+                .fill(
+                    EllipticalGradient(
+                        colors: [theme.palette.primary.opacity(0.20), theme.palette.secondary.opacity(0.08), .clear],
+                        center: .center,
+                        startRadiusFraction: 0,
+                        endRadiusFraction: 0.5
+                    )
+                )
+                .frame(width: 620, height: 230)
+                .rotationEffect(.degrees(-18))
+                .offset(x: 70, y: -300)
+
+            Rectangle()
+                .fill(
+                    EllipticalGradient(
+                        colors: [theme.palette.secondary.opacity(0.11), theme.palette.purple.opacity(0.05), .clear],
+                        center: .center,
+                        startRadiusFraction: 0,
+                        endRadiusFraction: 0.5
+                    )
+                )
+                .frame(width: 460, height: 160)
+                .rotationEffect(.degrees(-28))
+                .offset(x: 160, y: -150)
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [theme.palette.purple.opacity(0.18), theme.palette.purple.opacity(0.05), .clear],
+                        center: .center,
+                        startRadius: 8,
+                        endRadius: 170
+                    )
+                )
+                .frame(width: 340, height: 340)
+                .offset(x: -160, y: 320)
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [theme.palette.primary.opacity(0.08), .clear],
+                        center: .center,
+                        startRadius: 6,
+                        endRadius: 120
+                    )
+                )
+                .frame(width: 240, height: 240)
+                .offset(x: 170, y: 360)
         case .iphoneGlass:
             RoundedRectangle(cornerRadius: 90)
                 .fill(theme.palette.secondary.opacity(0.18))

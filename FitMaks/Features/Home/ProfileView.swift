@@ -156,7 +156,7 @@ struct ProfileView: View {
         switch goal {
         case "Lose Weight": return .neonGreen
         case "Recomp": return .neonCyan
-        case "Build Muscle": return .orange
+        case "Build Muscle": return .fitWarm
         default: return .fitPurple
         }
     }

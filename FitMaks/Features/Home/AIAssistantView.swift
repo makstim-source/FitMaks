@@ -151,7 +151,7 @@ struct AIAssistantView: View {
                     title: "Calories",
                     value: consumedCalories,
                     target: targetCalories,
-                    color: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? .red : .neonGreen,
+                    color: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? .fitRed : .neonGreen,
                     detail: consumedCalories > targetCalories
                         ? (consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? "\(Int(consumedCalories - targetCalories)) over" : "\(Int(consumedCalories - targetCalories)) over · grace")
                         : "\(Int(max(targetCalories - consumedCalories, 0))) deficit"
@@ -184,7 +184,7 @@ struct AIAssistantView: View {
                     detailText: "zone \(Int(fatLowerBound))-\(Int(fatUpperBound))g",
                     statusText: fatCompactStatusLabel,
                     statusColor: fatStatusColor,
-                    tintColor: .yellow
+                    tintColor: .fitYellow
                 )
             }
         }
@@ -399,10 +399,10 @@ struct AIAssistantView: View {
     }
 
     private var carbStatusColor: Color {
-        if consumedCarbs > targetCarbs { return .red }
+        if consumedCarbs > targetCarbs { return .fitRed }
         if consumedCarbs <= carbBurnThreshold { return .neonGreen }
         if consumedCarbs <= targetCarbs { return .fitOrange }
-        return .red
+        return .fitRed
     }
 
     private var carbStatusLabel: String {
@@ -422,7 +422,7 @@ struct AIAssistantView: View {
     private var fatStatusColor: Color {
         if consumedFat < fatLowerBound { return .fitOrange }
         if consumedFat > fatUpperBound { return .fitPurple }
-        return .yellow
+        return .fitYellow
     }
 
     private var fatStatusDetail: String {

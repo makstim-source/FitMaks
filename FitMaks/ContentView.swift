@@ -566,7 +566,7 @@ struct ContentView: View {
                         .font(.system(size: 16, weight: .black))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.fitOrange, Color.red],
+                                colors: [Color.fitOrange, Color.fitRed],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -618,7 +618,7 @@ struct ContentView: View {
                     value: caloriesAboveTarget ? "\(Int(dailyCaloriesConsumed - maxCalories))" : "\(Int(max(dailyCaloriesRemaining, 0)))",
                     subtitle: caloriesAboveTarget ? (caloriesOutsideGrace ? "over" : "grace") : "deficit",
                     progress: dailyCaloriesConsumed / max(maxCalories, 1),
-                    color: caloriesOutsideGrace ? .red : .neonGreen,
+                    color: caloriesOutsideGrace ? .fitRed : .neonGreen,
                     systemName: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "flame.fill"
                 )
                 .onTapGesture { viewModel.openGoalBreakdown(.calories) }
@@ -654,7 +654,7 @@ struct ContentView: View {
         .padding(12)
         .background(HomeStatsPanelBackground(isPerfectPastDay: isPerfectPastDay))
         .overlay(HomeStatsPanelCelebrationOverlay(isPerfectPastDay: isPerfectPastDay))
-        .shadow(color: isPerfectPastDay ? Color.yellow.opacity(pastel ? 0.05 : 0.08) : themeShadowColor().opacity(pastel ? 0.20 : 0.55), radius: isPerfectPastDay ? (pastel ? 8 : 12) : (pastel ? 7 : 10), x: 0, y: pastel ? 4 : 8)
+        .shadow(color: isPerfectPastDay ? Color.fitYellow.opacity(pastel ? 0.05 : 0.08) : themeShadowColor().opacity(pastel ? 0.20 : 0.55), radius: isPerfectPastDay ? (pastel ? 8 : 12) : (pastel ? 7 : 10), x: 0, y: pastel ? 4 : 8)
         .padding(.horizontal, 15)
     }
 
@@ -784,10 +784,10 @@ struct ContentView: View {
                     } label: {
                         Text("Clear")
                             .font(.system(size: 8, weight: .heavy))
-                            .foregroundColor(.red.opacity(0.85))
+                            .foregroundColor(.fitRed.opacity(0.85))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
-                            .background(Capsule().fill(Color.red.opacity(0.1)))
+                            .background(Capsule().fill(Color.fitRed.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -969,7 +969,7 @@ struct ContentView: View {
             .padding(.horizontal, 10)
 
             HStack(spacing: 12) {
-                HomeDockButton(title: "Badges", systemName: "medal.fill", color: .yellow) {
+                HomeDockButton(title: "Badges", systemName: "medal.fill", color: .fitYellow) {
                     viewModel.isShowingAchievements = true
                 }
 

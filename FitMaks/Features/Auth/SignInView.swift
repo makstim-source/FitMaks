@@ -105,7 +105,7 @@ struct SignInView: View {
                     if let error = AuthService.shared.lastError {
                         Text(error)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.red)
+                            .foregroundColor(.fitRed)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 8)
                     }

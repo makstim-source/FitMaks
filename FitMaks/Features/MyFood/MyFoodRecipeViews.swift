@@ -19,8 +19,8 @@ struct RecipeSuggestionsView: View {
                             Button(action: { selectedRecipe = r }) {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(r.recipe_name).font(.headline).foregroundColor(.appText).multilineTextAlignment(.leading)
-                                    HStack { Text("\(Int(r.estimated_calories)) kcal").foregroundColor(.neonGreen); Text("•").foregroundColor(.appMuted); Text("\(Int(r.estimated_protein))g protein").foregroundColor(.neonCyan); Text("•").foregroundColor(.appMuted); Text("C \(Int(r.estimated_carbs))g").foregroundColor(.fitOrange); Text("•").foregroundColor(.appMuted); Text("F \(Int(r.estimated_fat))g").foregroundColor(.yellow) }.font(.subheadline).bold()
-                                }.padding().frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 15).fill(Color.appScrim)).overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.orange.opacity(0.5), lineWidth: 1))
+                                    HStack { Text("\(Int(r.estimated_calories)) kcal").foregroundColor(.neonGreen); Text("•").foregroundColor(.appMuted); Text("\(Int(r.estimated_protein))g protein").foregroundColor(.neonCyan); Text("•").foregroundColor(.appMuted); Text("C \(Int(r.estimated_carbs))g").foregroundColor(.fitOrange); Text("•").foregroundColor(.appMuted); Text("F \(Int(r.estimated_fat))g").foregroundColor(.fitYellow) }.font(.subheadline).bold()
+                                }.padding().frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 15).fill(Color.appScrim)).overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.fitWarm.opacity(0.5), lineWidth: 1))
                             }
                         }
                     }.padding()
@@ -51,7 +51,7 @@ struct RecipeSheet: View {
                         Text(recipe.recipe_name).font(.largeTitle).bold().foregroundColor(.appText).lineLimit(nil).fixedSize(horizontal: false, vertical: true).padding(.top)
                         VStack(spacing: 12) {
                             HStack { VStack(spacing: 5) { Text("CALORIES").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_calories))").font(.title2).bold().foregroundColor(.neonGreen) }.frame(maxWidth: .infinity); Divider().background(Color.appBorder).frame(height: 30); VStack(spacing: 5) { Text("PROTEIN").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_protein))g").font(.title2).bold().foregroundColor(.neonCyan) }.frame(maxWidth: .infinity) }
-                            HStack { VStack(spacing: 5) { Text("CARBS").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_carbs))g").font(.title3).bold().foregroundColor(.fitOrange) }.frame(maxWidth: .infinity); Divider().background(Color.appBorder).frame(height: 26); VStack(spacing: 5) { Text("FAT").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_fat))g").font(.title3).bold().foregroundColor(.yellow) }.frame(maxWidth: .infinity) }
+                            HStack { VStack(spacing: 5) { Text("CARBS").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_carbs))g").font(.title3).bold().foregroundColor(.fitOrange) }.frame(maxWidth: .infinity); Divider().background(Color.appBorder).frame(height: 26); VStack(spacing: 5) { Text("FAT").font(.caption).foregroundColor(.appMuted); Text("\(Int(recipe.estimated_fat))g").font(.title3).bold().foregroundColor(.fitYellow) }.frame(maxWidth: .infinity) }
                         }.padding().background(Color.appElevated).cornerRadius(15)
                         Text(LocalizedStringKey(recipe.cooking_instructions)).foregroundColor(.appMuted).lineSpacing(5)
                         Button(action: addToDiary) { HStack { Image(systemName: isAddedToDiary ? "checkmark" : "plus.circle.fill"); Text(isAddedToDiary ? "Added to Diary" : "Add to Today's Diary 🍽️").bold() }.frame(maxWidth: .infinity).padding().background(isAddedToDiary ? Color.neonGreen.opacity(0.8) : Color.fitOrange).foregroundColor(.appAccentText).cornerRadius(15).padding(.top, 20) }.disabled(isAddedToDiary)
@@ -62,7 +62,7 @@ struct RecipeSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button("Close") { dismiss() }.foregroundColor(.appMuted) }
-                if !isPreSaved { ToolbarItem(placement: .navigationBarTrailing) { Button(isSaved ? "Saved ✅" : "Save Meal") { if !isSaved { modelContext.insert(SavedRecipe(name: recipe.recipe_name, instructions: recipe.cooking_instructions, calories: recipe.estimated_calories, protein: recipe.estimated_protein, carbs: recipe.estimated_carbs, fat: recipe.estimated_fat, ingredients: "")); withAnimation { isSaved = true } } }.foregroundColor(isSaved ? .neonGreen : .orange).bold() } }
+                if !isPreSaved { ToolbarItem(placement: .navigationBarTrailing) { Button(isSaved ? "Saved ✅" : "Save Meal") { if !isSaved { modelContext.insert(SavedRecipe(name: recipe.recipe_name, instructions: recipe.cooking_instructions, calories: recipe.estimated_calories, protein: recipe.estimated_protein, carbs: recipe.estimated_carbs, fat: recipe.estimated_fat, ingredients: "")); withAnimation { isSaved = true } } }.foregroundColor(isSaved ? .neonGreen : .fitWarm).bold() } }
             }
         }.preferredColorScheme(AppTheme.current.palette.preferredScheme)
     }

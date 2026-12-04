@@ -102,7 +102,7 @@ extension ContentView {
                             : "\(Int(max(dailyCaloriesRemaining, 0)))",
                         subtitle: calorieSubtitle,
                         progress: min(max(dailyCaloriesConsumed / max(maxCalories, 1), 0), 1),
-                        color: caloriesOutsideGrace ? .red : .neonGreen,
+                        color: caloriesOutsideGrace ? .fitRed : .neonGreen,
                         systemImage: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "leaf.fill"
                     ),
                     FitMaksShareMetric(
@@ -152,10 +152,10 @@ extension ContentView {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .red : .neonGreen,
+                        calorieColor: isOver ? .fitRed : .neonGreen,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .yellow
+                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
                     )
                 }
             )

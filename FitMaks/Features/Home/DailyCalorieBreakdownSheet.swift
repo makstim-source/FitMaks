@@ -169,7 +169,7 @@ struct DailyCalorieBreakdownSheet: View {
         let fuelBonus = max(targetCarbs - baseCarbs, 0)
         let burnZone = max(min(baseCarbs * 0.7, targetCarbs), 0)
         let isOver = consumedCarbs > targetCarbs
-        let statusColor: Color = isOver ? .red : (consumedCarbs <= burnZone ? .neonGreen : (consumedCarbs <= baseCarbs ? .yellow : .neonCyan))
+        let statusColor: Color = isOver ? .fitRed : (consumedCarbs <= burnZone ? .neonGreen : (consumedCarbs <= baseCarbs ? .fitYellow : .neonCyan))
         let statusText: String = isOver ? "\(Int(consumedCarbs - targetCarbs)) g over cap" : "\(Int(max(targetCarbs - consumedCarbs, 0))) g room left"
 
         return VStack(spacing: 16) {
@@ -202,11 +202,11 @@ struct DailyCalorieBreakdownSheet: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         legendRow(title: "Low", detail: "lighter day", description: "Good for a rest day when you want to keep carbs very low.", color: .neonGreen)
-                        legendRow(title: "Base", detail: "inside base", description: "You are inside your normal carb range for a regular day.", color: .yellow, darkText: true)
+                        legendRow(title: "Base", detail: "inside base", description: "You are inside your normal carb range for a regular day.", color: .fitYellow, darkText: true)
                         if fuelBonus > 0 {
                             legendRow(title: "Fuel", detail: "using bonus", description: "You are using extra carbs unlocked by training.", color: .neonCyan)
                         }
-                        legendRow(title: "Over", detail: "past cap", description: "You went above today's carb limit.", color: .red)
+                        legendRow(title: "Over", detail: "past cap", description: "You went above today's carb limit.", color: .fitRed)
                     }
                 }
                 .font(.caption)
@@ -227,7 +227,7 @@ struct DailyCalorieBreakdownSheet: View {
     var fatSection: some View {
         let lowerBound = max(targetFat * 0.85, targetFat - 8)
         let upperBound = max(targetFat * 1.15, lowerBound + 6)
-        let statusColor: Color = consumedFat < lowerBound ? .fitOrange : (consumedFat > upperBound ? .fitPurple : .yellow)
+        let statusColor: Color = consumedFat < lowerBound ? .fitOrange : (consumedFat > upperBound ? .fitPurple : .fitYellow)
         let statusText: String
         if consumedFat < lowerBound {
             statusText = "\(Int(lowerBound - consumedFat)) g below zone"
@@ -255,7 +255,7 @@ struct DailyCalorieBreakdownSheet: View {
                     goalRow("Support floor", value: lowerBound, unit: "g", color: .fitOrange)
                     goalRow("Comfort ceiling", value: upperBound, unit: "g", color: .fitPurple)
                     Divider().background(Color.appBorder)
-                    goalRow("Center target", value: targetFat, unit: "g", color: .yellow)
+                    goalRow("Center target", value: targetFat, unit: "g", color: .fitYellow)
                     goalRow("Logged", value: consumedFat, unit: "g", color: statusColor)
                     goalRow(consumedFat < lowerBound ? "Still needed" : (consumedFat > upperBound ? "Above zone" : "Buffer left"), value: consumedFat < lowerBound ? (lowerBound - consumedFat) : (consumedFat > upperBound ? (consumedFat - upperBound) : (upperBound - consumedFat)), unit: "g", color: statusColor)
                 }
@@ -266,7 +266,7 @@ struct DailyCalorieBreakdownSheet: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         legendRow(title: "Low", detail: "Below Floor", description: "Fat is a bit too low for a well-supported day.", color: .fitOrange)
-                        legendRow(title: "In range", detail: "Support Zone", description: "This is the sweet spot for a balanced day.", color: .yellow, darkText: true)
+                        legendRow(title: "In range", detail: "Support Zone", description: "This is the sweet spot for a balanced day.", color: .fitYellow, darkText: true)
                         legendRow(title: "High", detail: "Above Zone", description: "Fat is getting dense and can push calories up fast.", color: .fitPurple)
                     }
                 }
@@ -288,7 +288,7 @@ struct DailyCalorieBreakdownSheet: View {
     func goalCard(title: String, unit: String, base: Double, bonus: Double, target: Double, consumed: Double, accentColor: Color, isMinimumGoal: Bool) -> some View {
         let remaining = target - consumed
         let isOver = remaining < 0
-        let statusColor = !isMinimumGoal && isOver ? Color.red : accentColor
+        let statusColor = !isMinimumGoal && isOver ? Color.fitRed : accentColor
         let statusText = statusText(remaining: remaining, unit: unit, isMinimumGoal: isMinimumGoal)
 
         return VStack(alignment: .leading, spacing: 14) {
@@ -327,7 +327,7 @@ struct DailyCalorieBreakdownSheet: View {
         let minimumSteps = AppRules.completionMinimum(for: targetSteps)
         let missingSteps = max(minimumSteps - effectiveSteps, 0)
         let isClosed = missingSteps <= 0
-        let statusColor = isClosed ? Color.yellow : Color.fitOrange
+        let statusColor = isClosed ? Color.fitYellow : Color.fitOrange
         let statusText = isClosed ? "steps closed" : "\(Int(missingSteps)) steps short"
 
         return VStack(alignment: .leading, spacing: 14) {
@@ -345,14 +345,14 @@ struct DailyCalorieBreakdownSheet: View {
 
             VStack(spacing: 10) {
                 goalRow("Health steps", value: actualSteps, unit: "steps", color: .appText)
-                goalRow("Uploaded workout steps", value: uploadedSteps, unit: "steps", color: uploadedSteps > 0 ? .yellow : .appMuted)
-                goalRow("Best available base", value: countedBaseSteps, unit: "steps", color: countedBaseSteps >= actualSteps && uploadedSteps > actualSteps ? .yellow : .appText)
+                goalRow("Uploaded workout steps", value: uploadedSteps, unit: "steps", color: uploadedSteps > 0 ? .fitYellow : .appMuted)
+                goalRow("Best available base", value: countedBaseSteps, unit: "steps", color: countedBaseSteps >= actualSteps && uploadedSteps > actualSteps ? .fitYellow : .appText)
                 goalRow("\(dayMode.rawValue) credit", value: stepBonus, unit: "steps", color: stepBonus > 0 ? .fitOrange : .appMuted, prefix: stepBonus > 0 ? "+" : "")
                 Divider().background(Color.appBorder)
                 goalRow("Counted steps", value: effectiveSteps, unit: "steps", color: statusColor)
-                goalRow("Daily target", value: targetSteps, unit: "steps", color: .yellow)
+                goalRow("Daily target", value: targetSteps, unit: "steps", color: .fitYellow)
                 goalRow("3% grace minimum", value: minimumSteps, unit: "steps", color: .appMuted)
-                goalRow("Still needed", value: missingSteps, unit: "steps", color: missingSteps > 0 ? .fitOrange : .yellow)
+                goalRow("Still needed", value: missingSteps, unit: "steps", color: missingSteps > 0 ? .fitOrange : .fitYellow)
             }
 
             if stepBonus > 0 {
@@ -542,7 +542,7 @@ struct DailyCalorieBreakdownSheet: View {
                 Text("C \(ing.carbs)g")
                     .foregroundColor(.fitOrange)
                 Text("F \(ing.fat)g")
-                    .foregroundColor(.yellow)
+                    .foregroundColor(.fitYellow)
             }
         }
         .font(.system(size: 10, weight: .heavy))

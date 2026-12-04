@@ -284,11 +284,11 @@ struct AppSettingsView: View {
                             .font(.subheadline)
                             .fontWeight(.heavy)
                     }
-                    .foregroundColor(.red)
+                    .foregroundColor(.fitRed)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.red.opacity(0.08)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.red.opacity(0.18), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.fitRed.opacity(0.08)))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitRed.opacity(0.18), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             } else {
@@ -311,7 +311,7 @@ struct AppSettingsView: View {
                 if let error = AuthService.shared.lastError {
                     Text(error)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.red)
+                        .foregroundColor(.fitRed)
                         .multilineTextAlignment(.center)
                 }
             }

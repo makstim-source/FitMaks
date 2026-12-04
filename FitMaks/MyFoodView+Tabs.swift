@@ -28,7 +28,7 @@ extension MyFoodView {
         }
         .overlay(alignment: .bottomTrailing) {
             Circle()
-                .fill((neonCore ? theme.palette.action : Color.orange).opacity(glass ? 0.12 : (neonCore ? 0.16 : 0.10)))
+                .fill((neonCore ? theme.palette.action : Color.fitWarm).opacity(glass ? 0.12 : (neonCore ? 0.16 : 0.10)))
                 .frame(width: neonCore ? 320 : 260, height: neonCore ? 320 : 260)
                 .blur(radius: neonCore ? 72 : 58)
                 .offset(x: 100, y: 90)
@@ -214,7 +214,7 @@ extension MyFoodView {
             }
         }
 
-        processingBanner(for: 1, color: .orange)
+        processingBanner(for: 1, color: .fitWarm)
 
         if isBuildingMeal {
             mealBuildBar
@@ -368,7 +368,7 @@ extension MyFoodView {
                     Label("\(Int(fav.carbs))g", systemImage: "leaf.fill")
                         .foregroundColor(.fitOrange)
                     Label("\(Int(fav.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.yellow)
+                        .foregroundColor(.fitYellow)
                 }
                 .font(.system(size: 10, weight: .heavy))
                 .lineLimit(1)
@@ -439,7 +439,7 @@ extension MyFoodView {
                     Label("\(Int(recipe.carbs))g", systemImage: "leaf.fill")
                         .foregroundColor(.fitOrange)
                     Label("\(Int(recipe.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.yellow)
+                        .foregroundColor(.fitYellow)
                 }
                 .font(.system(size: 10, weight: .heavy))
                 .lineLimit(1)
@@ -717,7 +717,7 @@ extension MyFoodView {
     }
 
     func loadingRow(item: ProcessingItem) -> some View {
-        let color: Color = item.targetTab == 1 ? .orange : .neonCyan
+        let color: Color = item.targetTab == 1 ? .fitWarm : .neonCyan
 
         return HStack(spacing: 13) {
             if let firstImage = item.images.first {

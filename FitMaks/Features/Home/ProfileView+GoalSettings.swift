@@ -140,7 +140,7 @@ extension ProfileView {
                 goalButton(title: "Cut", subtitle: "Lose fat", key: "Lose Weight", color: .neonGreen)
                 goalButton(title: "Recomp", subtitle: "Lean + muscle", key: "Recomp", color: .neonCyan)
                 goalButton(title: "Maintain", subtitle: "Hold shape", key: "Maintain", color: .fitPurple)
-                goalButton(title: "Build", subtitle: "Gain muscle", key: "Build Muscle", color: .orange)
+                goalButton(title: "Build", subtitle: "Gain muscle", key: "Build Muscle", color: .fitWarm)
             }
 
             Divider()
@@ -454,7 +454,7 @@ extension ProfileView {
 
         return HStack(spacing: 0) {
             macroBar(label: "P", cal: proteinCal, total: customCalories, color: .neonCyan)
-            macroBar(label: "F", cal: fatCal, total: customCalories, color: .yellow)
+            macroBar(label: "F", cal: fatCal, total: customCalories, color: .fitYellow)
             macroBar(label: "C", cal: carbsCal, total: customCalories, color: .fitOrange)
         }
         .frame(height: 22)
@@ -464,7 +464,7 @@ extension ProfileView {
                 Spacer()
                 Text(overflow ? "over budget" : "\(Int(customCalories)) kcal")
                     .font(.system(size: 9, weight: .black))
-                    .foregroundColor(overflow ? .red : .appText.opacity(0.7))
+                    .foregroundColor(overflow ? .fitRed : .appText.opacity(0.7))
                     .padding(.trailing, 8)
             }
         )

@@ -81,7 +81,7 @@ struct WeeklyReportData: Identifiable {
         case 80...100: return .neonGreen
         case 60..<80: return .neonCyan
         case 40..<60: return .fitOrange
-        default: return .red
+        default: return .fitRed
         }
     }
 
@@ -639,7 +639,7 @@ struct WeeklyReportSheet: View {
                     Text(aiError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.red.opacity(0.8))
+                        .foregroundColor(.fitRed.opacity(0.8))
                 }
             } else {
                 ZStack {

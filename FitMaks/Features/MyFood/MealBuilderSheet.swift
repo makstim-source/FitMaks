@@ -96,7 +96,7 @@ struct MealBuilderSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }.foregroundColor(.orange)
+                    Button("Cancel") { dismiss() }.foregroundColor(.fitWarm)
                 }
             }
         }
@@ -117,7 +117,7 @@ struct MealBuilderSheet: View {
                 .background(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(Color.appSurface)
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.orange.opacity(0.2), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitWarm.opacity(0.2), lineWidth: 1))
                 )
         }
     }
@@ -169,7 +169,7 @@ struct MealBuilderSheet: View {
                     }.font(.system(size: 11, weight: .bold))
                     HStack(spacing: 6) {
                         Text("C \(carbs)g").foregroundColor(.fitOrange)
-                        Text("F \(fat)g").foregroundColor(.yellow)
+                        Text("F \(fat)g").foregroundColor(.fitYellow)
                     }.font(.system(size: 10, weight: .heavy))
                 }
 
@@ -186,7 +186,7 @@ struct MealBuilderSheet: View {
         .background(
             RoundedRectangle(cornerRadius: 18)
                 .fill(Color.appSurface)
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.orange.opacity(0.15), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.fitWarm.opacity(0.15), lineWidth: 1))
         )
     }
 
@@ -278,9 +278,9 @@ struct MealBuilderSheet: View {
         } label: {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .black))
-                .foregroundColor(.orange)
+                .foregroundColor(.fitWarm)
                 .frame(width: 34, height: 30)
-                .background(Capsule().fill(Color.orange.opacity(0.15)))
+                .background(Capsule().fill(Color.fitWarm.opacity(0.15)))
         }
         .buttonStyle(.plain)
     }
@@ -291,10 +291,10 @@ struct MealBuilderSheet: View {
         } label: {
             Text(label)
                 .font(.system(size: 11, weight: .heavy))
-                .foregroundColor(isActive ? .black : .orange)
+                .foregroundColor(isActive ? .black : .fitWarm)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(isActive ? Color.orange : Color.orange.opacity(0.15)))
+                .background(Capsule().fill(isActive ? Color.fitWarm : Color.fitWarm.opacity(0.15)))
         }
         .buttonStyle(.plain)
     }
@@ -323,15 +323,15 @@ struct MealBuilderSheet: View {
                 Text("C \(Int(totalCarbs))g")
                     .foregroundColor(.fitOrange)
                 Text("F \(Int(totalFat))g")
-                    .foregroundColor(.yellow)
+                    .foregroundColor(.fitYellow)
             }
             .font(.system(size: 14, weight: .black))
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.orange.opacity(0.08))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.orange.opacity(0.2), lineWidth: 1))
+                .fill(Color.fitWarm.opacity(0.08))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitWarm.opacity(0.2), lineWidth: 1))
         )
     }
 
@@ -347,7 +347,7 @@ struct MealBuilderSheet: View {
                 .foregroundColor(.appAccentText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Capsule().fill(Color.orange))
+                .background(Capsule().fill(Color.fitWarm))
         }
         .padding(.horizontal, 18)
         .padding(.bottom, 16)

@@ -159,7 +159,7 @@ struct IngredientBreakdownCard: View {
                 macroChip(text: "\(Int(calories)) kcal", color: .neonGreen)
                 macroChip(text: "\(Int(protein))g P", color: .neonCyan)
                 if carbs > 0 { macroChip(text: "\(Int(carbs))g C", color: .fitOrange) }
-                if fat > 0 { macroChip(text: "\(Int(fat))g F", color: .yellow) }
+                if fat > 0 { macroChip(text: "\(Int(fat))g F", color: .fitYellow) }
             }
 
             HStack {
@@ -196,7 +196,7 @@ struct IngredientBreakdownCard: View {
                         Text(Self.roundedDisplay(item.carbs)).frame(width: 28, alignment: .trailing)
                             .foregroundColor(.fitOrange)
                         Text(Self.roundedDisplay(item.fat)).frame(width: 32, alignment: .trailing)
-                            .foregroundColor(.yellow)
+                            .foregroundColor(.fitYellow)
                     }
                 }
                 .font(.system(size: 11, weight: .semibold))

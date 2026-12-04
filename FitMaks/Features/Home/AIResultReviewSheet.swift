@@ -114,7 +114,7 @@ struct AIResultReviewSheet: View {
 
                 HStack(spacing: 10) {
                     metricField(title: "carbs", value: item.carbs, color: .fitOrange)
-                    metricField(title: "fat", value: item.fat, color: .yellow)
+                    metricField(title: "fat", value: item.fat, color: .fitYellow)
                 }
             }
         }

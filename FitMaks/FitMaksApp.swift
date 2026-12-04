@@ -222,7 +222,7 @@ private struct OnboardingView: View {
             title: "CONSISTENCY WINS.",
             subtitle: "Close your targets, build streaks, and unlock achievements.",
             systemName: "flame.fill",
-            color: .yellow
+            color: .fitYellow
         )
     ]
 
@@ -230,7 +230,7 @@ private struct OnboardingView: View {
         ("Cut", "Lose fat", "Lose Weight", .neonGreen),
         ("Recomp", "Lean + muscle", "Recomp", .neonCyan),
         ("Maintain", "Hold shape", "Maintain", .fitPurple),
-        ("Build", "Gain muscle", "Build Muscle", .orange)
+        ("Build", "Gain muscle", "Build Muscle", .fitWarm)
     ]
 
     private let activityOptions: [ActivityOption] = [

@@ -1025,8 +1025,8 @@ private struct FitMaksLiveTodayCard: View {
                     HStack(spacing: 8) {
                         livePosterTag(snapshot.dateLabel.uppercased(), color: .neonGreen)
                         if snapshot.isPerfectDay {
-                            livePosterTag("PERFECT DAY", color: .yellow)
-                                .shadow(color: Color.yellow.opacity(0.28), radius: 6, x: 0, y: 0)
+                            livePosterTag("PERFECT DAY", color: .fitYellow)
+                                .shadow(color: Color.fitYellow.opacity(0.28), radius: 6, x: 0, y: 0)
                         }
                     }
 
@@ -1114,7 +1114,7 @@ private struct FitMaksLiveTodayCard: View {
                 .stroke(
                     snapshot.isPerfectDay
                         ? LinearGradient(
-                            colors: [Color.yellow.opacity(0.7), Color.orange.opacity(0.58)],
+                            colors: [Color.fitYellow.opacity(0.7), Color.fitWarm.opacity(0.58)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -1123,7 +1123,7 @@ private struct FitMaksLiveTodayCard: View {
                 )
         )
         .shadow(
-            color: snapshot.isPerfectDay ? Color.yellow.opacity(0.2) : .clear,
+            color: snapshot.isPerfectDay ? Color.fitYellow.opacity(0.2) : .clear,
             radius: snapshot.isPerfectDay ? 12 : 0,
             x: 0,
             y: 6
@@ -1187,7 +1187,7 @@ private struct FitMaksLiveStreakCard: View {
                             RadialGradient(
                                 colors: [
                                     Color.fitOrange.opacity(light ? 0.30 : 0.44),
-                                    Color.red.opacity(light ? 0.20 : 0.28),
+                                    Color.fitRed.opacity(light ? 0.20 : 0.28),
                                     .clear
                                 ],
                                 center: .center,
@@ -1211,7 +1211,7 @@ private struct FitMaksLiveStreakCard: View {
                             LinearGradient(
                                 colors: [
                                     Color(red: 1.0, green: 0.18, blue: 0.06),
-                                    Color.red.opacity(0.86),
+                                    Color.fitRed.opacity(0.86),
                                     Color.fitOrange.opacity(0.42)
                                 ],
                                 startPoint: .bottom,
@@ -1219,7 +1219,7 @@ private struct FitMaksLiveStreakCard: View {
                             )
                         )
                         .offset(y: -2)
-                        .shadow(color: Color.red.opacity(0.38), radius: 14)
+                        .shadow(color: Color.fitRed.opacity(0.38), radius: 14)
 
                     VStack(spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 1) {
@@ -1261,7 +1261,7 @@ private struct FitMaksLiveStreakCard: View {
                         Capsule()
                             .fill(
                                 LinearGradient(
-                                    colors: [.fitOrange, .yellow, .neonGreen],
+                                    colors: [.fitOrange, .fitYellow, .neonGreen],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 )
@@ -1287,7 +1287,7 @@ private struct FitMaksLiveStreakCard: View {
 
             HStack(spacing: 12) {
                 streakMetricPill(title: "Current", value: "\(snapshot.current)d", accent: .fitOrange, light: light)
-                streakMetricPill(title: "Best 30d", value: "\(snapshot.best30)d", accent: .yellow, light: light)
+                streakMetricPill(title: "Best 30d", value: "\(snapshot.best30)d", accent: .fitYellow, light: light)
                 streakMetricPill(title: "Perfect days", value: "\(snapshot.perfect30)/30", accent: .neonGreen, light: light)
             }
         }
@@ -1465,7 +1465,7 @@ private struct FitMaksLiveStreakBoardCard: View {
                         ? (light ? Color.neonGreen.opacity(0.09) : Color.neonGreen.opacity(0.14))
                         : (light ? Color.appSurface.opacity(0.88) : Color.white.opacity(0.05))
                     let rowStroke = row.isPerfect
-                        ? (light ? Color.yellow.opacity(0.22) : Color.yellow.opacity(0.34))
+                        ? (light ? Color.fitYellow.opacity(0.22) : Color.fitYellow.opacity(0.34))
                         : (light ? Color.appBorder.opacity(0.7) : Color.white.opacity(0.08))
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -1489,22 +1489,22 @@ private struct FitMaksLiveStreakBoardCard: View {
                             HStack(spacing: 6) {
                                 liveBoardChip("C", isOn: row.calorieWin, color: .neonGreen)
                                 liveBoardChip("P", isOn: row.proteinWin, color: .neonCyan)
-                                liveBoardChip("S", isOn: row.stepWin, color: .yellow)
+                                liveBoardChip("S", isOn: row.stepWin, color: .fitYellow)
                             }
 
                             Spacer(minLength: 6)
 
                             if row.isPerfect {
                                 Image(systemName: "sparkles")
-                                    .foregroundColor(.yellow)
+                                    .foregroundColor(.fitYellow)
                                     .font(.headline)
                                     .frame(width: 24)
-                                    .shadow(color: .yellow.opacity(0.8), radius: 8)
+                                    .shadow(color: .fitYellow.opacity(0.8), radius: 8)
                             }
                         }
 
                         HStack(spacing: 7) {
-                            liveBoardMetricPill(title: row.calorieTitle, value: row.calorieValue, color: row.calorieColor, isOn: row.calorieWin || row.calorieColor == .red)
+                            liveBoardMetricPill(title: row.calorieTitle, value: row.calorieValue, color: row.calorieColor, isOn: row.calorieWin || row.calorieColor == .fitRed)
                             liveBoardMetricPill(title: "protein", value: row.proteinValue, color: .neonCyan, isOn: row.proteinWin)
                             liveBoardMetricPill(title: "steps", value: row.stepsValue, color: row.stepsColor, isOn: row.stepWin)
                         }

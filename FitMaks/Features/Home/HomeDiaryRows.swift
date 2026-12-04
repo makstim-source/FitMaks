@@ -45,7 +45,7 @@ struct HomeFoodRow: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                     Label("\(Int(entry.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.yellow)
+                        .foregroundColor(.fitYellow)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                 }
@@ -92,7 +92,7 @@ struct HomeTrainingRow: View {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(Color.neonCyan.opacity(0.14))
                     Image(systemName: "figure.run")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.fitBlue)
                 }
                 .frame(width: 56, height: 56)
             }
@@ -106,7 +106,7 @@ struct HomeTrainingRow: View {
 
                 Label(trainingSummary, systemImage: "flame.fill")
                     .font(.caption.bold())
-                    .foregroundColor(.blue)
+                    .foregroundColor(.fitBlue)
                     .lineLimit(1)
             }
 
@@ -279,7 +279,7 @@ struct HomeProcessingRow: View {
             : [("Analyzing image...", 0.35), ("Analyzing food...", 0.70), ("Calculating calories...", 0.95)]
     }
 
-    private var color: Color { item.isTraining ? .blue : .neonGreen }
+    private var color: Color { item.isTraining ? .fitBlue : .neonGreen }
 
     var body: some View {
         HStack(spacing: 13) {

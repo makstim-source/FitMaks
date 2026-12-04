@@ -279,15 +279,15 @@ struct HomeCarbControlCard: View {
 
     private var accentColor: Color {
         if consumed > activeTarget {
-            return .red
+            return .fitRed
         }
         if consumed <= burnThreshold {
             return .neonGreen
         }
         if consumed <= baseTarget {
-            return .yellow
+            return .fitYellow
         }
-        return fuelBonus > 0 ? .neonCyan : .yellow
+        return fuelBonus > 0 ? .neonCyan : .fitYellow
     }
 
     private var statusLabel: String {
@@ -371,7 +371,7 @@ struct HomeCarbControlCard: View {
                         .frame(width: greenWidth)
 
                     Capsule()
-                        .fill(Color.yellow.opacity(0.18))
+                        .fill(Color.fitYellow.opacity(0.18))
                         .frame(width: yellowWidth)
                         .offset(x: yellowStart)
 
@@ -432,7 +432,7 @@ struct HomeFatControlCard: View {
         if consumed > upperBound {
             return .fitPurple
         }
-        return .yellow
+        return .fitYellow
     }
 
     private var statusLabel: String {
@@ -468,7 +468,7 @@ struct HomeFatControlCard: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Label("FAT", systemImage: "circle.inset.filled")
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(.yellow)
+                    .foregroundColor(.fitYellow)
                     .tracking(0.65)
 
                 Spacer(minLength: 8)
@@ -503,7 +503,7 @@ struct HomeFatControlCard: View {
                         .fill(Color.appBorder)
 
                     Capsule()
-                        .fill(Color.yellow.opacity(0.18))
+                        .fill(Color.fitYellow.opacity(0.18))
                         .frame(width: width * zoneWidthProgress)
                         .offset(x: width * zoneStartProgress)
 

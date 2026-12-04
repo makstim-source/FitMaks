@@ -817,9 +817,9 @@ extension ProfileView {
             } label: {
                 Image(systemName: "trash.fill")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(.red)
+                    .foregroundColor(.fitRed)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.red.opacity(0.12)))
+                    .background(Circle().fill(Color.fitRed.opacity(0.12)))
             }
             .buttonStyle(.plain)
         }

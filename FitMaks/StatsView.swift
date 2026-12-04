@@ -223,7 +223,7 @@ struct StatsView: View {
         switch score {
         case 80...100: return .neonGreen
         case 60..<80: return .fitOrange
-        default: return .red
+        default: return .fitRed
         }
     }
 
@@ -270,7 +270,7 @@ struct StatsView: View {
                     Text(aiInsightError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.red.opacity(0.8))
+                        .foregroundColor(.fitRed.opacity(0.8))
                 }
             } else {
                 ZStack {
@@ -519,10 +519,10 @@ struct StatsView: View {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .red : .neonGreen,
+                        calorieColor: isOver ? .fitRed : .neonGreen,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .yellow
+                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
                     )
                 }
             )
@@ -745,10 +745,10 @@ struct AchievementsView: View {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .red : .neonGreen,
+                        calorieColor: isOver ? .fitRed : .neonGreen,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .yellow
+                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
                     )
                 }
             )

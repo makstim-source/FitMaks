@@ -234,7 +234,7 @@ struct SwipeToDeleteModifier: ViewModifier {
     func body(content: Content) -> some View {
         ZStack(alignment: .trailing) {
             ZStack(alignment: .trailing) {
-                RoundedRectangle(cornerRadius: 15).fill(Color.red)
+                RoundedRectangle(cornerRadius: 15).fill(Color.fitRed)
                 Image(systemName: "trash")
                     .font(.title3)
                     .foregroundColor(.appText)

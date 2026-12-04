@@ -12,8 +12,8 @@ struct StatsMetricGrid: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
             StatsMetricCard(icon: "leaf.fill", title: "Calorie wins", value: "\(calorieWins)/7", subtitle: AppRules.calorieGraceLabel, color: .neonGreen)
             StatsMetricCard(icon: "drop.fill", title: "Protein closes", value: "\(proteinWins)/7", subtitle: AppRules.completionGraceLabel, color: .neonCyan)
-            StatsMetricCard(icon: "shoeprints.fill", title: "10k days", value: "\(stepWins)/7", subtitle: "\(StatsFormatters.compactSteps(totalSteps)) total", color: .yellow)
-            StatsMetricCard(icon: "chart.line.uptrend.xyaxis", title: "Window score", value: "\(weeklyScore)%", subtitle: "\(Int(avgCalories)) kcal avg", color: .orange)
+            StatsMetricCard(icon: "shoeprints.fill", title: "10k days", value: "\(stepWins)/7", subtitle: "\(StatsFormatters.compactSteps(totalSteps)) total", color: .fitYellow)
+            StatsMetricCard(icon: "chart.line.uptrend.xyaxis", title: "Window score", value: "\(weeklyScore)%", subtitle: "\(Int(avgCalories)) kcal avg", color: .fitWarm)
         }
     }
 }
@@ -102,7 +102,7 @@ struct StatsChallengeCard: View {
                     .fill(Color.neonCyan.opacity(0.14))
                 Image(systemName: remainingChecks == 0 ? "crown.fill" : "scope")
                     .font(.title2)
-                    .foregroundColor(remainingChecks == 0 ? .yellow : .neonCyan)
+                    .foregroundColor(remainingChecks == 0 ? .fitYellow : .neonCyan)
             }
             .frame(width: 52, height: 52)
 

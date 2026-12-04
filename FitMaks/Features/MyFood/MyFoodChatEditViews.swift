@@ -45,9 +45,9 @@ struct FavoriteChatEditView: View {
                 Text("Edit Item").font(.headline).foregroundColor(.appText)
                 Spacer()
                 HStack(spacing: 15) {
-                    Button(action: onMove) { Text("Move to Meals").font(.caption).bold().padding(.horizontal, 10).padding(.vertical, 6).background(Color.orange.opacity(0.2)).foregroundColor(.orange).cornerRadius(8) }
+                    Button(action: onMove) { Text("Move to Meals").font(.caption).bold().padding(.horizontal, 10).padding(.vertical, 6).background(Color.fitWarm.opacity(0.2)).foregroundColor(.fitWarm).cornerRadius(8) }
                     Button(action: recalculateFresh) { Image(systemName: "arrow.clockwise").foregroundColor(.neonCyan) }.disabled(isWaiting)
-                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.red.opacity(0.8)) }
+                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.fitRed.opacity(0.8)) }
                 }
             }
             .padding()
@@ -487,20 +487,20 @@ struct MealChatEditView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onDone) { Text("Done").fontWeight(.bold).foregroundColor(.orange) }
+                Button(action: onDone) { Text("Done").fontWeight(.bold).foregroundColor(.fitWarm) }
                 Spacer()
                 Text("Edit Meal").font(.headline).foregroundColor(.appText)
                 Spacer()
                 HStack(spacing: 15) {
                     Button(action: onMove) { Text("Move to Fridge").font(.caption).bold().padding(.horizontal, 10).padding(.vertical, 6).background(Color.neonCyan.opacity(0.2)).foregroundColor(.neonCyan).cornerRadius(8) }
-                    Button(action: recalculateFresh) { Image(systemName: "arrow.clockwise").foregroundColor(.orange) }.disabled(isWaiting)
-                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.red.opacity(0.8)) }
+                    Button(action: recalculateFresh) { Image(systemName: "arrow.clockwise").foregroundColor(.fitWarm) }.disabled(isWaiting)
+                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.fitRed.opacity(0.8)) }
                 }
             }
             .padding()
             .background(
                 LinearGradient(
-                    colors: [Color.orange.opacity(0.11), Color.appElevated],
+                    colors: [Color.fitWarm.opacity(0.11), Color.appElevated],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -516,19 +516,19 @@ struct MealChatEditView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         } else {
                             RoundedRectangle(cornerRadius: 14)
-                                .fill(Color.orange.opacity(0.15))
+                                .fill(Color.fitWarm.opacity(0.15))
                                 .frame(width: 52, height: 52)
                                 .overlay(
                                     Image(systemName: "camera.fill")
                                         .font(.system(size: 18))
-                                        .foregroundColor(.orange.opacity(0.6))
+                                        .foregroundColor(.fitWarm.opacity(0.6))
                                 )
                         }
                         Image(systemName: "camera.fill")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundColor(.white)
                             .padding(4)
-                            .background(Circle().fill(Color.orange))
+                            .background(Circle().fill(Color.fitWarm))
                             .offset(x: 4, y: 4)
                     }
                 }
@@ -540,10 +540,10 @@ struct MealChatEditView: View {
                             .foregroundColor(.appText)
                         Image(systemName: "pencil")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.orange.opacity(0.45))
+                            .foregroundColor(.fitWarm.opacity(0.45))
                     }
                     Rectangle()
-                        .fill(Color.orange.opacity(0.18))
+                        .fill(Color.fitWarm.opacity(0.18))
                         .frame(height: 1)
                         .padding(.top, 6)
                 }
@@ -554,16 +554,16 @@ struct MealChatEditView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 20) {
-                        IngredientBreakdownCard(title: "BREAKDOWN", ingredients: originalIngredients, calories: originalCalories, protein: originalProtein, carbs: originalCarbs, fat: originalFat, accentColor: .orange)
+                        IngredientBreakdownCard(title: "BREAKDOWN", ingredients: originalIngredients, calories: originalCalories, protein: originalProtein, carbs: originalCarbs, fat: originalFat, accentColor: .fitWarm)
                             ForEach(messages) { msg in
                             VStack(spacing: 10) {
-                                CoachMessageBubble(message: msg, accentColor: .orange, assistantName: "ShapeForge AI")
-                                if let ing = msg.ingredients, let cal = msg.calories, let prot = msg.protein { IngredientBreakdownCard(title: "UPDATED", ingredients: ing, calories: cal, protein: prot, carbs: msg.carbs ?? 0, fat: msg.fat ?? 0, accentColor: .orange).padding(.trailing, 20) }
+                                CoachMessageBubble(message: msg, accentColor: .fitWarm, assistantName: "ShapeForge AI")
+                                if let ing = msg.ingredients, let cal = msg.calories, let prot = msg.protein { IngredientBreakdownCard(title: "UPDATED", ingredients: ing, calories: cal, protein: prot, carbs: msg.carbs ?? 0, fat: msg.fat ?? 0, accentColor: .fitWarm).padding(.trailing, 20) }
                             }
                             .id(msg.id)
                         }
                         if isWaiting {
-                            CoachTypingBubble(accentColor: .orange)
+                            CoachTypingBubble(accentColor: .fitWarm)
                                 .id("TypingIndicator")
                         }
                     }.padding()
@@ -573,7 +573,7 @@ struct MealChatEditView: View {
             }
             VStack(spacing: 0) {
                 mealAttachedImagesPreview
-                HStack(spacing: 10) { Button(action: { isShowingAttachmentDialog = true }) { Image(systemName: "paperclip").font(.system(size: 17, weight: .black)).foregroundColor(.orange).frame(width: 42, height: 42).background(Circle().fill(lightTheme ? Color.appSurface : Color.appBorder)).overlay(Circle().stroke(lightTheme ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)) }; TextField("Ask AI to change...", text: $userMessage).focused($isInputFocused).font(.system(size: 14, weight: .semibold)).padding(.horizontal, 14).frame(height: 42).background(Capsule().fill(lightTheme ? Color.appSurface.opacity(0.96) : Color.appSurface)).overlay(Capsule().stroke(Color.appBorder, lineWidth: 1)).foregroundColor(.appText); Button(action: sendMessage) { Image(systemName: "paperplane.fill").font(.system(size: 15, weight: .black)).foregroundColor(.appAccentText).frame(width: 42, height: 42).background(Circle().fill((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting ? Color.gray.opacity(0.45) : Color.orange)) }.disabled((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting) }.padding(14).background(lightTheme ? Color.appElevated.opacity(0.98) : Color.appElevated)
+                HStack(spacing: 10) { Button(action: { isShowingAttachmentDialog = true }) { Image(systemName: "paperclip").font(.system(size: 17, weight: .black)).foregroundColor(.fitWarm).frame(width: 42, height: 42).background(Circle().fill(lightTheme ? Color.appSurface : Color.appBorder)).overlay(Circle().stroke(lightTheme ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)) }; TextField("Ask AI to change...", text: $userMessage).focused($isInputFocused).font(.system(size: 14, weight: .semibold)).padding(.horizontal, 14).frame(height: 42).background(Capsule().fill(lightTheme ? Color.appSurface.opacity(0.96) : Color.appSurface)).overlay(Capsule().stroke(Color.appBorder, lineWidth: 1)).foregroundColor(.appText); Button(action: sendMessage) { Image(systemName: "paperplane.fill").font(.system(size: 15, weight: .black)).foregroundColor(.appAccentText).frame(width: 42, height: 42).background(Circle().fill((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting ? Color.gray.opacity(0.45) : Color.fitWarm)) }.disabled((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting) }.padding(14).background(lightTheme ? Color.appElevated.opacity(0.98) : Color.appElevated)
             }
         }
         .background(
@@ -609,7 +609,7 @@ struct MealChatEditView: View {
             Group {
                 if !isFullScreen {
                     RoundedRectangle(cornerRadius: 28)
-                        .stroke(Color.orange.opacity(lightTheme ? 0.12 : 0.18), lineWidth: 1)
+                        .stroke(Color.fitWarm.opacity(lightTheme ? 0.12 : 0.18), lineWidth: 1)
                 }
             }
         )
@@ -645,7 +645,7 @@ struct MealChatEditView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(recipe.category == cat ? Color.orange : Color.appSurface))
+                        .background(Capsule().fill(recipe.category == cat ? Color.fitWarm : Color.appSurface))
                         .overlay(Capsule().stroke(recipe.category == cat ? Color.clear : Color.appBorder, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
@@ -665,7 +665,7 @@ struct MealChatEditView: View {
                             Image(uiImage: img)
                                 .resizable().scaledToFill()
                                 .frame(width: 56, height: 56).cornerRadius(10)
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.orange.opacity(0.5), lineWidth: 1.5))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.fitWarm.opacity(0.5), lineWidth: 1.5))
                             Button {
                                 let i = index
                                 withAnimation { attachedImages.remove(at: i) }

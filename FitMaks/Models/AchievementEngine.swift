@@ -440,7 +440,7 @@ enum AchievementEngine {
                 icon: "trophy.fill",
                 threshold: 14,
                 current: currentPerfectStreak30,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .core,
                 rarity: .hard
@@ -488,7 +488,7 @@ enum AchievementEngine {
                 icon: "shoeprints.fill",
                 threshold: stepVaultTarget,
                 current: currentSevenDayEffectiveSteps,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .steps,
                 family: .core,
                 rarity: .hard
@@ -515,7 +515,7 @@ enum AchievementEngine {
                 icon: "chart.line.uptrend.xyaxis",
                 threshold: 10,
                 current: chickenInvestorDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -527,7 +527,7 @@ enum AchievementEngine {
                 icon: "arrow.triangle.2.circlepath.circle.fill",
                 threshold: 5,
                 current: chickenRiceDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -563,7 +563,7 @@ enum AchievementEngine {
                 icon: "takeoutbag.and.cup.and.straw",
                 threshold: 3,
                 current: riceIsLegalDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -611,7 +611,7 @@ enum AchievementEngine {
                 icon: "exclamationmark.circle.fill",
                 threshold: 2,
                 current: peanutButterDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -695,7 +695,7 @@ enum AchievementEngine {
                 icon: "dumbbell.fill",
                 threshold: 3,
                 current: recentGymSessions,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .sessions,
                 family: .chaos,
                 rarity: .easy
@@ -771,7 +771,7 @@ enum AchievementEngine {
                 icon: "calendar.badge.clock",
                 threshold: logMilestone,
                 current: loggingStreak,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .hard
@@ -819,7 +819,7 @@ enum AchievementEngine {
                 icon: "sparkles.rectangle.stack.fill",
                 threshold: 2,
                 current: weekendPerfectDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -867,7 +867,7 @@ enum AchievementEngine {
                 icon: "dollarsign.circle.fill",
                 threshold: 7,
                 current: eggDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -939,7 +939,7 @@ enum AchievementEngine {
                 icon: "birthday.cake.fill",
                 threshold: 2,
                 current: sweetToothDays,
-                color: .yellow,
+                color: .fitYellow,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium

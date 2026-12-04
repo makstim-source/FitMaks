@@ -118,7 +118,7 @@ struct AIChatEditView: View {
 
                     Button(action: onDelete) {
                         Image(systemName: "trash")
-                            .foregroundColor(.red.opacity(0.85))
+                            .foregroundColor(.fitRed.opacity(0.85))
                             .font(.system(size: 17, weight: .bold))
                     }
                 }

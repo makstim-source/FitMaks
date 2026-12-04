@@ -42,7 +42,7 @@ extension HomeViewModel {
             return
         }
 
-        let textImage = generatePlaceholderIcon(systemName: "figure.run", color: .orange)
+        let textImage = generatePlaceholderIcon(systemName: "figure.run", color: .fitWarm)
         let item = ProcessingItem(
             images: [textImage],
             textPrompt: manualText,

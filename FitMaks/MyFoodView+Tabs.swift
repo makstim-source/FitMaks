@@ -642,14 +642,14 @@ extension MyFoodView {
         }
     }
 
-    /// Forge: steel buttons, and only the main one of each tab (`hot`) glows.
+    /// Forge: each button keeps its colour on a tinted disc; the main one of each tab (`hot`) is filled with hot metal.
     func foodActionButton(title: String, systemName: String, color: Color, isLoading: Bool = false, hot: Bool = false, action: @escaping () -> Void) -> some View {
         let forge = AppTheme.current == .forge
         return Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {
                     Circle()
-                        .fill(forge ? (hot ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(Color.appText.opacity(0.10))) : AnyShapeStyle(color))
+                        .fill(forge ? (hot ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(color.opacity(0.22))) : AnyShapeStyle(color))
                         .frame(width: 32, height: 32)
 
                     if isLoading {
@@ -658,7 +658,7 @@ extension MyFoodView {
                     } else {
                         Image(systemName: systemName)
                             .font(.system(size: 13, weight: .black))
-                            .foregroundColor(forge && !hot ? .appText : .appAccentText)
+                            .foregroundColor(forge && !hot ? color : .appAccentText)
                     }
                 }
 
@@ -675,7 +675,7 @@ extension MyFoodView {
             .background(
                 Capsule()
                     .fill(themeChromeGradient())
-                    .overlay(Capsule().stroke(forge ? (hot ? Color.neonGreen.opacity(0.45) : Color.appBorder) : color.opacity(0.22), lineWidth: 1))
+                    .overlay(Capsule().stroke(forge ? (hot ? Color.neonGreen.opacity(0.5) : color.opacity(0.35)) : color.opacity(0.22), lineWidth: 1))
             )
         }
         .buttonStyle(.plain)

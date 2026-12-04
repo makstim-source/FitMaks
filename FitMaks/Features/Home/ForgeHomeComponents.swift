@@ -227,7 +227,7 @@ struct ForgeModeLabel: View {
         HStack(spacing: 6) {
             Image(systemName: systemName)
                 .font(.system(size: 10, weight: .black))
-                .foregroundColor(isSelected ? accent : .appMuted)
+                .foregroundColor(isSelected ? accent : accent.opacity(0.75))
             Text(title.uppercased())
                 .font(.system(size: 8, weight: .heavy))
                 .tracking(0.8)
@@ -237,11 +237,11 @@ struct ForgeModeLabel: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(isSelected ? accent.opacity(0.16) : Color.clear)
+                .fill(isSelected ? accent.opacity(0.22) : Color.clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .stroke(isSelected ? accent.opacity(0.55) : Color.appBorder, lineWidth: 1)
+                .stroke(isSelected ? accent.opacity(0.7) : Color.appBorder, lineWidth: 1)
         )
         .overlay(alignment: .bottom) {
             if isSelected {

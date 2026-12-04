@@ -192,12 +192,12 @@ extension ProfileView {
                     Text(range.title)
                         .font(forge ? .system(size: 10, weight: .heavy) : .caption)
                         .fontWeight(.heavy)
-                        .foregroundColor(selectedWeightRange == range ? (forge ? .appText : .appAccentText) : (forge ? .appMuted : .appText))
+                        .foregroundColor(selectedWeightRange == range ? .appAccentText : (forge ? .appMuted : .appText))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, forge ? 6 : 10)
                         .background(
                             Capsule()
-                                .fill(selectedWeightRange == range ? (forge ? Color.neonGreen.opacity(0.18) : Color.neonGreen) : Color.appSurface)
+                                .fill(selectedWeightRange == range ? AnyShapeStyle(forge ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(Color.neonGreen)) : AnyShapeStyle(Color.appSurface))
                         )
                         .overlay(
                             Capsule()
@@ -816,12 +816,12 @@ extension ProfileView {
             Button(role: .destructive) {
                 deleteBodyMetric(entry)
             } label: {
-                // Forge: red only when something is wrong, not on every row of the history
+                // Forge: a smaller button, still red
                 Image(systemName: "trash.fill")
                     .font(.system(size: AppTheme.current == .forge ? 12 : 13, weight: .black))
-                    .foregroundColor(AppTheme.current == .forge ? .appMuted : .fitRed)
+                    .foregroundColor(.fitRed)
                     .frame(width: AppTheme.current == .forge ? 30 : 36, height: AppTheme.current == .forge ? 30 : 36)
-                    .background(Circle().fill(AppTheme.current == .forge ? Color.appText.opacity(0.06) : Color.fitRed.opacity(0.12)))
+                    .background(Circle().fill(Color.fitRed.opacity(0.12)))
             }
             .buttonStyle(.plain)
         }

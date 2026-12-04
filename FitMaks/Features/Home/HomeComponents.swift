@@ -916,18 +916,19 @@ extension HomeFatControlCard {
 }
 
 extension HomeDockButton {
-    /// Forge: navigation stays steel; colour is kept for data and the one hot button in the middle.
+    /// Forge: steel buttons, each icon glowing in its own colour; the "+" in the middle is the hot one.
     fileprivate var forgeBody: some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: systemName)
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(.appText.opacity(0.88))
+                    .foregroundColor(color)
+                    .shadow(color: color.opacity(0.55), radius: 5)
                     .frame(width: 46, height: 46)
                     .background(
                         Circle()
-                            .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
-                            .overlay(Circle().stroke(Color.appBorder, lineWidth: 1))
+                            .fill(LinearGradient(colors: [color.opacity(0.20), Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().stroke(color.opacity(0.35), lineWidth: 1))
                     )
 
                 Text(title)

@@ -114,9 +114,9 @@ struct NewEntrySheet: View {
                     .tracking(1.4)
 
                 Capsule()
-                    .fill(AppTheme.current == .forge ? Color.appBorder : color.opacity(0.82))
+                    .fill(color.opacity(0.82))
                     .frame(width: 58, height: 2)
-                    .shadow(color: AppTheme.current == .forge ? .clear : color.opacity(0.35), radius: 6)
+                    .shadow(color: color.opacity(AppTheme.current == .forge ? 0.6 : 0.35), radius: 6)
             }
             .padding(.bottom, 1)
 
@@ -124,11 +124,11 @@ struct NewEntrySheet: View {
         }
     }
 
-    /// Forge keeps these tiles in steel and lights only the most used one (`hot`), so the eye finds it first.
+    /// Forge: every tile keeps its own colour, a little hotter than in other themes;
+    /// the most used one (`hot`, Camera) is filled with glowing metal.
     private func newEntryButton(_ title: String, icon: String, color: Color, hot: Bool = false, action: @escaping () -> Void) -> some View {
         let forge = AppTheme.current == .forge
-        let color = forge ? (hot ? Color.neonGreen : Color.appMuted) : color
-        let iconColor = forge ? (hot ? Color.appAccentText : Color.appText.opacity(0.9)) : color
+        let iconColor = forge && hot ? Color.appAccentText : color
         return Button(action: action) {
             VStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 14)
@@ -137,7 +137,7 @@ struct NewEntrySheet: View {
                             ? themePrimaryButtonGradient()
                             : LinearGradient(
                                 colors: [
-                                    color.opacity(isLightAppTheme() ? 0.18 : 0.24),
+                                    color.opacity(isLightAppTheme() ? 0.18 : (forge ? 0.30 : 0.24)),
                                     Color.appSurface.opacity(isLightAppTheme() ? 0.95 : 0.58)
                                 ],
                                 startPoint: .topLeading,
@@ -152,9 +152,9 @@ struct NewEntrySheet: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(color.opacity(isLightAppTheme() ? 0.24 : 0.34), lineWidth: 1)
+                            .stroke(color.opacity(isLightAppTheme() ? 0.24 : (forge ? 0.50 : 0.34)), lineWidth: 1)
                     )
-                    .shadow(color: color.opacity(isLightAppTheme() ? 0.10 : (forge && hot ? 0.5 : 0.22)), radius: 9, x: 0, y: 5)
+                    .shadow(color: color.opacity(isLightAppTheme() ? 0.10 : (forge ? (hot ? 0.5 : 0.32) : 0.22)), radius: 9, x: 0, y: 5)
 
                 Text(title)
                     .font(.system(size: 10, weight: .heavy))
@@ -184,7 +184,7 @@ struct NewEntrySheet: View {
             )
             .overlay(alignment: .top) {
                 Capsule()
-                    .fill(forge && !hot ? Color.clear : color.opacity(0.55))
+                    .fill(color.opacity(forge ? 0.85 : 0.55))
                     .frame(width: 28, height: 2)
                     .offset(y: 1)
             }

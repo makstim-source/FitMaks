@@ -155,15 +155,16 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .forge:
             // Every colour is one steel takes on at the forge (design-1.4/forge/palette.py, OKLCH):
             // blackened-steel neutrals share one cold hue; heat colours carry energy and the main action,
+            // data colours are in Display P3 (iPhone screens), more saturated than sRGB allows: design-1.4/forge/palette_p3.py.
             // temper colours and copper patina the rest. Pairs that meet on a screen stay apart for colour-blind eyes.
             return AppPalette(
                 name: "Forge",
                 subtitle: "Steel & fire",
                 description: "Blackened steel and metal glowing hot. Every color is one steel takes on at the forge, and the rings heat up as they fill.",
-                primary: Color(red: 255/255, green: 156/255, blue: 64/255),
-                secondary: Color(red: 131/255, green: 192/255, blue: 255/255),
-                action: Color(red: 108/255, green: 228/255, blue: 194/255),
-                purple: Color(red: 171/255, green: 115/255, blue: 228/255),
+                primary: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
+                secondary: Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921),
+                action: Color(.displayP3, red: 0.3676, green: 0.9210, blue: 0.7520),
+                purple: Color(.displayP3, red: 0.6490, green: 0.4315, blue: 0.9165),
                 backgroundStart: Color(red: 16/255, green: 20/255, blue: 25/255),
                 backgroundMid: Color(red: 10/255, green: 14/255, blue: 17/255),
                 backgroundEnd: Color(red: 4/255, green: 5/255, blue: 7/255),
@@ -175,10 +176,10 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentText: Color(red: 26/255, green: 16/255, blue: 11/255),
                 scrim: Color.black.opacity(0.60),
                 preferredScheme: .dark,
-                highlight: Color(red: 252/255, green: 235/255, blue: 106/255),
-                danger: Color(red: 248/255, green: 73/255, blue: 95/255),
-                warm: Color(red: 255/255, green: 156/255, blue: 64/255),
-                info: Color(red: 131/255, green: 192/255, blue: 255/255)
+                highlight: Color(.displayP3, red: 0.9809, green: 0.9250, blue: 0.4649),
+                danger: Color(.displayP3, red: 0.9258, green: 0.2985, blue: 0.3692),
+                warm: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
+                info: Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921)
             )
         case .iphoneGlass:
             return AppPalette(
@@ -427,11 +428,11 @@ extension ShapeStyle where Self == Color {
 /// Forge: colours of hot metal, used where the theme draws heat.
 enum ForgeHeat {
     /// dull red -> cherry -> orange -> straw -> white heat, rising in perceived lightness
-    static let heat: [Color] = [Color(red: 131/255, green: 26/255, blue: 29/255), Color(red: 208/255, green: 47/255, blue: 20/255), Color(red: 255/255, green: 156/255, blue: 64/255), Color(red: 255/255, green: 218/255, blue: 126/255), Color(red: 254/255, green: 250/255, blue: 219/255)]
+    static let heat: [Color] = [Color(.displayP3, red: 0.4779, green: 0.1275, blue: 0.1232), Color(.displayP3, red: 0.7496, green: 0.2443, blue: 0.1476), Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872), Color(.displayP3, red: 0.9962, green: 0.8545, blue: 0.4658), Color(.displayP3, red: 0.9947, green: 0.9800, blue: 0.8699)]
     /// temper colours: violet -> blue -> pale blue
-    static let temper: [Color] = [Color(red: 84/255, green: 58/255, blue: 139/255), Color(red: 86/255, green: 113/255, blue: 216/255), Color(red: 131/255, green: 192/255, blue: 255/255), Color(red: 194/255, green: 231/255, blue: 254/255)]
+    static let temper: [Color] = [Color(.displayP3, red: 0.3246, green: 0.1575, blue: 0.6296), Color(.displayP3, red: 0.3338, green: 0.4175, blue: 0.8971), Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921), Color(.displayP3, red: 0.7817, green: 0.9049, blue: 0.9965)]
     /// copper patina: dark -> verdigris -> pale
-    static let patina: [Color] = [Color(red: 25/255, green: 100/255, blue: 102/255), Color(red: 56/255, green: 166/255, blue: 153/255), Color(red: 108/255, green: 228/255, blue: 194/255), Color(red: 199/255, green: 249/255, blue: 225/255)]
+    static let patina: [Color] = [Color(.displayP3, red: 0.1431, green: 0.3927, blue: 0.4069), Color(.displayP3, red: 0.2571, green: 0.6581, blue: 0.6069), Color(.displayP3, red: 0.3676, green: 0.9210, blue: 0.7520), Color(.displayP3, red: 0.7786, green: 0.9852, blue: 0.8770)]
     /// the opaque steel the diary list sits on (the "elevated" colour without transparency), so rows blend into it
     static let plate = Color(red: 18/255, green: 21/255, blue: 25/255)
     /// a few fixed sparks in the glow behind the header (points from the screen centre)

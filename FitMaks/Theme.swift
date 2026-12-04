@@ -154,11 +154,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
             )
         case .aurora:
             // Built in OKLCH (design-1.4/aurora/palette.py): every neutral shares the indigo-night hue 285,
-            // the data colours sit in one perceived-lightness band and stay apart for colour-blind eyes.
+            // the data colours are staggered in lightness on purpose so they stay apart for colour-blind eyes.
             return AppPalette(
                 name: "Aurora",
                 subtitle: "Northern lights",
-                description: "Aurora green over an indigo night. Every color is tuned to the same brightness and checked for contrast and color blindness.",
+                description: "Aurora green over an indigo night. Built for contrast, and every color stays distinct for color-blind eyes.",
                 primary: Color(red: 10/255, green: 232/255, blue: 187/255),
                 secondary: Color(red: 71/255, green: 198/255, blue: 255/255),
                 action: Color(red: 255/255, green: 154/255, blue: 95/255),

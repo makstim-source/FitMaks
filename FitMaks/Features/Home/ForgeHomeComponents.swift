@@ -226,30 +226,30 @@ struct ForgeModeLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: systemName)
-                .font(.system(size: 12, weight: .black))
+                .font(.system(size: 10, weight: .black))
                 .foregroundColor(isSelected ? accent : .appMuted)
             Text(title.uppercased())
-                .font(.system(size: 9, weight: .heavy))
+                .font(.system(size: 8, weight: .heavy))
                 .tracking(0.8)
                 .foregroundColor(isSelected ? .appText : .appMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 9)
+        .padding(.vertical, 6)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 10)
                 .fill(isSelected ? accent.opacity(0.16) : Color.clear)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 10)
                 .stroke(isSelected ? accent.opacity(0.55) : Color.appBorder, lineWidth: 1)
         )
         .overlay(alignment: .bottom) {
             if isSelected {
                 Capsule()
                     .fill(accent)
-                    .frame(width: 22, height: 3)
-                    .shadow(color: accent.opacity(0.9), radius: 4)
-                    .offset(y: 1.5)
+                    .frame(width: 16, height: 2)
+                    .shadow(color: accent.opacity(0.9), radius: 3)
+                    .offset(y: 1)
             }
         }
     }

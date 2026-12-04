@@ -794,7 +794,7 @@ private struct ForgeMacroPlate<Bar: View>: View {
     @ViewBuilder var bar: () -> Bar
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
                 Image(systemName: systemName)
                     .font(.system(size: 9, weight: .black))
@@ -816,11 +816,11 @@ private struct ForgeMacroPlate<Bar: View>: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text("\(Int(value.rounded()))")
-                    .font(.system(size: 20, weight: .black))
+                    .font(.system(size: 16, weight: .black))
                     .monospacedDigit()
                     .foregroundColor(.appText)
                 Text("g")
-                    .font(.system(size: 11, weight: .heavy))
+                    .font(.system(size: 10, weight: .heavy))
                     .foregroundColor(.appMuted)
                 Spacer(minLength: 4)
                 Text(helper)
@@ -831,10 +831,11 @@ private struct ForgeMacroPlate<Bar: View>: View {
             }
 
             bar()
-                .frame(height: 7)
+                .frame(height: 4)
+                .padding(.top, 2)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16)
@@ -872,11 +873,11 @@ extension HomeCarbControlCard {
                             .offset(x: width * markerProgress)
                     }
                     Capsule().fill(accentColor)
-                        .frame(width: max(7, width * fillProgress))
-                        .shadow(color: accentColor.opacity(0.6), radius: 5)
+                        .frame(width: max(4, width * fillProgress))
+                        .shadow(color: accentColor.opacity(0.6), radius: 4)
                     // base target: a cut mark across the bar
                     Capsule().fill(Color.appText.opacity(0.75))
-                        .frame(width: 2, height: 13)
+                        .frame(width: 2, height: 9)
                         .offset(x: max(0, min(width - 2, width * markerProgress - 1)))
                 }
                 .clipShape(Capsule().inset(by: -4))
@@ -905,9 +906,9 @@ extension HomeFatControlCard {
                         .offset(x: width * zoneStartProgress)
                     // where the day is now: a small glowing ingot
                     Capsule().fill(accentColor)
-                        .frame(width: 14, height: 11)
-                        .shadow(color: accentColor.opacity(0.8), radius: 5)
-                        .offset(x: max(0, min(width - 14, width * currentProgress - 7)))
+                        .frame(width: 9, height: 7)
+                        .shadow(color: accentColor.opacity(0.8), radius: 4)
+                        .offset(x: max(0, min(width - 9, width * currentProgress - 4.5)))
                 }
             }
         }

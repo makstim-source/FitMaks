@@ -207,7 +207,7 @@ struct AIChatEditView: View {
                                 Capsule()
                                     .fill(
                                         // Forge: the screen's one main action is hot metal, like "+" on Home
-                                        AppTheme.current == .forge
+                                        AppTheme.current.isForge
                                             ? themePrimaryButtonGradient()
                                             : LinearGradient(
                                                 colors: [
@@ -223,7 +223,7 @@ struct AIChatEditView: View {
                                 Capsule()
                                     .stroke(Color.white.opacity(0.12), lineWidth: 1)
                             )
-                            .shadow(color: (AppTheme.current == .forge ? Color.neonGreen : Color.neonCyan).opacity(AppTheme.current == .forge ? 0.35 : 0.18), radius: 12, x: 0, y: 6)
+                            .shadow(color: (AppTheme.current.isForge ? Color.neonGreen : Color.neonCyan).opacity(AppTheme.current.isForge ? 0.35 : 0.18), radius: 12, x: 0, y: 6)
                         }
                         .buttonStyle(.plain)
                     }

@@ -254,7 +254,7 @@ struct SwipeToDeleteModifier: ViewModifier {
 
             content
                 // Forge diary rows sit on one flat plate, so the cover under a row matches that plate
-                .background(AppTheme.current == .forge ? ForgeHeat.plate : Color.appBackgroundMid)
+                .background(AppTheme.current.isForge ? ForgeHeat.plate : Color.appBackgroundMid)
                 .cornerRadius(15)
                 .offset(x: offset)
                 .gesture(

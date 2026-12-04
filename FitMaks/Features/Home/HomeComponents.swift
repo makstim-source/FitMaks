@@ -72,7 +72,7 @@ struct HomeMetricTile: View {
         let highlightColor = bonusColor ?? color
         let pastel = isPastelDayTheme()
         let glass = isIPhoneGlassTheme()
-        let forge = AppTheme.current == .forge
+        let forge = AppTheme.current.isForge
         let ringWidth: CGFloat = pastel ? 5.5 : (forge ? 8 : 7)
         let tileCorner: CGFloat = pastel ? 22 : 18
 
@@ -167,7 +167,7 @@ struct HomeDockButton: View {
     var action: () -> Void
 
     var body: some View {
-        if AppTheme.current == .forge { forgeBody } else { standardBody }
+        if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
     @ViewBuilder private var standardBody: some View {
@@ -334,7 +334,7 @@ struct HomeCarbControlCard: View {
     }
 
     var body: some View {
-        if AppTheme.current == .forge { forgeBody } else { standardBody }
+        if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
     @ViewBuilder private var standardBody: some View {
@@ -479,7 +479,7 @@ struct HomeFatControlCard: View {
     }
 
     var body: some View {
-        if AppTheme.current == .forge { forgeBody } else { standardBody }
+        if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
     @ViewBuilder private var standardBody: some View {

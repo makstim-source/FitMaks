@@ -188,7 +188,7 @@ extension ProfileView {
                         selectedWeightRange = range
                     }
                 } label: {
-                    let forge = AppTheme.current == .forge
+                    let forge = AppTheme.current.isForge
                     Text(range.title)
                         .font(forge ? .system(size: 10, weight: .heavy) : .caption)
                         .fontWeight(.heavy)
@@ -818,9 +818,9 @@ extension ProfileView {
             } label: {
                 // Forge: a smaller button, still red
                 Image(systemName: "trash.fill")
-                    .font(.system(size: AppTheme.current == .forge ? 12 : 13, weight: .black))
+                    .font(.system(size: AppTheme.current.isForge ? 12 : 13, weight: .black))
                     .foregroundColor(.fitRed)
-                    .frame(width: AppTheme.current == .forge ? 30 : 36, height: AppTheme.current == .forge ? 30 : 36)
+                    .frame(width: AppTheme.current.isForge ? 30 : 36, height: AppTheme.current.isForge ? 30 : 36)
                     .background(Circle().fill(Color.fitRed.opacity(0.12)))
             }
             .buttonStyle(.plain)

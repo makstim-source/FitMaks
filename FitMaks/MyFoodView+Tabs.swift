@@ -68,9 +68,9 @@ extension MyFoodView {
             tabButton(title: "Meals", emoji: "🍲", index: 1, color: .fitOrange)
             tabButton(title: "Shopping", emoji: "🛒", index: 2, color: .fitPurple)
         }
-        .padding(AppTheme.current == .forge ? 0 : 6)
-        .background(Capsule().fill(AppTheme.current == .forge ? AnyShapeStyle(Color.clear) : AnyShapeStyle(themeChromeGradient())))
-        .overlay(Capsule().stroke(AppTheme.current == .forge ? Color.clear : Color.appBorder, lineWidth: 1))
+        .padding(AppTheme.current.isForge ? 0 : 6)
+        .background(Capsule().fill(AppTheme.current.isForge ? AnyShapeStyle(Color.clear) : AnyShapeStyle(themeChromeGradient())))
+        .overlay(Capsule().stroke(AppTheme.current.isForge ? Color.clear : Color.appBorder, lineWidth: 1))
         .padding(.horizontal, 18)
         .padding(.bottom, 12)
     }
@@ -84,7 +84,7 @@ extension MyFoodView {
                 selectedMealCategory = nil
             }
         } label: {
-            if AppTheme.current == .forge {
+            if AppTheme.current.isForge {
                 // same control as the day mode on Home: symbols instead of emoji, the open tab lit in its colour
                 ForgeModeLabel(systemName: forgeTabSymbol(index), title: title, accent: color, isSelected: currentTab == index)
             } else {
@@ -644,7 +644,7 @@ extension MyFoodView {
 
     /// Forge: each button keeps its colour on a tinted disc; the main one of each tab (`hot`) is filled with hot metal.
     func foodActionButton(title: String, systemName: String, color: Color, isLoading: Bool = false, hot: Bool = false, action: @escaping () -> Void) -> some View {
-        let forge = AppTheme.current == .forge
+        let forge = AppTheme.current.isForge
         return Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {

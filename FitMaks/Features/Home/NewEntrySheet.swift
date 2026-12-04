@@ -116,7 +116,7 @@ struct NewEntrySheet: View {
                 Capsule()
                     .fill(color.opacity(0.82))
                     .frame(width: 58, height: 2)
-                    .shadow(color: color.opacity(AppTheme.current == .forge ? 0.6 : 0.35), radius: 6)
+                    .shadow(color: color.opacity(AppTheme.current.isForge ? 0.6 : 0.35), radius: 6)
             }
             .padding(.bottom, 1)
 
@@ -127,7 +127,7 @@ struct NewEntrySheet: View {
     /// Forge: every tile keeps its own colour, a little hotter than in other themes;
     /// the most used one (`hot`, Camera) is filled with glowing metal.
     private func newEntryButton(_ title: String, icon: String, color: Color, hot: Bool = false, action: @escaping () -> Void) -> some View {
-        let forge = AppTheme.current == .forge
+        let forge = AppTheme.current.isForge
         let iconColor = forge && hot ? Color.appAccentText : color
         return Button(action: action) {
             VStack(spacing: 8) {

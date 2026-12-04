@@ -596,7 +596,7 @@ struct ContentView: View {
         let pastel = isPastelDayTheme()
 
         return VStack(spacing: 11) {
-            if AppTheme.current == .forge {
+            if AppTheme.current.isForge {
                 let caloriesAboveTarget = dailyCaloriesConsumed > maxCalories
                 ForgeHeroRow(
                     caloriesValue: ForgeFormat.thousands(caloriesAboveTarget ? dailyCaloriesConsumed - maxCalories : max(dailyCaloriesRemaining, 0)),
@@ -702,7 +702,7 @@ struct ContentView: View {
                         }
                     } label: {
                         let isSelected = currentDayMode.includes(mode)
-                        if AppTheme.current == .forge {
+                        if AppTheme.current.isForge {
                             ForgeModeLabel(systemName: forgeModeSymbol(mode), title: viewModel.modeLabel(mode), accent: accentColor, isSelected: isSelected)
                         } else {
                         HStack(spacing: 5) {
@@ -832,7 +832,7 @@ struct ContentView: View {
             .padding(.horizontal, 3)
 
             ScrollView(showsIndicators: true) {
-                LazyVStack(spacing: AppTheme.current == .forge ? 0 : 10) {
+                LazyVStack(spacing: AppTheme.current.isForge ? 0 : 10) {
                     ForEach(visibleProcessingItems) { item in HomeProcessingRow(item: item) }
 
                     if dailyFeed.isEmpty && visibleProcessingItems.isEmpty {
@@ -866,7 +866,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 24)
-                .fill(AppTheme.current == .forge ? AnyShapeStyle(ForgeHeat.plate) : AnyShapeStyle(themeCardGradient()))
+                .fill(AppTheme.current.isForge ? AnyShapeStyle(ForgeHeat.plate) : AnyShapeStyle(themeCardGradient()))
                 .overlay(
                     RoundedRectangle(cornerRadius: 24)
                         .stroke(Color.appBorder, lineWidth: 1)

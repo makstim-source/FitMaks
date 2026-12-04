@@ -132,7 +132,7 @@ struct StatsHeroScoreCard: View {
                                 Color(red: 244/255, green: 225/255, blue: 136/255),
                                 Color(red: 213/255, green: 222/255, blue: 242/255)
                             ]
-                            : (AppTheme.current == .forge
+                            : (AppTheme.current.isForge
                                 // metal at forging heat, straw to orange; no cold colour in the hot card
                                 ? [ForgeHeat.heat[3], Color.neonGreen, Color.neonGreen.opacity(0.9)]
                                 : [
@@ -422,7 +422,7 @@ struct StatsCalorieBalanceRow: View {
             }
 
             GeometryReader { proxy in
-                let forge = AppTheme.current == .forge
+                let forge = AppTheme.current.isForge
                 let width = proxy.size.width
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -443,10 +443,10 @@ struct StatsCalorieBalanceRow: View {
                     }
                 }
             }
-            .frame(height: AppTheme.current == .forge ? 4 : 8)
+            .frame(height: AppTheme.current.isForge ? 4 : 8)
         }
         .padding(11)
         .background(RoundedRectangle(cornerRadius: 17).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(AppTheme.current == .forge ? Color.appBorder : statusColor.opacity(hasFood ? 0.22 : 0.10), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(AppTheme.current.isForge ? Color.appBorder : statusColor.opacity(hasFood ? 0.22 : 0.10), lineWidth: 1))
     }
 }

@@ -5,7 +5,7 @@ struct HomeFoodRow: View {
     @State private var thumbnail: UIImage?
 
     var body: some View {
-        if AppTheme.current == .forge { forgeBody } else { standardBody }
+        if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
     @ViewBuilder private var standardBody: some View {
@@ -83,7 +83,7 @@ struct HomeTrainingRow: View {
     @State private var thumbnail: UIImage?
 
     var body: some View {
-        if AppTheme.current == .forge { forgeBody } else { standardBody }
+        if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
     @ViewBuilder private var standardBody: some View {

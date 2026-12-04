@@ -881,17 +881,19 @@ struct ContentView: View {
         let glass = isIPhoneGlassTheme()
         let accent = glass ? Color.neonGreen : (pastel ? Color.neonCyan : Color.neonGreen)
         let isTomorrow = Calendar.current.isDateInTomorrow(viewModel.selectedDate)
+        // Forge's hero is taller, so the diary panel is shorter: a compact card keeps "Copy from another day" in view
+        let forge = AppTheme.current.isForge
 
-        return VStack(spacing: 14) {
+        return VStack(spacing: forge ? 10 : 14) {
             Button(action: { viewModel.isShowingSourceDialog = true }) {
-                VStack(spacing: 15) {
+                VStack(spacing: forge ? 10 : 15) {
                     ZStack {
                         Circle()
                             .fill(accent.opacity(0.12))
-                            .frame(width: 78, height: 78)
+                            .frame(width: forge ? 54 : 78, height: forge ? 54 : 78)
 
                         Image(systemName: "fork.knife.circle.fill")
-                            .font(.system(size: 44))
+                            .font(.system(size: forge ? 30 : 44))
                             .foregroundColor(accent.opacity(0.85))
                     }
 
@@ -910,7 +912,7 @@ struct ContentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 46)
+                .padding(.vertical, forge ? 20 : 46)
                 .padding(.horizontal, 18)
                 .background(
                     RoundedRectangle(cornerRadius: 24)

@@ -596,42 +596,60 @@ struct ContentView: View {
         let pastel = isPastelDayTheme()
 
         return VStack(spacing: 11) {
-            HStack(spacing: 6) {
-                HomeMetricTile(
-                    title: "Steps",
-                    value: "\(Int(dailyProgress.effectiveSteps))",
-                    subtitle: "of 10k",
-                    progress: dailyProgress.stepWin
-                        ? dailyProgress.effectiveSteps / max(targetSteps, 1)
-                        : dailyProgress.countedSteps / max(targetSteps, 1),
-                    bonusProgress: dailyProgress.stepWin ? 0 : dailyProgress.stepBonus / max(targetSteps, 1),
-                    bonusColor: .fitOrange,
-                    color: viewModel.getStepsColor(steps: dailyProgress.effectiveSteps, target: targetSteps),
-                    systemName: "shoeprints.fill"
-                )
-                .onTapGesture { viewModel.openGoalBreakdown(.steps) }
-
+            if AppTheme.current == .forge {
                 let caloriesAboveTarget = dailyCaloriesConsumed > maxCalories
-                let caloriesOutsideGrace = dailyCaloriesConsumed > dailyProgress.calorieGraceLimit
-                HomeMetricTile(
-                    title: "Calories",
-                    value: caloriesAboveTarget ? "\(Int(dailyCaloriesConsumed - maxCalories))" : "\(Int(max(dailyCaloriesRemaining, 0)))",
-                    subtitle: caloriesAboveTarget ? (caloriesOutsideGrace ? "over" : "grace") : "deficit",
-                    progress: dailyCaloriesConsumed / max(maxCalories, 1),
-                    color: caloriesOutsideGrace ? .fitRed : .neonGreen,
-                    systemName: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "flame.fill"
+                ForgeHeroRow(
+                    caloriesValue: ForgeFormat.thousands(caloriesAboveTarget ? dailyCaloriesConsumed - maxCalories : max(dailyCaloriesRemaining, 0)),
+                    caloriesLabel: caloriesAboveTarget ? (dailyCaloriesConsumed > dailyProgress.calorieGraceLimit ? "over" : "grace") : "deficit",
+                    caloriesTarget: maxCalories,
+                    caloriesProgress: dailyCaloriesConsumed / max(maxCalories, 1),
+                    caloriesOver: dailyCaloriesConsumed > dailyProgress.calorieGraceLimit,
+                    protein: dailyProtein,
+                    proteinTarget: targetProtein,
+                    steps: dailyProgress.effectiveSteps,
+                    stepsTarget: targetSteps,
+                    onCalories: { viewModel.openGoalBreakdown(.calories) },
+                    onProtein: { viewModel.openGoalBreakdown(.protein) },
+                    onSteps: { viewModel.openGoalBreakdown(.steps) }
                 )
-                .onTapGesture { viewModel.openGoalBreakdown(.calories) }
+            } else {
+                HStack(spacing: 6) {
+                    HomeMetricTile(
+                        title: "Steps",
+                        value: "\(Int(dailyProgress.effectiveSteps))",
+                        subtitle: "of 10k",
+                        progress: dailyProgress.stepWin
+                            ? dailyProgress.effectiveSteps / max(targetSteps, 1)
+                            : dailyProgress.countedSteps / max(targetSteps, 1),
+                        bonusProgress: dailyProgress.stepWin ? 0 : dailyProgress.stepBonus / max(targetSteps, 1),
+                        bonusColor: .fitOrange,
+                        color: viewModel.getStepsColor(steps: dailyProgress.effectiveSteps, target: targetSteps),
+                        systemName: "shoeprints.fill"
+                    )
+                    .onTapGesture { viewModel.openGoalBreakdown(.steps) }
 
-                HomeMetricTile(
-                    title: "Protein",
-                    value: "\(Int(dailyProtein))g",
-                    subtitle: "of \(Int(targetProtein))g",
-                    progress: dailyProtein / max(targetProtein, 1),
-                    color: .neonCyan,
-                    systemName: "drop.fill"
-                )
-                .onTapGesture { viewModel.openGoalBreakdown(.protein) }
+                    let caloriesAboveTarget = dailyCaloriesConsumed > maxCalories
+                    let caloriesOutsideGrace = dailyCaloriesConsumed > dailyProgress.calorieGraceLimit
+                    HomeMetricTile(
+                        title: "Calories",
+                        value: caloriesAboveTarget ? "\(Int(dailyCaloriesConsumed - maxCalories))" : "\(Int(max(dailyCaloriesRemaining, 0)))",
+                        subtitle: caloriesAboveTarget ? (caloriesOutsideGrace ? "over" : "grace") : "deficit",
+                        progress: dailyCaloriesConsumed / max(maxCalories, 1),
+                        color: caloriesOutsideGrace ? .fitRed : .neonGreen,
+                        systemName: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "flame.fill"
+                    )
+                    .onTapGesture { viewModel.openGoalBreakdown(.calories) }
+
+                    HomeMetricTile(
+                        title: "Protein",
+                        value: "\(Int(dailyProtein))g",
+                        subtitle: "of \(Int(targetProtein))g",
+                        progress: dailyProtein / max(targetProtein, 1),
+                        color: .neonCyan,
+                        systemName: "drop.fill"
+                    )
+                    .onTapGesture { viewModel.openGoalBreakdown(.protein) }
+                }
             }
 
             HStack(spacing: 8) {

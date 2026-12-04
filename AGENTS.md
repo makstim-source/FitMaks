@@ -7,6 +7,7 @@ FitMaks is a SwiftUI iOS app for food tracking, AI-assisted nutrition parsing, H
 - Never commit API keys, tokens, secrets, private certificates, or generated credentials.
 - Do not print, inspect, or quote secret values from `FitMaks/Config.swift`. Treat it as sensitive even if it exists locally.
 - If a change touches authentication, API calls, or app configuration, verify that no secret is added to source control.
+- The app holds no Gemini key: AI calls go through the Cloudflare Worker in `server/ai-proxy` (see its README). `FitMaks/Config.swift` holds only the proxy app token; never put a Gemini key back into the app.
 - Do not reset or revert user work unless explicitly asked.
 
 ## Product Rules

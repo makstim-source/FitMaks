@@ -1,6 +1,170 @@
 import Foundation
 import UIKit
 
+// MARK: - Food Schema
+
+/// Response schemas for food answers. Gemini must return exactly this shape, so the app
+/// no longer depends on the model following a JSON example in the prompt.
+enum FoodSchema {
+    static let fridgeCategories = ["proteins", "healthy_carbs", "fruit_veg", "dairy", "drinks", "snacks", "sauces_extras", "other"]
+    static let mealCategories = ["main_dish", "sides", "salads_starters", "breakfast", "desserts", "snacks", "other"]
+
+    static var ingredient: [String: Any] {
+        let fields = ["name", "grams", "kcal", "protein", "carbs", "fat"]
+        return [
+            "type": "OBJECT",
+            "properties": [
+                "name": ["type": "STRING"],
+                "grams": ["type": "NUMBER"],
+                "kcal": ["type": "NUMBER"],
+                "protein": ["type": "NUMBER"],
+                "carbs": ["type": "NUMBER"],
+                "fat": ["type": "NUMBER"]
+            ],
+            "required": fields,
+            "propertyOrdering": fields
+        ]
+    }
+
+    static func food(withPhotoNumber: Bool) -> [String: Any] {
+        var properties: [String: Any] = [
+            "food_name": ["type": "STRING"],
+            "emoji": ["type": "STRING"],
+            "ingredients": ["type": "ARRAY", "items": ingredient],
+            "fridge_category": ["type": "STRING", "enum": fridgeCategories],
+            "meal_category": ["type": "STRING", "enum": mealCategories],
+            "ai_response_text": ["type": "STRING"]
+        ]
+        var order = ["food_name", "emoji", "ingredients", "fridge_category", "meal_category", "ai_response_text"]
+        if withPhotoNumber {
+            properties["source_photo_number"] = ["type": "INTEGER"]
+            order.insert("source_photo_number", at: 2)
+        }
+        return [
+            "type": "OBJECT",
+            "properties": properties,
+            "required": order,
+            "propertyOrdering": order
+        ]
+    }
+
+    static var single: [String: Any] { food(withPhotoNumber: false) }
+
+    static var items: [String: Any] {
+        [
+            "type": "OBJECT",
+            "properties": ["items": ["type": "ARRAY", "items": food(withPhotoNumber: true)]],
+            "required": ["items"]
+        ]
+    }
+}
+
+// MARK: - Food Prompts
+
+extension GeminiService {
+    /// The language of the person's phone, in English ("Russian", "Finnish"), for answers to photos.
+    static var answerLanguageName: String {
+        let code = Locale.preferredLanguages.first
+            .flatMap { Locale(identifier: $0).language.languageCode?.identifier } ?? "en"
+        return Locale(identifier: "en_US").localizedString(forLanguageCode: code) ?? "English"
+    }
+
+    /// How to estimate a plate. Chosen on the Nutrition5k bench: it lists fats and sauces
+    /// separately and anchors portion sizes on plate, bowl, fork and hand sizes.
+    var portionEstimationSteps: String {
+        """
+        Work in this order:
+        1. Identify every distinct edible component that is visible: proteins, starches, vegetables, fruit, sauces, dressings, cooking oil or butter, toppings, drinks. List oil, butter, dressing and sauce as their own rows whenever they are visible or clearly used (glossy surface, fried food, dressed salad): they are the calories most often missed.
+        2. Estimate the served weight of each component in grams. Use scale cues: a dinner plate is about 26-27 cm across, a side plate about 20 cm, a cereal bowl about 15 cm, a fork about 19 cm, a hand about 18 cm long. Judge both the area a food covers and its height.
+        3. For each component use standard nutrition values per 100 g of the cooked or served form (USDA-style) and compute kcal, protein, carbs and fat for its weight.
+        4. Never list a whole dish together with its own ingredients.
+
+        If a packaged product or a nutrition label is visible, use the label values for the visible amount. If you can identify a packaged product but cannot read its nutrition values, search for its official nutrition data online.
+        When unsure between two portion sizes, pick the more likely one; do not lean low or high on purpose.
+        """
+    }
+
+    func namingRules(language: String) -> String {
+        """
+        food_name: 2-4 words, generic and appetizing, never a brand (good: "Grilled Salmon Bowl"; bad: "Risella Basmati Rice"). Ingredient names are generic too ("Chicken breast", not a brand).
+        Write food_name, ingredient names and ai_response_text in \(language).
+        """
+    }
+
+    func singlePhotoPrompt(language: String) -> String {
+        """
+        You estimate nutrition for a food diary from a photo. Accuracy of the calorie total matters most.
+
+        \(portionEstimationSteps)
+
+        \(namingRules(language: language))
+        ai_response_text: one short friendly sentence about the meal, with no numbers.
+
+        \(categoryPromptBlock)
+        """
+    }
+
+    func multiPhotoPrompt(language: String) -> String {
+        """
+        You estimate nutrition for a food diary from photos. Accuracy of the calorie totals matters most.
+
+        The upload may contain:
+        - One dish or product photographed from several angles.
+        - Several different dishes or products.
+        - A product photo plus a nutrition label photo of the same product.
+
+        GROUPING RULES:
+        - Return one item per distinct edible dish or product.
+        - If two or more photos show the same physical item, merge them into ONE item.
+        - If one photo is a nutrition label of another visible product, use the label data for that same item.
+        - Do not split a single dish into separate items: its components go into its ingredients.
+        - For every item set source_photo_number to the 1-based number of the photo that best shows it (the front of a product, not its label).
+
+        For each item:
+        \(portionEstimationSteps)
+
+        \(namingRules(language: language))
+        ai_response_text: one short friendly sentence about the item, with no numbers.
+
+        \(categoryPromptBlock)
+        """
+    }
+
+    func textPrompt(_ text: String) -> String {
+        """
+        You estimate nutrition for a food diary. The user ate: '\(text)'.
+        If the user gives no portion size, use a realistic standard serving, not an extreme.
+        Break the food into its real components with their weights in grams, including cooking oil, butter, sauces and dressings when the dish normally has them. Never list a whole dish together with its own ingredients.
+        For each component use standard nutrition values per 100 g of the cooked or served form (USDA-style) and compute kcal, protein, carbs and fat for its weight.
+        If the user names a specific brand or product, search for its official nutrition data online, but use a generic dish name.
+        food_name: 2-4 words, generic and appetizing, never a brand.
+        LANGUAGE RULE: Detect the language the user wrote in. Write food_name, ingredient names and ai_response_text in that same language.
+        ai_response_text: one short friendly sentence about the meal, with no numbers.
+
+        \(categoryPromptBlock)
+        """
+    }
+
+    func refinePrompt(currentData: FoodResult, command: String, userName: String?) -> String {
+        let nameInstruction = userName.map { "The user's name is \($0). Address them by first name in ai_response_text." } ?? ""
+        return """
+        ACT AS NUTRITIONIST. \(nameInstruction)
+        CURRENT DATA: \(currentData.food_name), \(currentData.calories) kcal, \(currentData.protein) g protein, \(currentData.carbs) g carbs, \(currentData.fat) g fat.
+        CURRENT INGREDIENTS (Item;Weight;Kcal;Protein;Carbs;Fat):
+        \(currentData.ingredients_breakdown)
+        USER COMMAND: "\(command)".
+
+        Return the updated food: apply the user command to the ingredient list (change, add or remove rows, and recompute each changed row's kcal, protein, carbs and fat for its weight). Keep rows the command does not touch exactly as they are.
+        If the user only asks a question, keep every ingredient unchanged and answer in ai_response_text.
+        Explain the changes or answer the question in ai_response_text. If you mention totals there, they must equal the sum of the ingredient rows.
+        If you need accurate nutrition data for a product, search the internet.
+        LANGUAGE RULE: Detect the language of USER COMMAND. Write food_name, ingredient names and ai_response_text in that same language.
+
+        \(categoryPromptBlock)
+        """
+    }
+}
+
 // MARK: - Food Analysis
 
 extension GeminiService {
@@ -12,36 +176,9 @@ extension GeminiService {
             return
         }
 
-        let prompt = """
-        Analyze food as a deterministic nutrition estimator. Consistency is more important than creativity.
-
-        NAMING RULES:
-        - food_name MUST be a short, appetizing dish description (2-4 words), NOT a brand or product name.
-        - Good: "Herb Chicken & Rice", "Grilled Salmon Bowl", "Томатная паста с пенне". Bad: "Kanan Ohut Fileeleike Yrtti-Valkosipuli", "Risella Boil-in-Bag Basmati Rice".
-        - Use the generic food name, not the packaging brand. "Basmati Rice" not "Risella Basmati Rice".
-        - Ingredient names in the breakdown should also be generic (e.g. "Chicken breast" not "Kanan Sisäfilee").
-
-        ESTIMATION RULES:
-        - Estimate the visible edible portion only.
-        - Break the dish into real ingredients only. Do NOT include both the whole dish and its ingredients.
-        - Estimate every ingredient weight in grams using the visible plate size.
-        - Use normal cooked-food nutrition values. Example anchors: cooked salmon is usually about 200-230 kcal and 20-25g protein per 100g; cooked white rice is usually about 130 kcal and 2-3g protein per 100g; creamy/oily sauces are separate small portions unless clearly large.
-        - If uncertain, choose the most likely midpoint, not an extreme.
-        - Avoid very large restaurant-size assumptions unless the image clearly shows a large portion.
-        - The top-level calories, protein, carbs, and fat MUST equal the sum of the ingredient rows.
-        - Any numbers you mention in ai_response_text (calories, protein, carbs, fat) MUST match the top-level totals exactly. Do not quote different numbers in the text.
-        - If the same image is analyzed again, return the same ingredient weights and totals.
-        - If you can identify the product brand/name but cannot read nutrition values from the label, search for its official nutrition data online.
-        \(categoryPromptBlock)
-
-        Return ONLY a single JSON object.
-        CRITICAL RULE: You MUST use exactly this structure:
-        \(singleFoodJSONShape)
-        Format 'ingredients_breakdown' rows with semicolons, separated by newlines as Item;Weight;Kcal;Protein;Carbs;Fat. Every row MUST have exactly 6 fields. Macro calculation is MANDATORY.
-        CONSISTENCY CHECK: Before returning, verify that every number in ai_response_text matches the JSON fields. If they don't match, fix ai_response_text.
-        """
-        sendToGemini(images: images, prompt: prompt, responseType: FoodResult.self, temperature: 0.0, topP: 0.1, topK: 1, useSearchGrounding: true) { [weak self] result, error in
-            let stabilized = result.map { self?.stabilizedFoodResult($0) ?? $0 }
+        let prompt = singlePhotoPrompt(language: Self.answerLanguageName)
+        sendToGemini(images: images, prompt: prompt, responseType: StructuredFood.self, options: .food(schema: FoodSchema.single)) { [weak self] result, error in
+            let stabilized = result.map { self?.stabilizedFoodResult($0.foodResult) ?? $0.foodResult }
 
             if let cacheKey, let stabilized {
                 self?.cacheFoodImageEstimate(stabilized, for: cacheKey)
@@ -59,24 +196,8 @@ extension GeminiService {
             return
         }
 
-        let prompt = """
-        Nutrition expert. User ate: '\(text)'.
-        Estimate deterministically. If the user gives no portion size, use a realistic standard serving and do not choose an extreme.
-        Break the dish into real ingredients only. Do NOT include both the whole dish and its ingredients.
-        The top-level calories, protein, carbs, and fat MUST equal the sum of the ingredient rows.
-        Any numbers you mention in ai_response_text MUST match the top-level totals exactly.
-        If the user names a specific brand or product, search for its real nutrition data online but use a generic dish name, not the brand name.
-        NAMING RULE: food_name must be a short appetizing description (2-4 words), not a brand or product label. Use generic names like "Herb Chicken & Rice" not "Kanan Ohut Fileeleike".
-        LANGUAGE RULE: Detect the language the user wrote in. Write food_name, ingredient names, and ai_response_text in that same language.
-        \(categoryPromptBlock)
-
-        Return ONLY a single JSON object.
-        CRITICAL RULE: You MUST use exactly this structure:
-        \(singleFoodJSONShape)
-        Format 'ingredients_breakdown' rows with semicolons, separated by newlines as Item;Weight;Kcal;Protein;Carbs;Fat. Every row MUST have exactly 6 fields. Macro calculation is MANDATORY.
-        """
-        sendToGemini(images: [], prompt: prompt, responseType: FoodResult.self, temperature: 0.0, topP: 0.1, topK: 1, useSearchGrounding: true) { [weak self] result, error in
-            let stabilized = result.map { self?.stabilizedFoodResult($0) ?? $0 }
+        sendToGemini(images: [], prompt: textPrompt(text), responseType: StructuredFood.self, options: .food(schema: FoodSchema.single)) { [weak self] result, error in
+            let stabilized = result.map { self?.stabilizedFoodResult($0.foodResult) ?? $0.foodResult }
 
             if let stabilized {
                 self?.cacheFoodTextEstimate(stabilized, for: cacheKey)
@@ -94,49 +215,9 @@ extension GeminiService {
             return
         }
 
-        let prompt = """
-        Analyze uploaded food photos as a deterministic nutrition estimator.
-
-        The upload may contain:
-        - One dish/product photographed from multiple angles.
-        - Several different dishes/products.
-        - A product photo plus a nutrition label photo for the same product.
-
-        NAMING RULES:
-        - food_name MUST be a short, appetizing dish description (2-4 words), NOT a brand or product name.
-        - Good: "Herb Chicken & Rice", "Grilled Salmon Bowl", "Томатная паста с пенне". Bad: "Kanan Ohut Fileeleike Yrtti-Valkosipuli", "Risella Boil-in-Bag Basmati Rice".
-        - Use the generic food name, not the packaging brand. "Basmati Rice" not "Risella Basmati Rice".
-        - Ingredient names in the breakdown should also be generic (e.g. "Chicken breast" not "Kanan Sisäfilee").
-
-        GROUPING RULES:
-        - Return one JSON item per distinct edible dish/product.
-        - If two or more photos show the same physical item, merge them into ONE item.
-        - If one photo is a nutrition label for another visible product, use the label data for that same item.
-        - Do NOT split a single dish into separate top-level items. Put its ingredients in ingredients_breakdown.
-        - If there are clearly multiple separate dishes/products, return multiple items.
-        - For every returned item, set source_photo_number to the 1-based photo number that best visually represents that item: 1 for the first uploaded photo, 2 for the second, etc.
-        - If an item uses a front photo and a label photo, choose the front/visible product photo as source_photo_number. Use the label only for nutrition data.
-
-        ESTIMATION RULES:
-        - Estimate the visible edible portion only unless the image clearly shows packaged nutrition for a known serving.
-        - Break each dish into real ingredients only. Do NOT include both the whole dish and its ingredients.
-        - Estimate every ingredient weight in grams using the visible plate size.
-        - Use normal cooked-food nutrition values.
-        - If uncertain, choose the most likely midpoint, not an extreme.
-        - The top-level calories, protein, carbs, and fat for each item MUST equal the sum of its ingredient rows.
-        - Any numbers mentioned in ai_response_text MUST match the top-level totals exactly.
-        - If the same images are analyzed again, return the same items, ingredient weights, and totals.
-        - If a nutrition label is partially unreadable, or the product weight/nutrition info is missing, search the internet for the exact product name to find accurate nutrition data.
-        \(categoryPromptBlock)
-
-        Return ONLY a single JSON object.
-        CRITICAL RULE: You MUST use exactly this structure:
-        \(multiFoodJSONShape)
-        Format 'ingredients_breakdown' rows with semicolons, separated by newlines as Item;Weight;Kcal;Protein;Carbs;Fat. Every row MUST have exactly 6 fields. Macro calculation is MANDATORY.
-        """
-
-        sendToGemini(images: images, prompt: prompt, responseType: FoodItemsResult.self, temperature: 0.0, topP: 0.1, topK: 1, useSearchGrounding: true) { [weak self] result, error in
-            let stabilized = result?.items.map { self?.stabilizedFoodResult($0) ?? $0 }
+        let prompt = multiPhotoPrompt(language: Self.answerLanguageName)
+        sendToGemini(images: images, prompt: prompt, responseType: StructuredFoodItems.self, options: .food(schema: FoodSchema.items)) { [weak self] result, error in
+            let stabilized = result?.items.map { self?.stabilizedFoodResult($0.foodResult) ?? $0.foodResult }
 
             if let cacheKey, let stabilized {
                 self?.cacheFoodImageItems(stabilized, for: cacheKey)
@@ -156,25 +237,10 @@ extension GeminiService {
             ? "Read the attached nutrition label / package and update the data with exact values from it."
             : comment
 
-        let nameInstruction = userName.map { "The user's name is \($0). Address them by first name in ai_response_text." } ?? ""
-
-        let prompt = """
-        ACT AS NUTRITIONIST. \(nameInstruction)
-        CURRENT DATA: \(currentData.food_name), \(currentData.calories)kcal, \(currentData.protein)g protein, \(currentData.carbs)g carbs, \(currentData.fat)g fat.
-        BREAKDOWN: \(currentData.ingredients_breakdown).
-        USER COMMAND: "\(effectiveCommand)".
-        CRITICAL RULE: Re-calculate totals based on user command.
-        Even if the user asks a question, YOU MUST return a valid JSON. Answer the question or explain changes ONLY in 'ai_response_text'.
-        CONSISTENCY: Any nutrition numbers in ai_response_text MUST match the JSON totals. Compute ingredient rows first, then write ai_response_text using those exact totals.
-        If you need accurate nutrition data for a product, search the internet.
-        LANGUAGE RULE: Detect the language of USER COMMAND. Write food_name, ingredients_breakdown names, and ai_response_text in that same language.
-        \(categoryPromptBlock)
-        Return ONLY JSON structure: {"food_name": "...", "emoji": "...", "calories": 0, "protein": 0, "carbs": 0, "fat": 0, "ingredients_breakdown": "Item1;100g;100;10;12;3\\nItem2;50g;50;5;8;2", "fridge_category": "proteins", "meal_category": "main_dish", "ai_response_text": "your answer"}
-        Every ingredients_breakdown row MUST have exactly 6 semicolon-separated fields: Item;Weight;Kcal;Protein;Carbs;Fat.
-        """
-        sendToGemini(images: images, prompt: prompt, responseType: FoodResult.self, temperature: 0.0, topP: 0.1, topK: 1, useSearchGrounding: true) { [weak self] result, error in
+        let prompt = refinePrompt(currentData: currentData, command: effectiveCommand, userName: userName)
+        sendToGemini(images: images, prompt: prompt, responseType: StructuredFood.self, options: .food(schema: FoodSchema.single)) { [weak self] result, error in
             if let result {
-                completion(self?.stabilizedFoodResult(result) ?? result, nil)
+                completion(self?.stabilizedFoodResult(result.foodResult) ?? result.foodResult, nil)
             } else {
                 let responseText: String
                 if let error, error.hasPrefix("AI_TEXT:") {

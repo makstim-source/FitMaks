@@ -12,13 +12,64 @@ private struct GeminiAPIErrorResponse: Decodable {
     let error: APIError
 }
 
+// MARK: - AI Routes
+
+/// Which model a request goes to. The app never talks to Gemini directly: it calls the
+/// ShapeForge AI proxy (server/ai-proxy), which holds the Gemini key and maps each route
+/// to a model, so models can change without an app update.
+enum AIRoute: String {
+    /// Nutrition estimates from photos and text: an accurate model with short thinking.
+    case food
+    /// Workouts, body metrics, summaries, recipes and grocery lists.
+    case general
+}
+
+struct AIRequestOptions {
+    var route: AIRoute = .general
+    var temperature: Double? = 0.2
+    var topP: Double? = nil
+    var topK: Int? = nil
+    var useSearchGrounding = false
+    /// Gemini response schema; when set, the answer is guaranteed to be JSON of this shape.
+    var responseSchema: [String: Any]? = nil
+    /// Gemini 3 thinking level ("low", "medium", "high"); nil keeps the model default.
+    var thinkingLevel: String? = nil
+    var imageMaxDimension: CGFloat = 768
+    var jpegQuality: CGFloat = 0.5
+
+    /// Settings for food recognition, chosen on the Nutrition5k bench (December 2026):
+    /// strict schema, short thinking, sharper photos, search for packaged products.
+    static func food(schema: [String: Any]) -> AIRequestOptions {
+        AIRequestOptions(
+            route: .food,
+            temperature: nil,
+            useSearchGrounding: true,
+            responseSchema: schema,
+            thinkingLevel: "low",
+            imageMaxDimension: 1280,
+            jpegQuality: 0.85
+        )
+    }
+}
+
 // MARK: - Gemini Service
 
 class GeminiService {
     static let shared = GeminiService()
-    private let apiKey = Config.apiKey
 
-    private let baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    static let aiProxyBaseURL = "https://ai.shapeforge-app.workers.dev"
+
+    /// Random per-install id the proxy uses for its per-device rate limit. Not synced to iCloud.
+    static let aiDeviceID: String = {
+        let key = "aiProxyDeviceID"
+        if let existing = UserDefaults.standard.string(forKey: key), !existing.isEmpty {
+            return existing
+        }
+        let created = UUID().uuidString
+        UserDefaults.standard.set(created, forKey: key)
+        return created
+    }()
+
     let foodCacheQueue = DispatchQueue(label: "FitMaks.foodEstimateCache")
     let maxCacheSize = 50
     var foodImageEstimateCache: [String: FoodResult] = [:]
@@ -73,69 +124,92 @@ class GeminiService {
         useSearchGrounding: Bool = false,
         completion: @escaping (T?, String?) -> Void
     ) {
+        let options = AIRequestOptions(
+            route: .general,
+            temperature: temperature,
+            topP: topP,
+            topK: topK,
+            useSearchGrounding: useSearchGrounding
+        )
+        sendToGemini(images: images, prompt: prompt, responseType: responseType, options: options, completion: completion)
+    }
+
+    func sendToGemini<T: Decodable>(
+        images: [UIImage],
+        prompt: String,
+        responseType: T.Type,
+        options: AIRequestOptions,
+        completion: @escaping (T?, String?) -> Void
+    ) {
         func finish(_ result: T?, _ error: String?) {
             DispatchQueue.main.async {
                 completion(result, error)
             }
         }
 
-        let trimmedAPIKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !trimmedAPIKey.isEmpty else {
-            finish(nil, "Gemini API key is missing.")
+        guard let request = makeGeminiRequest(images: images, prompt: prompt, options: options) else {
+            finish(nil, "The AI service is not set up in this build.")
             return
+        }
+
+        performRequest(request, responseType: responseType, retriesRemaining: 2, completion: finish)
+    }
+
+    /// Builds the proxy request. The body is a regular Gemini generateContent body.
+    func makeGeminiRequest(images: [UIImage], prompt: String, options: AIRequestOptions) -> URLRequest? {
+        let appToken = Config.aiAppToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            !appToken.isEmpty,
+            let url = URL(string: "\(Self.aiProxyBaseURL)/v1/models/\(options.route.rawValue):generateContent")
+        else {
+            return nil
         }
 
         var parts: [[String: Any]] = [["text": prompt]]
-        for image in images { if let data = image.resized(toMaxDimension: 768).jpegData(compressionQuality: 0.5)?.base64EncodedString() { parts.append(["inline_data": ["mime_type": "image/jpeg", "data": data]]) } }
-
-        guard
-            var components = URLComponents(string: baseUrl)
-        else {
-            finish(nil, "Gemini URL is invalid.")
-            return
+        for image in images {
+            let resized = image.resized(toMaxDimension: options.imageMaxDimension)
+            if let data = resized.jpegData(compressionQuality: options.jpegQuality)?.base64EncodedString() {
+                parts.append(["inline_data": ["mime_type": "image/jpeg", "data": data]])
+            }
         }
 
-        components.queryItems = [URLQueryItem(name: "key", value: trimmedAPIKey)]
-
-        guard let url = components.url else {
-            finish(nil, "Gemini URL is invalid.")
-            return
+        var generationConfig: [String: Any] = [:]
+        if let temperature = options.temperature {
+            generationConfig["temperature"] = temperature
         }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.timeoutInterval = 60
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        var generationConfig: [String: Any] = [
-            "temperature": temperature
-        ]
-
-        if !useSearchGrounding {
-            generationConfig["response_mime_type"] = "application/json"
-        }
-
-        if let topP {
+        if let topP = options.topP {
             generationConfig["topP"] = topP
         }
-
-        if let topK {
+        if let topK = options.topK {
             generationConfig["topK"] = topK
+        }
+        if let schema = options.responseSchema {
+            generationConfig["responseMimeType"] = "application/json"
+            generationConfig["responseSchema"] = schema
+        } else if !options.useSearchGrounding {
+            generationConfig["responseMimeType"] = "application/json"
+        }
+        if let thinkingLevel = options.thinkingLevel {
+            generationConfig["thinkingConfig"] = ["thinkingLevel": thinkingLevel]
         }
 
         var body: [String: Any] = ["contents": [["parts": parts]], "generationConfig": generationConfig]
-        if useSearchGrounding {
+        if options.useSearchGrounding {
             body["tools"] = [["google_search": [String: Any]()]]
         }
 
         guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-            finish(nil, "Failed to encode Gemini request.")
-            return
+            return nil
         }
 
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = options.route == .food ? 75 : 60
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.addValue(appToken, forHTTPHeaderField: "X-App-Token")
+        request.addValue(Self.aiDeviceID, forHTTPHeaderField: "X-Device-Id")
         request.httpBody = bodyData
-
-        performRequest(request, responseType: responseType, retriesRemaining: 2, completion: finish)
+        return request
     }
 
     // MARK: - Request Execution
@@ -216,7 +290,8 @@ class GeminiService {
                 let candidates = json["candidates"] as? [[String: Any]],
                 let content = candidates.first?["content"] as? [String: Any],
                 let resultParts = content["parts"] as? [[String: Any]],
-                let rawText = resultParts.first?["text"] as? String
+                case let rawText = Self.answerText(from: resultParts),
+                !rawText.isEmpty
             else {
                 if retriesRemaining > 0 {
                     DispatchQueue.global().asyncAfter(deadline: .now() + 1.0) {
@@ -276,6 +351,15 @@ class GeminiService {
     }
 
     // MARK: - JSON Extraction
+
+    /// The answer can come in several parts (for example with Google Search grounding);
+    /// thought summaries are skipped.
+    static func answerText(from parts: [[String: Any]]) -> String {
+        parts
+            .filter { ($0["thought"] as? Bool) != true }
+            .compactMap { $0["text"] as? String }
+            .joined()
+    }
 
     private func extractJSONBlocks(from text: String) -> [String] {
         var blocks: [String] = []

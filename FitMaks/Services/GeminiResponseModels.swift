@@ -80,6 +80,95 @@ struct FoodResult: Codable {
     }
 }
 
+// MARK: - Structured Food Answers
+
+/// One ingredient row of a food answer that follows `FoodSchema`.
+struct StructuredIngredient: Decodable {
+    let name: String
+    let grams: Double
+    let kcal: Double
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+
+    private enum CodingKeys: String, CodingKey {
+        case name, grams, kcal, protein, carbs, fat
+    }
+
+    init(name: String, grams: Double, kcal: Double, protein: Double, carbs: Double, fat: Double) {
+        self.name = name
+        self.grams = grams
+        self.kcal = kcal
+        self.protein = protein
+        self.carbs = carbs
+        self.fat = fat
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        grams = (try? c.flexibleDouble(forKey: .grams)) ?? 0
+        kcal = (try? c.flexibleDouble(forKey: .kcal)) ?? 0
+        protein = (try? c.flexibleDouble(forKey: .protein)) ?? 0
+        carbs = (try? c.flexibleDouble(forKey: .carbs)) ?? 0
+        fat = (try? c.flexibleDouble(forKey: .fat)) ?? 0
+    }
+}
+
+/// A food answer with ingredients as a list. Totals are always computed in the app
+/// as the sum of the rows, so they can never disagree with the breakdown.
+struct StructuredFood: Decodable {
+    let food_name: String
+    let emoji: String?
+    let source_photo_number: Int?
+    let ingredients: [StructuredIngredient]
+    let fridge_category: String?
+    let meal_category: String?
+    let ai_response_text: String?
+
+    var foodResult: FoodResult {
+        FoodResult(
+            food_name: food_name,
+            emoji: emoji,
+            source_photo_number: source_photo_number,
+            calories: ingredients.reduce(0) { $0 + $1.kcal },
+            protein: ingredients.reduce(0) { $0 + $1.protein },
+            carbs: ingredients.reduce(0) { $0 + $1.carbs },
+            fat: ingredients.reduce(0) { $0 + $1.fat },
+            ingredients_breakdown: ingredients.map(Self.breakdownRow).joined(separator: "\n"),
+            fridge_category: fridge_category,
+            meal_category: meal_category,
+            ai_response_text: ai_response_text ?? ""
+        )
+    }
+
+    /// Same row format the app has always stored: Item;Weight;Kcal;Protein;Carbs;Fat.
+    static func breakdownRow(_ item: StructuredIngredient) -> String {
+        let name = item.name
+            .replacingOccurrences(of: ";", with: ",")
+            .components(separatedBy: .newlines)
+            .joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        return [
+            name,
+            "\(Int(item.grams.rounded()))g",
+            "\(Int(item.kcal.rounded()))",
+            formatted(item.protein),
+            formatted(item.carbs),
+            formatted(item.fat)
+        ].joined(separator: ";")
+    }
+
+    private static func formatted(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? "\(Int(rounded))" : String(format: "%.1f", rounded)
+    }
+}
+
+struct StructuredFoodItems: Decodable {
+    let items: [StructuredFood]
+}
+
 struct TrainingResult: Codable {
     let activity_name: String
     let calories_burned: Double

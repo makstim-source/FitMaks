@@ -7,12 +7,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case performanceDark = "performance_dark"
     case earthFuel = "earth_fuel"
     case iphoneGlass = "iphone_glass"
-    case aurora = "aurora"
+    case forge = "forge"
 
     static let storageKey = "selectedThemeID"
     static let defaultID = AppTheme.originalV2.rawValue
     static let areAlternateThemesEnabled = true
-    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .aurora]
+    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .forge]
 
     var id: String { rawValue }
 
@@ -25,8 +25,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case AppTheme.cleanLight.rawValue, AppTheme.performanceDark.rawValue:
             return .originalV2
         case AppTheme.iphoneGlass.rawValue:
-            // Aurora replaced iPhone Glass in the picker; people who had Glass get Aurora.
-            return .aurora
+            // Forge replaced iPhone Glass in the picker; people who had Glass get Forge.
+            return .forge
         default:
             return AppTheme(rawValue: storedID) ?? .original
         }
@@ -152,32 +152,33 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 scrim: Color.black.opacity(0.30),
                 preferredScheme: .light
             )
-        case .aurora:
-            // Built in OKLCH (design-1.4/aurora/palette.py): every neutral shares the indigo-night hue 285,
-            // the data colours are staggered in lightness on purpose so they stay apart for colour-blind eyes.
+        case .forge:
+            // Every colour is one steel takes on at the forge (design-1.4/forge/palette.py, OKLCH):
+            // blackened-steel neutrals share one cold hue; heat colours carry energy and the main action,
+            // temper colours and copper patina the rest. Pairs that meet on a screen stay apart for colour-blind eyes.
             return AppPalette(
-                name: "Aurora",
-                subtitle: "Northern lights",
-                description: "Aurora green over an indigo night. Built for contrast, and every color stays distinct for color-blind eyes.",
-                primary: Color(red: 10/255, green: 232/255, blue: 187/255),
-                secondary: Color(red: 71/255, green: 198/255, blue: 255/255),
-                action: Color(red: 255/255, green: 154/255, blue: 95/255),
+                name: "Forge",
+                subtitle: "Steel & fire",
+                description: "Blackened steel and metal glowing hot. Every color is one steel takes on at the forge, and the rings heat up as they fill.",
+                primary: Color(red: 255/255, green: 156/255, blue: 64/255),
+                secondary: Color(red: 131/255, green: 192/255, blue: 255/255),
+                action: Color(red: 108/255, green: 228/255, blue: 194/255),
                 purple: Color(red: 171/255, green: 115/255, blue: 228/255),
-                backgroundStart: Color(red: 13/255, green: 11/255, blue: 31/255),
-                backgroundMid: Color(red: 22/255, green: 19/255, blue: 44/255),
-                backgroundEnd: Color(red: 5/255, green: 5/255, blue: 18/255),
-                surface: Color(red: 36/255, green: 35/255, blue: 61/255).opacity(0.90),
-                elevated: Color(red: 21/255, green: 20/255, blue: 41/255).opacity(0.96),
-                text: Color(red: 244/255, green: 244/255, blue: 253/255),
-                muted: Color(red: 174/255, green: 174/255, blue: 202/255),
-                border: Color(red: 191/255, green: 191/255, blue: 234/255).opacity(0.16),
-                accentText: Color(red: 20/255, green: 18/255, blue: 41/255),
-                scrim: Color.black.opacity(0.55),
+                backgroundStart: Color(red: 16/255, green: 20/255, blue: 25/255),
+                backgroundMid: Color(red: 10/255, green: 14/255, blue: 17/255),
+                backgroundEnd: Color(red: 4/255, green: 5/255, blue: 7/255),
+                surface: Color(red: 31/255, green: 35/255, blue: 41/255).opacity(0.92),
+                elevated: Color(red: 18/255, green: 21/255, blue: 25/255).opacity(0.96),
+                text: Color(red: 240/255, green: 244/255, blue: 247/255),
+                muted: Color(red: 166/255, green: 173/255, blue: 181/255),
+                border: Color(red: 211/255, green: 216/255, blue: 222/255).opacity(0.13),
+                accentText: Color(red: 26/255, green: 16/255, blue: 11/255),
+                scrim: Color.black.opacity(0.60),
                 preferredScheme: .dark,
-                highlight: Color(red: 255/255, green: 219/255, blue: 106/255),
+                highlight: Color(red: 252/255, green: 235/255, blue: 106/255),
                 danger: Color(red: 248/255, green: 73/255, blue: 95/255),
-                warm: Color(red: 255/255, green: 154/255, blue: 95/255),
-                info: Color(red: 71/255, green: 198/255, blue: 255/255)
+                warm: Color(red: 255/255, green: 156/255, blue: 64/255),
+                info: Color(red: 131/255, green: 192/255, blue: 255/255)
             )
         case .iphoneGlass:
             return AppPalette(
@@ -281,16 +282,9 @@ func themeCardGradient(_ theme: AppTheme = .current) -> LinearGradient {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-    case .aurora:
-        return LinearGradient(
-            colors: [
-                theme.palette.surface,
-                theme.palette.purple.opacity(0.07),
-                theme.palette.elevated
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+    case .forge:
+        // a steel plate: lit from above, darker below, no coloured tint
+        return LinearGradient(colors: [theme.palette.surface, theme.palette.elevated], startPoint: .top, endPoint: .bottom)
     case .iphoneGlass:
         return LinearGradient(
             colors: [
@@ -317,8 +311,8 @@ func themeChromeGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.primary.opacity(0.10), theme.palette.surface, theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.elevated, theme.palette.secondary.opacity(0.08), theme.palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .aurora:
-        return LinearGradient(colors: [theme.palette.primary.opacity(0.16), theme.palette.surface, theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .forge:
+        return LinearGradient(colors: [theme.palette.surface, theme.palette.elevated], startPoint: .top, endPoint: .bottom)
     case .iphoneGlass:
         return LinearGradient(colors: [Color.white.opacity(0.14), theme.palette.secondary.opacity(0.18), theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -336,8 +330,9 @@ func themeShadowColor(_ theme: AppTheme = .current) -> Color {
         return theme.palette.primary.opacity(0.14)
     case .earthFuel:
         return theme.palette.secondary.opacity(0.28)
-    case .aurora:
-        return theme.palette.primary.opacity(0.20)
+    case .forge:
+        // steel does not glow: only hot metal does, and that comes from the rings and buttons themselves
+        return Color.black.opacity(0.55)
     case .iphoneGlass:
         return theme.palette.secondary.opacity(0.22)
     }
@@ -355,9 +350,9 @@ func themePrimaryButtonGradient(_ theme: AppTheme = .current) -> LinearGradient 
         return LinearGradient(colors: [theme.palette.primary, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .aurora:
-        // neighbours on the hue wheel, so the blend never passes through grey
-        return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .forge:
+        // metal at forging heat: orange to bright straw
+        return LinearGradient(colors: [theme.palette.primary, ForgeHeat.heat[3]], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.secondary, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -375,8 +370,8 @@ func themeAccentButtonGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.secondary, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.action, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .aurora:
-        return LinearGradient(colors: [theme.palette.action, theme.palette.highlight], startPoint: .topLeading, endPoint: .bottomTrailing)
+    case .forge:
+        return LinearGradient(colors: [theme.palette.action, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -394,7 +389,8 @@ func themeIdentityButtonGradient(_ theme: AppTheme = .current) -> LinearGradient
         return LinearGradient(colors: [theme.palette.action, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .aurora:
+    case .forge:
+        // violet to blue, the order temper colours appear on steel
         return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -426,6 +422,36 @@ extension ShapeStyle where Self == Color {
     static var fitRed: Color { AppTheme.current.palette.danger }
     static var fitWarm: Color { AppTheme.current.palette.warm }
     static var fitBlue: Color { AppTheme.current.palette.info }
+}
+
+/// Forge: colours of hot metal, used where the theme draws heat.
+enum ForgeHeat {
+    /// dull red -> cherry -> orange -> straw -> white heat, rising in perceived lightness
+    static let heat: [Color] = [Color(red: 131/255, green: 26/255, blue: 29/255), Color(red: 208/255, green: 47/255, blue: 20/255), Color(red: 255/255, green: 156/255, blue: 64/255), Color(red: 255/255, green: 218/255, blue: 126/255), Color(red: 254/255, green: 250/255, blue: 219/255)]
+    /// temper colours: violet -> blue -> pale blue
+    static let temper: [Color] = [Color(red: 84/255, green: 58/255, blue: 139/255), Color(red: 86/255, green: 113/255, blue: 216/255), Color(red: 131/255, green: 192/255, blue: 255/255), Color(red: 194/255, green: 231/255, blue: 254/255)]
+    /// copper patina: dark -> verdigris -> pale
+    static let patina: [Color] = [Color(red: 25/255, green: 100/255, blue: 102/255), Color(red: 56/255, green: 166/255, blue: 153/255), Color(red: 108/255, green: 228/255, blue: 194/255), Color(red: 199/255, green: 249/255, blue: 225/255)]
+    /// a few fixed sparks in the glow behind the header (points from the screen centre)
+    static let sparks: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double)] = [
+        (-150, -372, 2.5, 0.75), (-96, -398, 2, 0.55), (-40, -360, 3, 0.80), (58, -404, 2, 0.60),
+        (118, -378, 2.5, 0.70), (164, -350, 2, 0.45), (-178, -336, 2, 0.40), (10, -412, 2, 0.50)
+    ]
+}
+
+/// The stroke for a progress ring. Forge draws its rings as metal heating up: dark at the start of the arc,
+/// hottest at the tip, so a fuller ring is a hotter one. Every other theme keeps the plain colour.
+func themeRingStyle(for color: Color, theme: AppTheme = .current) -> AnyShapeStyle {
+    guard theme == .forge else { return AnyShapeStyle(color) }
+    let palette = theme.palette
+    let ramp: [Color]
+    switch color {
+    case palette.primary: ramp = ForgeHeat.heat
+    case palette.secondary: ramp = ForgeHeat.temper
+    case palette.action: ramp = ForgeHeat.patina
+    default: return AnyShapeStyle(color)
+    }
+    return AnyShapeStyle(AngularGradient(colors: ramp, center: .center, startAngle: .degrees(-14), endAngle: .degrees(346)))
 }
 
 func isPastelDayTheme(_ theme: AppTheme = .current) -> Bool {
@@ -502,7 +528,7 @@ struct ThemeSelectionView: View {
                 }
             }
 
-            Text("Original stays untouched. Neon Core is the premium neon remix, Pastel Day is the soft daylight alternative, and Aurora is northern-light green over an indigo night.")
+            Text("Original stays untouched. Neon Core is the premium neon remix, Pastel Day is the soft daylight alternative, and Forge is blackened steel with metal glowing hot.")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.appMuted)
                 .lineSpacing(4)
@@ -810,31 +836,24 @@ private struct ThemePreviewAtmosphere: View {
                     .frame(width: 78, height: 18)
                     .rotationEffect(.degrees(14))
                     .offset(x: -2, y: 24)
-            case .aurora:
-                Rectangle()
+            case .forge:
+                Ellipse()
                     .fill(
                         EllipticalGradient(
-                            colors: [palette.primary.opacity(0.45), palette.secondary.opacity(0.16), .clear],
+                            colors: [palette.primary.opacity(0.55), ForgeHeat.heat[1].opacity(0.22), .clear],
                             center: .center,
                             startRadiusFraction: 0,
                             endRadiusFraction: 0.5
                         )
                     )
-                    .frame(width: 170, height: 60)
-                    .rotationEffect(.degrees(-14))
-                    .offset(x: 10, y: -22)
+                    .frame(width: 210, height: 90)
+                    .offset(y: 52)
 
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [palette.purple.opacity(0.32), .clear],
-                            center: .center,
-                            startRadius: 4,
-                            endRadius: 46
-                        )
-                    )
-                    .frame(width: 92, height: 92)
-                    .offset(x: -36, y: 26)
+                Capsule()
+                    .fill(LinearGradient(colors: ForgeHeat.heat, startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 92, height: 9)
+                    .shadow(color: palette.primary.opacity(0.8), radius: 6)
+                    .offset(x: 26, y: -18)
             case .iphoneGlass:
                 Circle()
                     .fill(
@@ -1050,58 +1069,42 @@ func themeBackground(_ theme: AppTheme = .current) -> some View {
                 )
                 .frame(width: 150, height: 150)
                 .offset(x: 30, y: -24)
-        case .aurora:
-            // Two aurora curtains at the top, a violet glow low on the left: colour where the eye rests least.
-            // Elliptical gradients fade to nothing at their own edges, so no shape ever shows a border.
+        case .forge:
+            // Forge glow behind the header, where the background is actually seen; sparks rise through it.
+            // A second, weaker glow sits low above the dock. The middle stays cold steel.
             Rectangle()
                 .fill(
                     EllipticalGradient(
-                        colors: [theme.palette.primary.opacity(0.20), theme.palette.secondary.opacity(0.08), .clear],
+                        colors: [ForgeHeat.heat[1].opacity(0.34), ForgeHeat.heat[0].opacity(0.14), .clear],
                         center: .center,
                         startRadiusFraction: 0,
                         endRadiusFraction: 0.5
                     )
                 )
-                .frame(width: 620, height: 230)
-                .rotationEffect(.degrees(-18))
-                .offset(x: 70, y: -300)
+                .frame(width: 780, height: 320)
+                .offset(x: 70, y: -470)
 
             Rectangle()
                 .fill(
                     EllipticalGradient(
-                        colors: [theme.palette.secondary.opacity(0.11), theme.palette.purple.opacity(0.05), .clear],
+                        colors: [theme.palette.primary.opacity(0.16), ForgeHeat.heat[1].opacity(0.06), .clear],
                         center: .center,
                         startRadiusFraction: 0,
                         endRadiusFraction: 0.5
                     )
                 )
-                .frame(width: 460, height: 160)
-                .rotationEffect(.degrees(-28))
-                .offset(x: 160, y: -150)
+                .frame(width: 700, height: 300)
+                .offset(y: 420)
 
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [theme.palette.purple.opacity(0.18), theme.palette.purple.opacity(0.05), .clear],
-                        center: .center,
-                        startRadius: 8,
-                        endRadius: 170
-                    )
-                )
-                .frame(width: 340, height: 340)
-                .offset(x: -160, y: 320)
-
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [theme.palette.primary.opacity(0.08), .clear],
-                        center: .center,
-                        startRadius: 6,
-                        endRadius: 120
-                    )
-                )
-                .frame(width: 240, height: 240)
-                .offset(x: 170, y: 360)
+            ForEach(ForgeHeat.sparks.indices, id: \.self) { index in
+                let spark = ForgeHeat.sparks[index]
+                Circle()
+                    .fill(index.isMultiple(of: 3) ? ForgeHeat.heat[4] : ForgeHeat.heat[3])
+                    .frame(width: spark.size, height: spark.size)
+                    .shadow(color: theme.palette.primary.opacity(0.9), radius: spark.size * 1.6)
+                    .opacity(spark.opacity)
+                    .offset(x: spark.x, y: spark.y)
+            }
         case .iphoneGlass:
             RoundedRectangle(cornerRadius: 90)
                 .fill(theme.palette.secondary.opacity(0.18))

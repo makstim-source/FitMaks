@@ -72,7 +72,8 @@ struct HomeMetricTile: View {
         let highlightColor = bonusColor ?? color
         let pastel = isPastelDayTheme()
         let glass = isIPhoneGlassTheme()
-        let ringWidth: CGFloat = pastel ? 5.5 : 7
+        let forge = AppTheme.current == .forge
+        let ringWidth: CGFloat = pastel ? 5.5 : (forge ? 8 : 7)
         let tileCorner: CGFloat = pastel ? 22 : 18
 
         VStack(spacing: 6) {
@@ -89,7 +90,7 @@ struct HomeMetricTile: View {
                 Circle()
                     .trim(from: 0, to: baseProgress)
                     .stroke(
-                        color,
+                        themeRingStyle(for: color),
                         style: StrokeStyle(lineWidth: ringWidth, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
@@ -127,6 +128,14 @@ struct HomeMetricTile: View {
                 .padding(.horizontal, 5)
             }
             .frame(width: 74, height: 74)
+            .background {
+                if forge {
+                    // hot metal lights up the steel plate around it (a background, so it never changes the layout)
+                    Circle()
+                        .fill(RadialGradient(colors: [color.opacity(0.24), color.opacity(0.07), .clear], center: .center, startRadius: 2, endRadius: 60))
+                        .frame(width: 120, height: 120)
+                }
+            }
         }
         .padding(.vertical, pastel ? 8 : 6)
         .frame(maxWidth: .infinity)

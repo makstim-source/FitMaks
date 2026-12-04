@@ -73,6 +73,8 @@ extension HomeViewModel {
     }
 
     func getStepsColor(steps: Double, target: Double) -> Color {
+        // Forge draws the steps ring as copper patina that brightens as it fills (see themeRingStyle).
+        if AppTheme.current == .forge { return .fitOrange }
         let percent = min(max(steps / target, 0.0), 1.0)
         return Color(red: 1.0 - (0.5 * percent), green: 0.1, blue: percent)
     }

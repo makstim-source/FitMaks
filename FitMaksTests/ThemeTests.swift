@@ -3,22 +3,22 @@ import Testing
 @testable import FitMaks
 
 struct ThemeTests {
-    @Test func auroraReplacesIPhoneGlassInThePicker() {
-        #expect(AppTheme.selectableThemes.contains(.aurora))
+    @Test func forgeReplacesIPhoneGlassInThePicker() {
+        #expect(AppTheme.selectableThemes.contains(.forge))
         #expect(!AppTheme.selectableThemes.contains(.iphoneGlass))
-        #expect(AppTheme.resolvedTheme(for: "iphone_glass") == .aurora)
-        #expect(AppTheme.normalizedSelectableID(for: "iphone_glass") == "aurora")
-        #expect(AppTheme.resolvedTheme(for: "aurora") == .aurora)
+        #expect(AppTheme.resolvedTheme(for: "iphone_glass") == .forge)
+        #expect(AppTheme.normalizedSelectableID(for: "iphone_glass") == "forge")
+        #expect(AppTheme.resolvedTheme(for: "forge") == .forge)
     }
 
-    @Test func auroraUsesTheDefaultDarkLayout() {
-        #expect(!isPastelDayTheme(.aurora))
-        #expect(!isIPhoneGlassTheme(.aurora))
-        #expect(!isLightAppTheme(.aurora))
+    @Test func forgeUsesTheDefaultDarkLayout() {
+        #expect(!isPastelDayTheme(.forge))
+        #expect(!isIPhoneGlassTheme(.forge))
+        #expect(!isLightAppTheme(.forge))
     }
 
     @Test func otherThemesKeepTheirSystemStatusColors() {
-        for theme in AppTheme.allCases where theme != .aurora {
+        for theme in AppTheme.allCases where theme != .forge {
             let palette = theme.palette
             #expect(palette.highlight == .yellow, "\(theme)")
             #expect(palette.danger == .red, "\(theme)")

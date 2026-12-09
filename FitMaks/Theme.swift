@@ -190,15 +190,67 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 info: Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921)
             )
         case .forgeCobalt:
-            // Forge in another fire; colours from design-1.4/forge/variants.py (Display P3, checked for contrast and colour-blind eyes)
+            // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
             return AppPalette(
                 name: "Forge Cobalt",
-                subtitle: "Steel & blue flame",
-                description: "The same forge burning gas: a blue flame on dark steel, rings heating from deep cobalt to ice white.",
-                primary: Color(.displayP3, red: 0.5663, green: 0.7617, blue: 0.9925),
-                secondary: Color(.displayP3, red: 0.6115, green: 0.5025, blue: 0.9307),
-                action: Color(.displayP3, red: 0.3551, green: 0.8994, blue: 0.6656),
-                purple: Color(.displayP3, red: 0.9339, green: 0.3652, blue: 0.6402),
+                subtitle: "Blue flame, amber sparks",
+                description: "A gas forge: the flame burns from deep indigo through electric blue to ice, and amber sparks fly off the metal.",
+                primary: Color(.displayP3, red: 0.3487, green: 0.5682, blue: 0.9878),
+                secondary: Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092),
+                action: Color(.displayP3, red: 0.2235, green: 0.8991, blue: 0.7898),
+                purple: Color(.displayP3, red: 0.9740, green: 0.2704, blue: 0.6985),
+                backgroundStart: Color(red: 15/255, green: 20/255, blue: 25/255),
+                backgroundMid: Color(red: 10/255, green: 14/255, blue: 17/255),
+                backgroundEnd: Color(red: 3/255, green: 5/255, blue: 7/255),
+                surface: Color(red: 30/255, green: 36/255, blue: 40/255).opacity(0.92),
+                elevated: Color(red: 17/255, green: 21/255, blue: 25/255).opacity(0.96),
+                text: Color(red: 240/255, green: 244/255, blue: 247/255),
+                muted: Color(red: 165/255, green: 173/255, blue: 181/255),
+                border: Color(red: 210/255, green: 216/255, blue: 222/255).opacity(0.13),
+                accentText: Color(red: 13/255, green: 19/255, blue: 28/255),
+                scrim: Color.black.opacity(0.60),
+                preferredScheme: .dark,
+                highlight: Color(.displayP3, red: 0.9502, green: 0.9505, blue: 0.2335),
+                danger: Color(.displayP3, red: 0.9713, green: 0.2797, blue: 0.2289),
+                warm: Color(.displayP3, red: 0.4061, green: 0.8760, blue: 0.9939),
+                info: Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092)
+            )
+        case .forgeEmerald:
+            // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
+            return AppPalette(
+                name: "Forge Emerald",
+                subtitle: "Aurora over steel",
+                description: "Northern lights on dark steel: the fire runs from deep blue through teal and emerald to lime, with a magenta spark against it.",
+                primary: Color(.displayP3, red: 0.2069, green: 0.8633, blue: 0.5462),
+                secondary: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598),
+                action: Color(.displayP3, red: 0.3682, green: 0.8476, blue: 0.9876),
+                purple: Color(.displayP3, red: 0.6081, green: 0.5309, blue: 0.9889),
+                backgroundStart: Color(red: 19/255, green: 19/255, blue: 25/255),
+                backgroundMid: Color(red: 13/255, green: 13/255, blue: 17/255),
+                backgroundEnd: Color(red: 5/255, green: 5/255, blue: 7/255),
+                surface: Color(red: 34/255, green: 34/255, blue: 41/255).opacity(0.92),
+                elevated: Color(red: 20/255, green: 20/255, blue: 25/255).opacity(0.96),
+                text: Color(red: 243/255, green: 243/255, blue: 247/255),
+                muted: Color(red: 171/255, green: 171/255, blue: 181/255),
+                border: Color(red: 214/255, green: 215/255, blue: 222/255).opacity(0.13),
+                accentText: Color(red: 11/255, green: 21/255, blue: 16/255),
+                scrim: Color.black.opacity(0.60),
+                preferredScheme: .dark,
+                highlight: Color(.displayP3, red: 0.9625, green: 0.8848, blue: 0.2214),
+                danger: Color(.displayP3, red: 0.9720, green: 0.3210, blue: 0.2325),
+                warm: Color(.displayP3, red: 0.8221, green: 0.9653, blue: 0.2269),
+                info: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598)
+            )
+        case .forgeArc:
+            // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
+            return AppPalette(
+                name: "Forge Arc",
+                subtitle: "Neon arc, cyan spark",
+                description: "The light of an electric arc: indigo through violet to hot pink, with an electric cyan spark beside it.",
+                primary: Color(.displayP3, red: 0.6439, green: 0.4008, blue: 0.9875),
+                secondary: Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891),
+                action: Color(.displayP3, red: 0.4187, green: 0.9892, blue: 0.6786),
+                purple: Color(.displayP3, red: 0.9740, green: 0.2704, blue: 0.6985),
                 backgroundStart: Color(red: 16/255, green: 20/255, blue: 25/255),
                 backgroundMid: Color(red: 10/255, green: 14/255, blue: 18/255),
                 backgroundEnd: Color(red: 4/255, green: 5/255, blue: 7/255),
@@ -207,91 +259,39 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 text: Color(red: 241/255, green: 244/255, blue: 247/255),
                 muted: Color(red: 167/255, green: 173/255, blue: 181/255),
                 border: Color(red: 211/255, green: 216/255, blue: 222/255).opacity(0.13),
-                accentText: Color(red: 11/255, green: 20/255, blue: 27/255),
-                scrim: Color.black.opacity(0.60),
-                preferredScheme: .dark,
-                highlight: Color(.displayP3, red: 0.9437, green: 0.9478, blue: 0.3767),
-                danger: Color(.displayP3, red: 0.9296, green: 0.3607, blue: 0.4094),
-                warm: Color(.displayP3, red: 0.5663, green: 0.7617, blue: 0.9925),
-                info: Color(.displayP3, red: 0.6115, green: 0.5025, blue: 0.9307)
-            )
-        case .forgeEmerald:
-            // Forge in another fire; colours from design-1.4/forge/variants.py (Display P3, checked for contrast and colour-blind eyes)
-            return AppPalette(
-                name: "Forge Emerald",
-                subtitle: "Steel & green flame",
-                description: "Copper in the fire burns green: emerald heat on dark steel, rings glowing from deep green to pale lime.",
-                primary: Color(.displayP3, red: 0.3424, green: 0.8784, blue: 0.5657),
-                secondary: Color(.displayP3, red: 0.4916, green: 0.7163, blue: 0.9515),
-                action: Color(.displayP3, red: 0.5713, green: 0.9529, blue: 0.9848),
-                purple: Color(.displayP3, red: 0.6178, green: 0.4540, blue: 0.9165),
-                backgroundStart: Color(red: 14/255, green: 22/255, blue: 21/255),
-                backgroundMid: Color(red: 8/255, green: 15/255, blue: 15/255),
-                backgroundEnd: Color(red: 3/255, green: 6/255, blue: 6/255),
-                surface: Color(red: 28/255, green: 37/255, blue: 37/255).opacity(0.92),
-                elevated: Color(red: 16/255, green: 22/255, blue: 22/255).opacity(0.96),
-                text: Color(red: 239/255, green: 245/255, blue: 245/255),
-                muted: Color(red: 163/255, green: 175/255, blue: 175/255),
-                border: Color(red: 208/255, green: 218/255, blue: 217/255).opacity(0.13),
-                accentText: Color(red: 11/255, green: 21/255, blue: 15/255),
-                scrim: Color.black.opacity(0.60),
-                preferredScheme: .dark,
-                highlight: Color(.displayP3, red: 0.9437, green: 0.9478, blue: 0.3767),
-                danger: Color(.displayP3, red: 0.9293, green: 0.3737, blue: 0.3352),
-                warm: Color(.displayP3, red: 0.3424, green: 0.8784, blue: 0.5657),
-                info: Color(.displayP3, red: 0.4916, green: 0.7163, blue: 0.9515)
-            )
-        case .forgeArc:
-            // Forge in another fire; colours from design-1.4/forge/variants.py (Display P3, checked for contrast and colour-blind eyes)
-            return AppPalette(
-                name: "Forge Arc",
-                subtitle: "Steel & arc light",
-                description: "The violet light of an electric arc on dark steel, rings burning from deep indigo to white.",
-                primary: Color(.displayP3, red: 0.6671, green: 0.4996, blue: 0.9775),
-                secondary: Color(.displayP3, red: 0.4596, green: 0.7645, blue: 0.9447),
-                action: Color(.displayP3, red: 0.3676, green: 0.9231, blue: 0.7350),
-                purple: Color(.displayP3, red: 0.9416, green: 0.4751, blue: 0.6859),
-                backgroundStart: Color(red: 20/255, green: 19/255, blue: 25/255),
-                backgroundMid: Color(red: 13/255, green: 13/255, blue: 17/255),
-                backgroundEnd: Color(red: 5/255, green: 5/255, blue: 7/255),
-                surface: Color(red: 35/255, green: 34/255, blue: 40/255).opacity(0.92),
-                elevated: Color(red: 21/255, green: 20/255, blue: 25/255).opacity(0.96),
-                text: Color(red: 243/255, green: 243/255, blue: 247/255),
-                muted: Color(red: 172/255, green: 171/255, blue: 181/255),
-                border: Color(red: 215/255, green: 214/255, blue: 222/255).opacity(0.13),
                 accentText: Color(red: 20/255, green: 17/255, blue: 26/255),
                 scrim: Color.black.opacity(0.60),
                 preferredScheme: .dark,
-                highlight: Color(.displayP3, red: 0.9738, green: 0.8690, blue: 0.4306),
-                danger: Color(.displayP3, red: 0.9296, green: 0.3607, blue: 0.4094),
-                warm: Color(.displayP3, red: 0.6671, green: 0.4996, blue: 0.9775),
-                info: Color(.displayP3, red: 0.4596, green: 0.7645, blue: 0.9447)
+                highlight: Color(.displayP3, red: 0.9625, green: 0.8848, blue: 0.2214),
+                danger: Color(.displayP3, red: 0.9713, green: 0.2732, blue: 0.2717),
+                warm: Color(.displayP3, red: 0.9770, green: 0.4184, blue: 0.7354),
+                info: Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891)
             )
         case .forgeRose:
-            // Forge in another fire; colours from design-1.4/forge/variants.py (Display P3, checked for contrast and colour-blind eyes)
+            // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
             return AppPalette(
                 name: "Forge Rose",
-                subtitle: "Steel & rose heat",
-                description: "Metal glowing rose on dark steel: rings heat from deep wine to pale pink.",
-                primary: Color(.displayP3, red: 0.9340, green: 0.3549, blue: 0.6688),
-                secondary: Color(.displayP3, red: 0.6628, green: 0.8082, blue: 0.9939),
-                action: Color(.displayP3, red: 0.5754, green: 0.9765, blue: 0.8238),
-                purple: Color(.displayP3, red: 0.5506, green: 0.5598, blue: 0.9889),
-                backgroundStart: Color(red: 23/255, green: 18/255, blue: 22/255),
-                backgroundMid: Color(red: 16/255, green: 12/255, blue: 15/255),
-                backgroundEnd: Color(red: 6/255, green: 4/255, blue: 6/255),
-                surface: Color(red: 38/255, green: 33/255, blue: 38/255).opacity(0.92),
-                elevated: Color(red: 24/255, green: 19/255, blue: 23/255).opacity(0.96),
-                text: Color(red: 246/255, green: 242/255, blue: 245/255),
-                muted: Color(red: 178/255, green: 169/255, blue: 177/255),
-                border: Color(red: 219/255, green: 213/255, blue: 219/255).opacity(0.13),
-                accentText: Color(red: 26/255, green: 15/255, blue: 20/255),
+                subtitle: "Sunset heat, turquoise spark",
+                description: "Metal at sunset: plum through hot pink and coral to gold, with a turquoise spark against it.",
+                primary: Color(.displayP3, red: 0.9732, green: 0.2593, blue: 0.6209),
+                secondary: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584),
+                action: Color(.displayP3, red: 0.4343, green: 0.5272, blue: 0.9687),
+                purple: Color(.displayP3, red: 0.5847, green: 0.4956, blue: 0.9882),
+                backgroundStart: Color(red: 14/255, green: 21/255, blue: 23/255),
+                backgroundMid: Color(red: 8/255, green: 14/255, blue: 16/255),
+                backgroundEnd: Color(red: 3/255, green: 6/255, blue: 6/255),
+                surface: Color(red: 28/255, green: 36/255, blue: 38/255).opacity(0.92),
+                elevated: Color(red: 16/255, green: 22/255, blue: 24/255).opacity(0.96),
+                text: Color(red: 239/255, green: 244/255, blue: 246/255),
+                muted: Color(red: 163/255, green: 175/255, blue: 178/255),
+                border: Color(red: 208/255, green: 217/255, blue: 220/255).opacity(0.13),
+                accentText: Color(red: 26/255, green: 15/255, blue: 19/255),
                 scrim: Color.black.opacity(0.60),
                 preferredScheme: .dark,
-                highlight: Color(.displayP3, red: 0.9738, green: 0.8690, blue: 0.4306),
-                danger: Color(.displayP3, red: 0.8839, green: 0.3500, blue: 0.2160),
-                warm: Color(.displayP3, red: 0.9340, green: 0.3549, blue: 0.6688),
-                info: Color(.displayP3, red: 0.6628, green: 0.8082, blue: 0.9939)
+                highlight: Color(.displayP3, red: 0.9895, green: 0.8662, blue: 0.3359),
+                danger: Color(.displayP3, red: 0.9469, green: 0.3327, blue: 0.1327),
+                warm: Color(.displayP3, red: 0.9930, green: 0.6319, blue: 0.4447),
+                info: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584)
             )
         case .iphoneGlass:
             return AppPalette(
@@ -547,6 +547,9 @@ struct ForgeRamps {
     let patina: [Color]
     /// the opaque steel the diary list sits on (the "elevated" colour without transparency), so rows blend into it
     let plate: Color
+    /// a second fire against the main one (the variants: amber on cobalt, magenta on emerald...): it carries protein
+    /// and lights the screen from below and from the other side of the header. The original Forge has none.
+    var spark: Color? = nil
 }
 
 enum ForgeHeat {
@@ -573,28 +576,32 @@ enum ForgeHeat {
         plate: Color(red: 18/255, green: 21/255, blue: 25/255)
     )
     static let forgeCobalt = ForgeRamps(
-        heat: [Color(.displayP3, red: 0.1037, green: 0.1427, blue: 0.6011), Color(.displayP3, red: 0.1615, green: 0.3814, blue: 0.8873), Color(.displayP3, red: 0.5663, green: 0.7617, blue: 0.9925), Color(.displayP3, red: 0.7261, green: 0.9052, blue: 0.9961), Color(.displayP3, red: 0.9342, green: 0.9869, blue: 0.9992)],
-        temper: [Color(.displayP3, red: 0.4141, green: 0.1400, blue: 0.5120), Color(.displayP3, red: 0.6081, green: 0.2885, blue: 0.9023), Color(.displayP3, red: 0.6115, green: 0.5025, blue: 0.9307), Color(.displayP3, red: 0.7038, green: 0.6774, blue: 0.9450)],
-        patina: [Color(.displayP3, red: 0.0264, green: 0.3567, blue: 0.3415), Color(.displayP3, red: 0.1684, green: 0.5895, blue: 0.5005), Color(.displayP3, red: 0.3551, green: 0.8994, blue: 0.6656), Color(.displayP3, red: 0.7058, green: 0.9808, blue: 0.8019)],
-        plate: Color(red: 18/255, green: 21/255, blue: 25/255)
+        heat: [Color(.displayP3, red: 0.1296, green: 0.0506, blue: 0.4809), Color(.displayP3, red: 0.1548, green: 0.1648, blue: 0.9489), Color(.displayP3, red: 0.3487, green: 0.5682, blue: 0.9878), Color(.displayP3, red: 0.4061, green: 0.8760, blue: 0.9939), Color(.displayP3, red: 0.8801, green: 0.9889, blue: 0.9969)],
+        temper: [Color(.displayP3, red: 0.5337, green: 0.0772, blue: 0.1618), Color(.displayP3, red: 0.8045, green: 0.3032, blue: 0.1086), Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092), Color(.displayP3, red: 0.9970, green: 0.8727, blue: 0.7065)],
+        patina: [Color(.displayP3, red: 0.0259, green: 0.3455, blue: 0.4043), Color(.displayP3, red: 0.0696, green: 0.5832, blue: 0.5931), Color(.displayP3, red: 0.2235, green: 0.8991, blue: 0.7898), Color(.displayP3, red: 0.6408, green: 0.9924, blue: 0.8545)],
+        plate: Color(red: 17/255, green: 21/255, blue: 25/255),
+        spark: Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092)
     )
     static let forgeEmerald = ForgeRamps(
-        heat: [Color(.displayP3, red: 0.0945, green: 0.3070, blue: 0.2531), Color(.displayP3, red: 0.1589, green: 0.5435, blue: 0.3867), Color(.displayP3, red: 0.3424, green: 0.8784, blue: 0.5657), Color(.displayP3, red: 0.7350, green: 0.9804, blue: 0.5297), Color(.displayP3, red: 0.9632, green: 0.9951, blue: 0.8642)],
-        temper: [Color(.displayP3, red: 0.1495, green: 0.1835, blue: 0.7367), Color(.displayP3, red: 0.2500, green: 0.4818, blue: 0.9018), Color(.displayP3, red: 0.4916, green: 0.7163, blue: 0.9515), Color(.displayP3, red: 0.6981, green: 0.8417, blue: 0.9643)],
-        patina: [Color(.displayP3, red: 0.0939, green: 0.3333, blue: 0.4331), Color(.displayP3, red: 0.2085, green: 0.5604, blue: 0.6458), Color(.displayP3, red: 0.5713, green: 0.9529, blue: 0.9848), Color(.displayP3, red: 0.7801, green: 0.9877, blue: 0.9847)],
-        plate: Color(red: 16/255, green: 22/255, blue: 22/255)
+        heat: [Color(.displayP3, red: 0.0321, green: 0.2161, blue: 0.4226), Color(.displayP3, red: 0.0588, green: 0.5229, blue: 0.5819), Color(.displayP3, red: 0.2069, green: 0.8633, blue: 0.5462), Color(.displayP3, red: 0.8221, green: 0.9653, blue: 0.2269), Color(.displayP3, red: 0.9967, green: 0.9800, blue: 0.6929)],
+        temper: [Color(.displayP3, red: 0.3770, green: 0.0867, blue: 0.6245), Color(.displayP3, red: 0.7310, green: 0.1514, blue: 0.8202), Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598), Color(.displayP3, red: 0.9816, green: 0.5946, blue: 0.7359)],
+        patina: [Color(.displayP3, red: 0.0599, green: 0.3098, blue: 0.5327), Color(.displayP3, red: 0.0928, green: 0.5464, blue: 0.7622), Color(.displayP3, red: 0.3682, green: 0.8476, blue: 0.9876), Color(.displayP3, red: 0.7040, green: 0.9527, blue: 0.9917)],
+        plate: Color(red: 20/255, green: 20/255, blue: 25/255),
+        spark: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598)
     )
     static let forgeArc = ForgeRamps(
-        heat: [Color(.displayP3, red: 0.1974, green: 0.1153, blue: 0.5038), Color(.displayP3, red: 0.4223, green: 0.2261, blue: 0.8564), Color(.displayP3, red: 0.6671, green: 0.4996, blue: 0.9775), Color(.displayP3, red: 0.8808, green: 0.7526, blue: 0.9900), Color(.displayP3, red: 0.9794, green: 0.9463, blue: 0.9921)],
-        temper: [Color(.displayP3, red: 0.1098, green: 0.2922, blue: 0.5642), Color(.displayP3, red: 0.2126, green: 0.5244, blue: 0.7934), Color(.displayP3, red: 0.4596, green: 0.7645, blue: 0.9447), Color(.displayP3, red: 0.6981, green: 0.8804, blue: 0.9692)],
-        patina: [Color(.displayP3, red: 0.0263, green: 0.3542, blue: 0.3569), Color(.displayP3, red: 0.0700, green: 0.5933, blue: 0.5284), Color(.displayP3, red: 0.3676, green: 0.9231, blue: 0.7350), Color(.displayP3, red: 0.7802, green: 0.9852, blue: 0.8733)],
-        plate: Color(red: 21/255, green: 20/255, blue: 25/255)
+        heat: [Color(.displayP3, red: 0.0935, green: 0.0539, blue: 0.4989), Color(.displayP3, red: 0.3566, green: 0.1260, blue: 0.8530), Color(.displayP3, red: 0.6439, green: 0.4008, blue: 0.9875), Color(.displayP3, red: 0.9770, green: 0.4184, blue: 0.7354), Color(.displayP3, red: 0.9977, green: 0.8861, blue: 0.9076)],
+        temper: [Color(.displayP3, red: 0.0579, green: 0.2981, blue: 0.5670), Color(.displayP3, red: 0.0928, green: 0.5464, blue: 0.7622), Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891), Color(.displayP3, red: 0.7212, green: 0.9858, blue: 0.9938)],
+        patina: [Color(.displayP3, red: 0.0264, green: 0.3562, blue: 0.3447), Color(.displayP3, red: 0.0701, green: 0.5987, blue: 0.4882), Color(.displayP3, red: 0.4187, green: 0.9892, blue: 0.6786), Color(.displayP3, red: 0.8167, green: 0.9982, blue: 0.8268)],
+        plate: Color(red: 18/255, green: 21/255, blue: 25/255),
+        spark: Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891)
     )
     static let forgeRose = ForgeRamps(
-        heat: [Color(.displayP3, red: 0.4074, green: 0.1029, blue: 0.1559), Color(.displayP3, red: 0.7020, green: 0.2043, blue: 0.3740), Color(.displayP3, red: 0.9340, green: 0.3549, blue: 0.6688), Color(.displayP3, red: 0.9707, green: 0.7686, blue: 0.8886), Color(.displayP3, red: 0.9923, green: 0.9428, blue: 0.9766)],
-        temper: [Color(.displayP3, red: 0.1985, green: 0.1781, blue: 0.7171), Color(.displayP3, red: 0.2992, green: 0.4696, blue: 0.9018), Color(.displayP3, red: 0.6628, green: 0.8082, blue: 0.9939), Color(.displayP3, red: 0.8676, green: 0.9319, blue: 0.9977)],
-        patina: [Color(.displayP3, red: 0.0263, green: 0.3542, blue: 0.3569), Color(.displayP3, red: 0.1391, green: 0.5888, blue: 0.5269), Color(.displayP3, red: 0.5754, green: 0.9765, blue: 0.8238), Color(.displayP3, red: 0.8202, green: 0.9875, blue: 0.8949)],
-        plate: Color(red: 24/255, green: 19/255, blue: 23/255)
+        heat: [Color(.displayP3, red: 0.3421, green: 0.0454, blue: 0.3511), Color(.displayP3, red: 0.6636, green: 0.1131, blue: 0.5109), Color(.displayP3, red: 0.9732, green: 0.2593, blue: 0.6209), Color(.displayP3, red: 0.9930, green: 0.6319, blue: 0.4447), Color(.displayP3, red: 0.9977, green: 0.9101, blue: 0.7473)],
+        temper: [Color(.displayP3, red: 0.0364, green: 0.3179, blue: 0.5129), Color(.displayP3, red: 0.0681, green: 0.5601, blue: 0.7111), Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584), Color(.displayP3, red: 0.7120, green: 0.9942, blue: 0.9599)],
+        patina: [Color(.displayP3, red: 0.3551, green: 0.0899, blue: 0.6519), Color(.displayP3, red: 0.4595, green: 0.3753, blue: 0.9608), Color(.displayP3, red: 0.4343, green: 0.5272, blue: 0.9687), Color(.displayP3, red: 0.5503, green: 0.6912, blue: 0.9761)],
+        plate: Color(red: 16/255, green: 22/255, blue: 24/255),
+        spark: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584)
     )
 
     /// a few fixed sparks in the glow behind the header (points from the screen centre)
@@ -1249,22 +1256,50 @@ func themeBackground(_ theme: AppTheme = .current) -> some View {
                 .frame(width: 780, height: 320)
                 .offset(x: 70, y: -470)
 
-            Rectangle()
-                .fill(
-                    EllipticalGradient(
-                        colors: [theme.palette.primary.opacity(0.16), ForgeHeat.ramps(theme).heat[1].opacity(0.06), .clear],
-                        center: .center,
-                        startRadiusFraction: 0,
-                        endRadiusFraction: 0.5
+            if let spark = ForgeHeat.ramps(theme).spark {
+                // the second fire: from the other side of the header, and from below
+                Rectangle()
+                    .fill(
+                        EllipticalGradient(
+                            colors: [spark.opacity(0.26), spark.opacity(0.08), .clear],
+                            center: .center,
+                            startRadiusFraction: 0,
+                            endRadiusFraction: 0.5
+                        )
                     )
-                )
-                .frame(width: 700, height: 300)
-                .offset(y: 420)
+                    .frame(width: 520, height: 260)
+                    .offset(x: -190, y: -430)
+
+                Rectangle()
+                    .fill(
+                        EllipticalGradient(
+                            colors: [spark.opacity(0.22), ForgeHeat.ramps(theme).heat[1].opacity(0.08), .clear],
+                            center: .center,
+                            startRadiusFraction: 0,
+                            endRadiusFraction: 0.5
+                        )
+                    )
+                    .frame(width: 720, height: 320)
+                    .offset(y: 420)
+            } else {
+                Rectangle()
+                    .fill(
+                        EllipticalGradient(
+                            colors: [theme.palette.primary.opacity(0.16), ForgeHeat.ramps(theme).heat[1].opacity(0.06), .clear],
+                            center: .center,
+                            startRadiusFraction: 0,
+                            endRadiusFraction: 0.5
+                        )
+                    )
+                    .frame(width: 700, height: 300)
+                    .offset(y: 420)
+            }
 
             ForEach(ForgeHeat.sparks.indices, id: \.self) { index in
                 let spark = ForgeHeat.sparks[index]
+                let ramps = ForgeHeat.ramps(theme)
                 Circle()
-                    .fill(index.isMultiple(of: 3) ? ForgeHeat.ramps(theme).heat[4] : ForgeHeat.ramps(theme).heat[3])
+                    .fill(index.isMultiple(of: 3) ? ramps.heat[4] : (index.isMultiple(of: 2) ? (ramps.spark ?? ramps.heat[3]) : ramps.heat[3]))
                     .frame(width: spark.size, height: spark.size)
                     .shadow(color: theme.palette.primary.opacity(0.9), radius: spark.size * 1.6)
                     .opacity(spark.opacity)

@@ -1,13 +1,23 @@
 import SwiftUI
 import StoreKit
+import SwiftData
+
+private struct ExportedFile: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
 
 struct AppSettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     @State private var isShowingThemeSelection = false
     @State private var isShowingPaywall = false
     @State private var isShowingSignOutConfirm = false
     @State private var isShowingDeleteConfirm = false
+    @State private var isExporting = false
+    @State private var exportedFile: ExportedFile?
+    @State private var exportError: String?
 
     private var neonPurple: Color { .fitPurple }
 
@@ -43,6 +53,7 @@ struct AppSettingsView: View {
                             themeCard
                         }
                         accountCard
+                        dataCard
                         supportCard
                     }
                     .padding()
@@ -69,6 +80,10 @@ struct AppSettingsView: View {
         }
         .sheet(isPresented: $isShowingPaywall) {
             PaywallView()
+        }
+        .sheet(item: $exportedFile) { file in
+            ShareFileSheet(url: file.url)
+                .presentationDetents([.medium, .large])
         }
         .alert("Sign Out", isPresented: $isShowingSignOutConfirm) {
             Button("Sign Out", role: .destructive) {
@@ -318,6 +333,71 @@ struct AppSettingsView: View {
         }
         .padding(18)
         .background(cardBackground)
+    }
+
+    private var dataCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "square.and.arrow.up.fill")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.neonGreen)
+
+                Text("Your Data")
+                    .font(.system(size: 16, weight: .black))
+                    .foregroundColor(.appText)
+            }
+
+            Text("One file with your diary, workouts, body metrics, steps and daily goals. Photos are not included.")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.appMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                exportData()
+            } label: {
+                HStack(spacing: 8) {
+                    if isExporting {
+                        ProgressView()
+                            .tint(.neonGreen)
+                    } else {
+                        Image(systemName: "doc.badge.arrow.up")
+                            .font(.system(size: 14, weight: .bold))
+                    }
+                    Text(isExporting ? "Preparing…" : "Export My Data")
+                        .font(.subheadline)
+                        .fontWeight(.heavy)
+                }
+                .foregroundColor(.neonGreen)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.neonGreen.opacity(0.12)))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonGreen.opacity(0.35), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .disabled(isExporting)
+            .accessibilityIdentifier("exportDataButton")
+
+            if let exportError {
+                Text(exportError)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.fitRed)
+            }
+        }
+        .padding(18)
+        .background(cardBackground)
+    }
+
+    private func exportData() {
+        isExporting = true
+        exportError = nil
+        Task {
+            do {
+                exportedFile = ExportedFile(url: try await DataExporter.makeFile(context: modelContext))
+            } catch {
+                exportError = "Could not prepare the file: \(error.localizedDescription)"
+            }
+            isExporting = false
+        }
     }
 
     private var supportCard: some View {

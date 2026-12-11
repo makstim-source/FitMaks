@@ -78,7 +78,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 border: Color.white.opacity(0.08),
                 accentText: .black,
                 scrim: Color.black.opacity(0.55),
-                preferredScheme: .dark
+                preferredScheme: .dark,
+                carbs: Color(.displayP3, red: 0.9407, green: 0.1719, blue: 0.5963),
+                fat: Color(.displayP3, red: 0.7961, green: 0.7948, blue: 0.9947)
             )
         case .originalV2:
             return AppPalette(
@@ -99,7 +101,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 border: Color(red: 86/255, green: 217/255, blue: 255/255).opacity(0.18),
                 accentText: Color(red: 7/255, green: 12/255, blue: 14/255),
                 scrim: Color.black.opacity(0.58),
-                preferredScheme: .dark
+                preferredScheme: .dark,
+                carbs: Color(.displayP3, red: 0.9279, green: 0.1714, blue: 0.6518),
+                fat: Color(.displayP3, red: 0.5305, green: 0.4854, blue: 0.9665)
             )
         case .cleanLight:
             return AppPalette(
@@ -162,7 +166,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 border: Color(red: 168/255, green: 152/255, blue: 138/255).opacity(0.30),
                 accentText: .white,
                 scrim: Color.black.opacity(0.30),
-                preferredScheme: .light
+                preferredScheme: .light,
+                carbs: Color(.displayP3, red: 0.5512, green: 0.5034, blue: 0.3049),
+                fat: Color(.displayP3, red: 0.4712, green: 0.3563, blue: 0.5142)
             )
         case .forge:
             // Every colour is one steel takes on at the forge (design-1.4/forge/palette.py, OKLCH):
@@ -191,7 +197,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9809, green: 0.9250, blue: 0.4649),
                 danger: Color(.displayP3, red: 0.9258, green: 0.2985, blue: 0.3692),
                 warm: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
-                info: Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921)
+                info: Color(.displayP3, red: 0.5537, green: 0.7461, blue: 0.9921),
+                carbs: Color(.displayP3, red: 0.9131, green: 0.1714, blue: 0.7074),
+                fat: Color(.displayP3, red: 0.5305, green: 0.4854, blue: 0.9665)
             )
         case .forgeCobalt:
             // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
@@ -217,7 +225,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9502, green: 0.9505, blue: 0.2335),
                 danger: Color(.displayP3, red: 0.9713, green: 0.2797, blue: 0.2289),
                 warm: Color(.displayP3, red: 0.4061, green: 0.8760, blue: 0.9939),
-                info: Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092)
+                info: Color(.displayP3, red: 0.9936, green: 0.6829, blue: 0.4092),
+                carbs: Color(.displayP3, red: 0.9519, green: 0.1727, blue: 0.5408),
+                fat: Color(.displayP3, red: 0.9452, green: 0.8123, blue: 0.2057)
             )
         case .forgeEmerald:
             // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
@@ -243,7 +253,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9625, green: 0.8848, blue: 0.2214),
                 danger: Color(.displayP3, red: 0.9720, green: 0.3210, blue: 0.2325),
                 warm: Color(.displayP3, red: 0.8221, green: 0.9653, blue: 0.2269),
-                info: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598)
+                info: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598),
+                carbs: Color(.displayP3, red: 0.9826, green: 0.7033, blue: 0.1966),
+                fat: Color(.displayP3, red: 0.6081, green: 0.5377, blue: 0.9704)
             )
         case .neon:
             // design-1.6/neon.py: data colours found by a grid search (contrast and colour-blind separation), Display P3
@@ -269,7 +281,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
                 danger: Color(.displayP3, red: 0.9047, green: 0.2444, blue: 0.1185),
                 warm: Color(.displayP3, red: 0.7785, green: 0.9626, blue: 0.2233),
-                info: Color(.displayP3, red: 0.4533, green: 0.7172, blue: 0.9910)
+                info: Color(.displayP3, red: 0.4533, green: 0.7172, blue: 0.9910),
+                carbs: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
+                fat: Color(.displayP3, red: 0.5930, green: 0.4487, blue: 0.9666)
             )
         case .forgeArc:
             // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
@@ -295,7 +309,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9625, green: 0.8848, blue: 0.2214),
                 danger: Color(.displayP3, red: 0.9713, green: 0.2732, blue: 0.2717),
                 warm: Color(.displayP3, red: 0.9770, green: 0.4184, blue: 0.7354),
-                info: Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891)
+                info: Color(.displayP3, red: 0.3858, green: 0.8805, blue: 0.9891),
+                carbs: Color(.displayP3, red: 0.9826, green: 0.7033, blue: 0.1966),
+                fat: Color(.displayP3, red: 0.9279, green: 0.1714, blue: 0.6518)
             )
         case .forgeRose:
             // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
@@ -321,7 +337,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 highlight: Color(.displayP3, red: 0.9895, green: 0.8662, blue: 0.3359),
                 danger: Color(.displayP3, red: 0.9469, green: 0.3327, blue: 0.1327),
                 warm: Color(.displayP3, red: 0.9930, green: 0.6319, blue: 0.4447),
-                info: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584)
+                info: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584),
+                carbs: Color(.displayP3, red: 0.9950, green: 0.7480, blue: 0.6473),
+                fat: Color(.displayP3, red: 0.6315, green: 0.8690, blue: 0.1933)
             )
         case .iphoneGlass:
             return AppPalette(
@@ -372,6 +390,10 @@ struct AppPalette {
     var danger: Color = .red
     var warm: Color = .orange
     var info: Color = .blue
+    // Data colours for carbs and fat (design-1.6/data_colours.py): one fixed colour each, apart from the theme's
+    // calories (primary), protein (secondary) and steps (action). Themes not in the picker keep the old pair.
+    var carbs: Color = .orange
+    var fat: Color = .yellow
 }
 
 func themeCardGradient(_ theme: AppTheme = .current) -> LinearGradient {
@@ -565,6 +587,17 @@ extension ShapeStyle where Self == Color {
     static var fitRed: Color { AppTheme.current.palette.danger }
     static var fitWarm: Color { AppTheme.current.palette.warm }
     static var fitBlue: Color { AppTheme.current.palette.info }
+
+    // MARK: colour means data (1.6)
+    // Every metric has one colour, the same on every screen and in every theme: its ring, bar, chart line, macro
+    // dot and icon. Numbers themselves are white (appText); navigation, chips, toggles and statuses are neutral.
+    // Red (dataOver) is the only state colour: over a limit, an error, a delete.
+    static var dataKcal: Color { AppTheme.current.palette.primary }
+    static var dataProtein: Color { AppTheme.current.palette.secondary }
+    static var dataSteps: Color { AppTheme.current.palette.action }
+    static var dataCarbs: Color { AppTheme.current.palette.carbs }
+    static var dataFat: Color { AppTheme.current.palette.fat }
+    static var dataOver: Color { AppTheme.current.palette.danger }
 }
 
 /// Forge: colours of hot metal, used where the theme draws heat. Each Forge variant has its own fire.

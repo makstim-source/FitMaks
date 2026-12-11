@@ -467,16 +467,15 @@ extension HomeFoodRow {
                     .lineLimit(1)
 
                 HStack(spacing: 9) {
-                    let neon = AppTheme.current.isNeon
-                    ForgeMacroTag(systemName: "drop.fill", value: entry.protein, color: .neonCyan)
-                    ForgeMacroTag(systemName: "leaf.fill", value: entry.carbs, color: neon ? .fitYellow : .fitOrange)
-                    ForgeMacroTag(systemName: "circle.inset.filled", value: entry.fat, color: neon ? .fitPurple : .fitYellow)
+                    ForgeMacroTag(systemName: "drop.fill", value: entry.protein, color: .dataProtein)
+                    ForgeMacroTag(systemName: "leaf.fill", value: entry.carbs, color: .dataCarbs)
+                    ForgeMacroTag(systemName: "circle.inset.filled", value: entry.fat, color: .dataFat)
                 }
             }
 
             Spacer(minLength: 6)
 
-            ForgeRowFigure(value: "\(Int(entry.calories))", color: AppTheme.current.isNeon ? .appText : .neonGreen)
+            ForgeRowFigure(value: "\(Int(entry.calories))", color: .appText)
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 4)
@@ -503,16 +502,16 @@ extension HomeTrainingRow {
                         .scaledToFill()
                 } else {
                     ZStack {
-                        AppTheme.current.isNeon ? Color.appSurface : Color.neonCyan.opacity(0.14)
+                        Color.appSurface
                         Image(systemName: "figure.run")
                             .font(.system(size: 17, weight: .bold))
-                            .foregroundColor(AppTheme.current.isNeon ? .appMuted : .neonCyan)
+                            .foregroundColor(.appMuted)
                     }
                 }
             }
             .frame(width: 46, height: 46)
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.current.isNeon ? Color.appBorder : Color.neonCyan.opacity(0.3), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.appBorder, lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(entry.name)
@@ -528,7 +527,7 @@ extension HomeTrainingRow {
 
             Spacer(minLength: 6)
 
-            ForgeRowFigure(value: "\u{2212}\(Int(entry.caloriesBurned))", color: AppTheme.current.isNeon ? .appText : .neonCyan)
+            ForgeRowFigure(value: "\u{2212}\(Int(entry.caloriesBurned))", color: .appText)
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 4)

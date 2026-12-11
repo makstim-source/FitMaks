@@ -509,9 +509,9 @@ struct ContentView: View {
 
     private var homeHeader: some View {
         let pastel = isPastelDayTheme()
-        let neon = AppTheme.current.isNeon
-        let headerAccent = neon ? Color.appText : (pastel ? Color.fitPurple : Color.neonGreen)
-        let assistantAccent = neon ? Color.appText : Color.neonCyan
+        // the header is navigation, not data: white in every theme
+        let headerAccent = Color.appText
+        let assistantAccent = Color.appText
 
         return HStack(spacing: 10) {
             statsShortcutButton
@@ -571,9 +571,9 @@ struct ContentView: View {
     }
 
     private var statsShortcutButton: some View {
-        // Neon: the streak button is a control, so it is white, not a data colour
-        let streak: Color = AppTheme.current.isNeon ? .appText : .fitOrange
-        let streakEnd: Color = AppTheme.current.isNeon ? Color.appText.opacity(0.7) : .fitRed
+        // the streak button is a control, so it is white, not a data colour
+        let streak: Color = .appText
+        let streakEnd: Color = Color.appText.opacity(0.7)
         return Button {
             viewModel.isShowingStats = true
         } label: {
@@ -815,16 +815,8 @@ struct ContentView: View {
     }
 
     private func modeAccentColor(_ mode: DayMode, iphoneGlass: Bool) -> Color {
-        // Neon: a day plan is a choice, not data - chosen is white, the rest grey
-        if AppTheme.current.isNeon { return .appText }
-        switch mode {
-        case .chill:
-            return .neonCyan
-        case .cardio:
-            return .fitOrange
-        case .gym, .cardioGym:
-            return .fitPurple
-        }
+        // a day plan is a choice, not data - chosen is white, the rest grey
+        .appText
     }
 
     private var timelinePanel: some View {

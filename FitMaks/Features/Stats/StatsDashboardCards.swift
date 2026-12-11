@@ -35,7 +35,7 @@ struct StatsHeroScoreCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("STREAK MODE", systemImage: "flame.fill")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.appMuted)
+                        .foregroundColor(.dataKcal)
                         .tracking(0.8)
 
                     Text(scoreMessage)
@@ -97,6 +97,7 @@ struct StatsHeroScoreCard: View {
                             )
                         )
                         .frame(width: currentPerfectStreak > 0 ? max(CGFloat(12), proxy.size.width * CGFloat(weeklyProgress)) : 0)
+                        .shadow(color: Color.dataKcal.opacity(0.7), radius: 8)
                 }
             }
             .frame(height: 10)
@@ -121,15 +122,8 @@ struct StatsHeroScoreCard: View {
             }
         }
         .padding(20)
-        // a surface like every other card: the streak's colour lives on the flame and the bar, not on the card
-        .background(
-            RoundedRectangle(cornerRadius: 30)
-                .fill(themeCardGradient())
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 30)
-                .stroke(light ? Color.appBorder.opacity(0.7) : Color.appBorder, lineWidth: 1)
-        )
+        // a perfect day is the calories goal met: the card is washed and edged in the calories colour
+        .background(ForgeMetricPlate(tint: .dataKcal, cornerRadius: 30))
         .shadow(color: light ? Color.black.opacity(0.06) : themeShadowColor(), radius: 24, x: 0, y: 12)
     }
 }
@@ -303,11 +297,12 @@ struct StatsDayMetricPill: View {
     var body: some View {
         let light = isLightAppTheme()
 
-        // the metric's colour is on the small label only; the number is text and the cell is a neutral surface
+        // one metric per cell: washed and edged in its colour (full when the goal was hit or the day went over,
+        // fainter otherwise), the label in that colour; the number stays text
         VStack(alignment: .leading, spacing: 2) {
             Text(title.uppercased())
                 .font(.system(size: 7, weight: .heavy))
-                .foregroundColor(highlighted ? color : .appMuted)
+                .foregroundColor(highlighted ? color : color.opacity(0.7))
                 .tracking(0.5)
 
             Text(value)
@@ -325,14 +320,7 @@ struct StatsDayMetricPill: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.appSurface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(highlighted ? Color.appBorder : (light ? Color.appBorder.opacity(0.65) : Color.appSurface), lineWidth: 1)
-        )
+        .background(ForgeMetricPlate(tint: highlighted ? color : color.opacity(0.55), cornerRadius: 12))
     }
 }
 
@@ -368,6 +356,11 @@ struct StatsCalorieBalanceRow: View {
         !hasFood ? .appMuted : (isOver ? .dataOver : .dataKcal)
     }
 
+    /// The day's kcal figure: the calories colour, red when over; "— kcal" (nothing logged) stays plain text.
+    private var figureColor: Color {
+        hasFood ? barColor : .appText
+    }
+
     /// "N left" and "within 3% grace" are not bad news, so they read as muted text; only "N over" is red.
     private var statusColor: Color {
         isOver ? .dataOver : .appMuted
@@ -399,7 +392,7 @@ struct StatsCalorieBalanceRow: View {
 
                 Text(calorieLabel)
                     .font(.system(size: 12, weight: .heavy))
-                    .foregroundColor(.appText)
+                    .foregroundColor(figureColor)
 
                 Spacer()
 
@@ -424,17 +417,27 @@ struct StatsCalorieBalanceRow: View {
                             .mask(alignment: .leading) {
                                 Capsule().frame(width: max(CGFloat(4), width * CGFloat(fillRatio)))
                             }
+                            .shadow(color: Color.dataKcal.opacity(0.7), radius: 6)
                     } else {
                         Capsule()
                             .fill(barColor.opacity(hasFood ? 0.95 : 0.22))
                             .frame(width: hasFood ? max(CGFloat(forge ? 4 : 8), width * CGFloat(fillRatio)) : (forge ? 4 : 8))
+                            .shadow(color: hasFood ? barColor.opacity(0.7) : .clear, radius: 6)
                     }
                 }
             }
             .frame(height: AppTheme.current.isForge ? 4 : 8)
         }
         .padding(11)
-        .background(RoundedRectangle(cornerRadius: 17).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.appBorder, lineWidth: 1))
+        // a logged day is one kcal reading: washed in the calories colour, red when over; an empty day stays neutral
+        .background {
+            if hasFood {
+                ForgeMetricPlate(tint: barColor, cornerRadius: 17)
+            } else {
+                RoundedRectangle(cornerRadius: 17)
+                    .fill(Color.appSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.appBorder, lineWidth: 1))
+            }
+        }
     }
 }

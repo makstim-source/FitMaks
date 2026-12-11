@@ -61,7 +61,18 @@ extension ProfileView {
                     .bold()
                 }
             }
+            .alert("Keep your own targets?", isPresented: $isAskingAboutCustomGoals) {
+                Button("Keep \(Int(customCalories)) kcal · \(Int(customProtein)) g", role: .cancel) {
+                    keepsCustomGoalsThisVisit = true
+                }
+                Button("Use the formula") {
+                    useCustomGoals = false
+                }
+            } message: {
+                Text("Your own targets are on, so this change does not move them. The formula would set \(Int(recommendedCalories)) kcal and \(Int(recommendedProtein)) g protein.")
+            }
             .onAppear {
+                keepsCustomGoalsThisVisit = false
                 goalSnapshot = GoalSnapshot(
                     gender: gender, age: age, weight: weight, height: height,
                     goal: goal, activityLevel: activityLevel,
@@ -461,42 +472,57 @@ extension ProfileView {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
+        .background(ForgeMetricPlate(tint: color, cornerRadius: 16))
     }
 
     func macroCalorieSummary(proteinCal: Double, fatCal: Double, carbsCal: Double, remaining: Double) -> some View {
         let total = proteinCal + fatCal + carbsCal
         let overflow = total > customCalories + 1
 
-        return HStack(spacing: 0) {
+        let split = HStack(spacing: 0) {
             macroBar(label: "P", cal: proteinCal, total: customCalories, color: .dataProtein)
             macroBar(label: "F", cal: fatCal, total: customCalories, color: .dataFat)
             macroBar(label: "C", cal: carbsCal, total: customCalories, color: .dataCarbs)
         }
         .frame(height: 22)
         .clipShape(Capsule())
-        .overlay(
-            HStack {
-                Spacer()
-                Text(overflow ? "over budget" : "\(Int(customCalories)) kcal")
-                    .font(.system(size: 9, weight: .black))
-                    .foregroundColor(overflow ? .dataOver : .appText.opacity(0.7))
-                    .padding(.trailing, 8)
-            }
-        )
+
+        // each macro glows in its own colour: a blurred copy of the split, without letters, lies under it
+        let glow = HStack(spacing: 0) {
+            macroBar(label: "P", cal: proteinCal, total: customCalories, color: .dataProtein, isGlow: true)
+            macroBar(label: "F", cal: fatCal, total: customCalories, color: .dataFat, isGlow: true)
+            macroBar(label: "C", cal: carbsCal, total: customCalories, color: .dataCarbs, isGlow: true)
+        }
+        .frame(height: 22)
+        .clipShape(Capsule())
+        .blur(radius: 7)
+        .opacity(0.7)
+        .allowsHitTesting(false)
+
+        return split
+            .background(glow)
+            .overlay(
+                HStack {
+                    Spacer()
+                    Text(overflow ? "over budget" : "\(Int(customCalories)) kcal")
+                        .font(.system(size: 9, weight: .black))
+                        .foregroundColor(overflow ? .dataOver : .appText.opacity(0.7))
+                        .padding(.trailing, 8)
+                }
+            )
     }
 
-    func macroBar(label: String, cal: Double, total: Double, color: Color) -> some View {
+    func macroBar(label: String, cal: Double, total: Double, color: Color, isGlow: Bool = false) -> some View {
         let fraction = total > 0 ? max(0.05, cal / total) : 0.33
         return Rectangle()
-            .fill(color.opacity(0.55))
+            .fill(color.opacity(isGlow ? 1 : 0.55))
             .frame(maxWidth: .infinity)
             .frame(width: nil)
             .overlay(
                 Text(label)
                     .font(.system(size: 9, weight: .black))
                     .foregroundColor(.appText)
+                    .opacity(isGlow ? 0 : 1)
             )
             .layoutPriority(fraction)
     }
@@ -549,10 +575,11 @@ extension ProfileView {
         )
     }
 
+    /// Goal, activity and body numbers feed the formula. With own targets on they used to switch them off
+    /// silently (a tap on "Recomp" turned 160 g of protein into 210 g); now the person is asked once per visit.
     func calculatorDidChange() {
-        if useCustomGoals {
-            useCustomGoals = false
-        }
+        guard useCustomGoals, !keepsCustomGoalsThisVisit, !isAskingAboutCustomGoals else { return }
+        isAskingAboutCustomGoals = true
     }
 
     func goalButton(title: String, subtitle: String, key: String) -> some View {
@@ -633,8 +660,7 @@ extension ProfileView {
         }
         .padding(13)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.appElevated))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
+        .background(ForgeMetricPlate(tint: color, cornerRadius: 16))
     }
 
     func activityIcon(for key: String) -> String {

@@ -544,11 +544,8 @@ struct WeeklyReportSheet: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color.appElevated)
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
-        )
+        // one metric per card: washed and edged in its colour
+        .background(ForgeMetricPlate(tint: color, cornerRadius: 20))
     }
 
     private var modeCard: some View {
@@ -580,11 +577,8 @@ struct WeeklyReportSheet: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color.appElevated)
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
-        )
+        // training is activity: the card carries the activity colour its title already has
+        .background(ForgeMetricPlate(tint: .dataSteps, cornerRadius: 20))
     }
 
     // MARK: - AI Insight

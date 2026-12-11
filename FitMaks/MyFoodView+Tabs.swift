@@ -355,7 +355,7 @@ extension MyFoodView {
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
-                    FoodMacroFigure(value: "\(Int(fav.calories))", color: .dataKcal, systemImage: "flame.fill")
+                    FoodMacroFigure(value: "\(Int(fav.calories))", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                     FoodMacroFigure(value: "\(Int(fav.protein))g", color: .dataProtein, systemImage: "drop.fill")
                     FoodMacroFigure(value: "\(Int(fav.carbs))g", color: .dataCarbs, systemImage: "leaf.fill")
                     FoodMacroFigure(value: "\(Int(fav.fat))g", color: .dataFat, systemImage: "circle.inset.filled")
@@ -422,7 +422,7 @@ extension MyFoodView {
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
-                    FoodMacroFigure(value: "\(Int(recipe.calories))", color: .dataKcal, systemImage: "flame.fill")
+                    FoodMacroFigure(value: "\(Int(recipe.calories))", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                     FoodMacroFigure(value: "\(Int(recipe.protein))g", color: .dataProtein, systemImage: "drop.fill")
                     FoodMacroFigure(value: "\(Int(recipe.carbs))g", color: .dataCarbs, systemImage: "leaf.fill")
                     FoodMacroFigure(value: "\(Int(recipe.fat))g", color: .dataFat, systemImage: "circle.inset.filled")

@@ -227,11 +227,8 @@ struct DailyCalorieBreakdownSheet: View {
                 .lineSpacing(3)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(isOver ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
-            )
+            // one metric: washed in carbs, in red once over the cap
+            .background(ForgeMetricPlate(tint: isOver ? .dataOver : .dataCarbs, cornerRadius: 18))
 
             foodEntriesSection(title: "Carb sources")
         }
@@ -289,11 +286,8 @@ struct DailyCalorieBreakdownSheet: View {
                 .lineSpacing(3)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(isAbove ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
-            )
+            // one metric: washed in fat, in red once above the zone
+            .background(ForgeMetricPlate(tint: isAbove ? .dataOver : .dataFat, cornerRadius: 18))
 
             foodEntriesSection(title: "Fat sources")
         }
@@ -332,11 +326,8 @@ struct DailyCalorieBreakdownSheet: View {
             }
         }
         .padding()
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(isOverLimit ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
-        )
+        // one metric: washed in its own colour, in red once over a limit
+        .background(ForgeMetricPlate(tint: isOverLimit ? .dataOver : accentColor, cornerRadius: 18))
     }
 
     var stepsGoalCard: some View {
@@ -392,11 +383,7 @@ struct DailyCalorieBreakdownSheet: View {
             }
         }
         .padding()
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(Color.appBorder, lineWidth: 1)
-        )
+        .background(ForgeMetricPlate(tint: .dataSteps, cornerRadius: 18))
     }
 
     func statusText(remaining: Double, unit: String, isMinimumGoal: Bool) -> String {
@@ -518,7 +505,8 @@ struct DailyCalorieBreakdownSheet: View {
                         .bold()
                         .foregroundColor(.appText)
 
-                    Text("\(Int(entry.calories)) kcal • \(Int(entry.protein))g protein • \(Int(entry.carbs))g carbs • \(Int(entry.fat))g fat")
+                    // the food's kcal in the calories colour, the rest of the line stays muted
+                    Text("\(Text("\(Int(entry.calories)) kcal").foregroundColor(.dataKcal)) • \(Int(entry.protein))g protein • \(Int(entry.carbs))g carbs • \(Int(entry.fat))g fat")
                         .font(.caption)
                         .foregroundColor(.appMuted)
                 }

@@ -267,6 +267,7 @@ struct CustomCalendarView: View {
             Circle()
                 .fill(color)
                 .frame(width: 6, height: 6)
+                .shadow(color: color.opacity(0.7), radius: 6)
             Text(text)
         }
         .font(.system(size: 11, weight: .medium))
@@ -519,18 +520,21 @@ private struct CalendarDayCell: View {
             Circle()
                 .fill(standardFillColor)
                 .frame(width: 32, height: 32)
+                // the day's calories glow in their colour (red when over); an empty day does not
+                .shadow(color: hasEntries ? standardFillColor.opacity(0.7) : .clear, radius: 6)
 
             if proteinGoalMet {
                 Circle()
                     .stroke(Color.dataProtein, lineWidth: 1.5)
                     .frame(width: 36, height: 36)
-                    .shadow(color: .dataProtein.opacity(0.5), radius: 3)
+                    .shadow(color: .dataProtein.opacity(0.7), radius: 6)
             }
 
             if stepsGoalMet {
                 Circle()
                     .stroke(Color.dataSteps.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                     .frame(width: 40, height: 40)
+                    .shadow(color: .dataSteps.opacity(0.7), radius: 6)
             }
         }
     }
@@ -595,6 +599,6 @@ private struct CalendarDayCell: View {
         Capsule()
             .fill(isMet ? color : Color.appMuted.opacity(hasEntries ? 0.35 : 0.18))
             .frame(width: isMet ? 9 : 6, height: 4)
-            .shadow(color: isMet ? color.opacity(0.6) : .clear, radius: 4)
+            .shadow(color: isMet ? color.opacity(0.7) : .clear, radius: 4)
     }
 }

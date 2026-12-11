@@ -157,6 +157,9 @@ struct StatsMetricCard: View {
     let subtitle: String
     let color: Color
 
+    /// one metric's card (calories, protein, steps) is washed in its colour; the score card (plain text colour) is not
+    private var isMetric: Bool { color != Color.appText }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon)
@@ -168,7 +171,7 @@ struct StatsMetricCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.caption)
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(isMetric ? color : .appMuted)
 
                 Text(value)
                     .font(.system(size: 28, weight: .black))
@@ -182,8 +185,15 @@ struct StatsMetricCard: View {
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24).fill(Color.appElevated))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
+        .background {
+            if isMetric {
+                ForgeMetricPlate(tint: color, cornerRadius: 24)
+            } else {
+                RoundedRectangle(cornerRadius: 24)
+                    .fill(Color.appElevated)
+                    .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
+            }
+        }
     }
 }
 

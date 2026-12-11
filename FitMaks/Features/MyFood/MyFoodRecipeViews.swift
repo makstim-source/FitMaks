@@ -19,7 +19,7 @@ struct RecipeSuggestionsView: View {
                             Button(action: { selectedRecipe = r }) {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(r.recipe_name).font(.headline).foregroundColor(.appText).multilineTextAlignment(.leading)
-                                    HStack { FoodMacroFigure(value: "\(Int(r.estimated_calories))", color: .dataKcal, suffix: "kcal"); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_protein))g", color: .dataProtein, suffix: "protein"); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_carbs))g", color: .dataCarbs, prefix: "C"); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_fat))g", color: .dataFat, prefix: "F") }.font(.subheadline).bold()
+                                    HStack { FoodMacroFigure(value: "\(Int(r.estimated_calories))", color: .dataKcal, suffix: "kcal", valueColor: .dataKcal); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_protein))g", color: .dataProtein, suffix: "protein"); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_carbs))g", color: .dataCarbs, prefix: "C"); Text("•").foregroundColor(.appMuted); FoodMacroFigure(value: "\(Int(r.estimated_fat))g", color: .dataFat, prefix: "F") }.font(.subheadline).bold()
                                 }.padding().frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 15).fill(Color.appScrim)).overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.appBorder, lineWidth: 1))
                             }
                         }

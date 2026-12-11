@@ -163,9 +163,9 @@ struct MealBuilderSheet: View {
                         .font(.system(size: 13, weight: .heavy))
                         .foregroundColor(.appText)
                         .lineLimit(1)
-                    // numbers in the text colour, the macro's short label in its data colour
+                    // numbers in the text colour (the kcal in the calories colour), the macro's short label in its data colour
                     HStack(spacing: 6) {
-                        FoodMacroFigure(value: "\(cal)", color: .dataKcal, suffix: "kcal")
+                        FoodMacroFigure(value: "\(cal)", color: .dataKcal, suffix: "kcal", valueColor: .dataKcal)
                         FoodMacroFigure(value: "\(prot)g", color: .dataProtein, suffix: "P")
                     }.font(.system(size: 11, weight: .bold))
                     HStack(spacing: 6) {
@@ -318,7 +318,7 @@ struct MealBuilderSheet: View {
                 .tracking(0.8)
             Spacer()
             HStack(spacing: 10) {
-                FoodMacroFigure(value: "\(Int(totalCalories)) kcal", color: .dataKcal, systemImage: "flame.fill")
+                FoodMacroFigure(value: "\(Int(totalCalories)) kcal", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                 FoodMacroFigure(value: "\(Int(totalProtein))g", color: .dataProtein, systemImage: "drop.fill")
                 FoodMacroFigure(value: "\(Int(totalCarbs))g", color: .dataCarbs, prefix: "C")
                 FoodMacroFigure(value: "\(Int(totalFat))g", color: .dataFat, prefix: "F")

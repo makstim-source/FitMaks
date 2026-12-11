@@ -30,6 +30,9 @@ struct ProfileView: View {
     var postOptions: [FitMaksPostOption] = []
 
     @State var isShowingGoalSettings = false
+    /// own targets are never dropped silently: touching the calculator asks once per visit
+    @State var isAskingAboutCustomGoals = false
+    @State var keepsCustomGoalsThisVisit = false
     @State var isShowingWeightInput = false
     @State var isShowingBodyImagePicker = false
     @State var selectedBodyImage: UIImage?
@@ -503,14 +506,8 @@ struct ProfileView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 22)
-                .fill(Color.appElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 22)
-                .stroke(Color.appBorder, lineWidth: 1)
-        )
+        // one metric per card: its plate is washed and edged in that metric's colour
+        .background(ForgeMetricPlate(tint: color, cornerRadius: 22))
     }
 
     func explanationRow(title: String, value: String, detail: String) -> some View {

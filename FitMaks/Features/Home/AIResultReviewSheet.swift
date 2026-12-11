@@ -129,7 +129,7 @@ struct AIResultReviewSheet: View {
         )
     }
 
-    /// The number is in the text colour; the metric's colour goes to its small label.
+    /// The number is in the text colour; the metric's colour goes to its small label and washes its pill.
     private func metricField(title: String, value: Binding<Double>, color: Color) -> some View {
         HStack(spacing: 4) {
             TextField("0", value: value, format: .number)
@@ -144,7 +144,8 @@ struct AIResultReviewSheet: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 7)
-        .background(Capsule().fill(Color.appSurface))
+        // a radius past half the height draws the same capsule as before
+        .background(ForgeMetricPlate(tint: color, cornerRadius: 50))
     }
 
     private var footer: some View {

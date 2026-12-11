@@ -43,7 +43,7 @@ extension MyFoodView {
                         .font(.subheadline).fontWeight(.heavy)
                         .foregroundColor(.appText).lineLimit(1)
                     HStack(spacing: 8) {
-                        FoodMacroFigure(value: "\(Int(fav.calories)) kcal", color: .dataKcal, systemImage: "flame.fill")
+                        FoodMacroFigure(value: "\(Int(fav.calories)) kcal", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                         FoodMacroFigure(value: "\(Int(fav.protein))g", color: .dataProtein, systemImage: "drop.fill")
                     }.font(.caption.bold())
                 }
@@ -96,7 +96,7 @@ extension MyFoodView {
                         .font(.subheadline).fontWeight(.heavy)
                         .foregroundColor(.appText).lineLimit(1)
                     HStack(spacing: 6) {
-                        FoodMacroFigure(value: "\(Int(recipe.calories))", color: .dataKcal, systemImage: "flame.fill")
+                        FoodMacroFigure(value: "\(Int(recipe.calories))", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                         FoodMacroFigure(value: "\(Int(recipe.protein))g", color: .dataProtein, systemImage: "drop.fill")
                         FoodMacroFigure(value: "\(Int(recipe.carbs))g", color: .dataCarbs, systemImage: "leaf.fill")
                         FoodMacroFigure(value: "\(Int(recipe.fat))g", color: .dataFat, systemImage: "circle.inset.filled")
@@ -156,9 +156,9 @@ extension MyFoodView {
                 Spacer()
 
                 if !items.isEmpty {
-                    // one Text, so the line still shrinks as a whole: the numbers in the text colour,
-                    // each macro letter in its data colour, the count and dots grey
-                    Text("\(items.count) · \(buildBarMacro(totalCal, "cal", .dataKcal)) · \(buildBarMacro(totalProt, "p", .dataProtein)) · \(buildBarMacro(totalCarbs, "c", .dataCarbs)) · \(buildBarMacro(totalFat, "f", .dataFat))")
+                    // one Text, so the line still shrinks as a whole: the numbers in the text colour (the meal's kcal
+                    // in the calories colour), each macro letter in its data colour, the count and dots grey
+                    Text("\(items.count) · \(buildBarMacro(totalCal, "cal", .dataKcal, valueColor: .dataKcal)) · \(buildBarMacro(totalProt, "p", .dataProtein)) · \(buildBarMacro(totalCarbs, "c", .dataCarbs)) · \(buildBarMacro(totalFat, "f", .dataFat))")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(.appMuted)
                         .lineLimit(1)
@@ -190,8 +190,8 @@ extension MyFoodView {
         }
     }
 
-    private func buildBarMacro(_ value: Double, _ unit: String, _ color: Color) -> Text {
-        Text("\(Text("\(Int(value))").foregroundColor(.appText))\(Text(unit).foregroundColor(color))")
+    private func buildBarMacro(_ value: Double, _ unit: String, _ color: Color, valueColor: Color = .appText) -> Text {
+        Text("\(Text("\(Int(value))").foregroundColor(valueColor))\(Text(unit).foregroundColor(color))")
     }
 
     func saveBuildMeal(name: String, components: [MealBuilderComponent]) {

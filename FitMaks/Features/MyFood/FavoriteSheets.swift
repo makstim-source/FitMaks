@@ -112,7 +112,7 @@ struct FavoriteAmountSheet: View {
                         .tint(.dataKcal)
 
                     HStack(spacing: 10) {
-                        FoodMacroFigure(value: "\(Int((favorite.calories * previewMultiplier).rounded()))", color: .dataKcal, systemImage: "flame.fill")
+                        FoodMacroFigure(value: "\(Int((favorite.calories * previewMultiplier).rounded()))", color: .dataKcal, systemImage: "flame.fill", valueColor: .dataKcal)
                         FoodMacroFigure(value: "\(Int((favorite.protein * previewMultiplier).rounded()))g", color: .dataProtein, systemImage: "drop.fill")
                         FoodMacroFigure(value: "\(Int((favorite.carbs * previewMultiplier).rounded()))g", color: .dataCarbs, systemImage: "leaf.fill")
                         FoodMacroFigure(value: "\(Int((favorite.fat * previewMultiplier).rounded()))g", color: .dataFat, systemImage: "circle.inset.filled")

@@ -132,12 +132,14 @@ func fillMissingMacros(_ items: [ParsedIng], totalCarbs: Double, totalFat: Doubl
 
 /// A macro value under "colour means data": the number stays in the text colour, the metric's own colour goes to
 /// its icon or its short label ("kcal", "P", "C"). Used by the food library, the meal builder and the recipe screens.
+/// The kcal of a food or a meal passes `valueColor: .dataKcal`, so its figure is in the calories colour as on Home.
 struct FoodMacroFigure: View {
     var value: String
     var color: Color
     var systemImage: String? = nil
     var prefix: String? = nil
     var suffix: String? = nil
+    var valueColor: Color = .appText
 
     var body: some View {
         if let systemImage {
@@ -157,7 +159,7 @@ struct FoodMacroFigure: View {
             if let prefix {
                 Text(prefix).foregroundColor(color)
             }
-            Text(value).foregroundColor(.appText)
+            Text(value).foregroundColor(valueColor)
             if let suffix {
                 Text(suffix).foregroundColor(color)
             }
@@ -192,7 +194,7 @@ struct IngredientBreakdownCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Spacer()
-                macroChip(value: "\(Int(calories))", label: "kcal", color: .dataKcal)
+                macroChip(value: "\(Int(calories))", label: "kcal", color: .dataKcal, valueColor: .dataKcal)
                 macroChip(value: "\(Int(protein))g", label: "P", color: .dataProtein)
                 if carbs > 0 { macroChip(value: "\(Int(carbs))g", label: "C", color: .dataCarbs) }
                 if fat > 0 { macroChip(value: "\(Int(fat))g", label: "F", color: .dataFat) }
@@ -203,7 +205,8 @@ struct IngredientBreakdownCard: View {
                 if showWeight {
                     Text("Wt").frame(width: 48, alignment: .trailing)
                 }
-                // the column labels carry the macro colours; the numbers under them stay in the text colour
+                // the column labels carry the macro colours; the numbers under them stay in the text colour,
+                // but for kcal, which is in the calories colour like every food's kcal
                 Text("Kcal").frame(width: 36, alignment: .trailing)
                     .foregroundColor(.dataKcal)
                 Text("P").frame(width: 32, alignment: .trailing)
@@ -230,6 +233,7 @@ struct IngredientBreakdownCard: View {
                             .minimumScaleFactor(0.7)
                     }
                     Text(Self.roundedDisplay(item.kcal)).frame(width: 36, alignment: .trailing)
+                        .foregroundColor(.dataKcal)
                     Text(Self.roundedDisplay(item.prot)).frame(width: 32, alignment: .trailing)
                     if showCF {
                         Text(Self.roundedDisplay(item.carbs)).frame(width: 28, alignment: .trailing)
@@ -256,8 +260,8 @@ struct IngredientBreakdownCard: View {
         .drawingGroup()
     }
 
-    private func macroChip(value: String, label: String, color: Color) -> some View {
-        FoodMacroFigure(value: value, color: color, suffix: label)
+    private func macroChip(value: String, label: String, color: Color, valueColor: Color = .appText) -> some View {
+        FoodMacroFigure(value: value, color: color, suffix: label, valueColor: valueColor)
             .font(.system(size: 10, weight: .black))
             .padding(.horizontal, 8)
             .padding(.vertical, 5)

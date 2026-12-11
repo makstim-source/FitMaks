@@ -229,13 +229,13 @@ struct StatsAchievementUnlockBanner: View {
             .buttonStyle(.plain)
         }
         .padding(14)
+        // an unlocked badge: washed and edged in its own colour, over an opaque base because it floats over the list
         .background(
-            RoundedRectangle(cornerRadius: 22)
-                .fill(Color.appElevated.opacity(0.98))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22)
-                        .stroke(Color.appBorder, lineWidth: 1.2)
-                )
+            ZStack {
+                RoundedRectangle(cornerRadius: 22)
+                    .fill(Color.appElevated.opacity(0.98))
+                ForgeMetricPlate(tint: achievement.color, cornerRadius: 22)
+            }
         )
         .shadow(color: themeShadowColor(), radius: 22, x: 0, y: 10)
     }
@@ -364,10 +364,8 @@ struct StatsAchievementUnlockPopup: View {
                             endPoint: .bottomTrailing
                         )
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 28)
-                        .stroke(Color.appBorder, lineWidth: 1.2)
-                )
+                // the unlocked badge's own colour washes and edges the card
+                .overlay(ForgeMetricPlate(tint: achievement.color, cornerRadius: 28))
         )
         .shadow(color: light ? Color.black.opacity(0.08) : .black.opacity(0.22), radius: 30, y: 14)
     }
@@ -513,20 +511,23 @@ struct StatsAchievementTile: View {
                     Capsule()
                         .fill(achievement.color.opacity(achievement.isUnlocked ? 0.95 : 0.58))
                         .frame(width: max(achievement.progress > 0 ? 8 : 0, proxy.size.width * CGFloat(achievement.progress)))
+                        .shadow(color: achievement.isUnlocked ? achievement.color.opacity(0.7) : .clear, radius: 6)
                 }
             }
             .frame(height: 7)
         }
         .padding(13)
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color.appSurface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(achievement.isUnlocked ? Color.appText.opacity(0.24) : Color.appBorder, lineWidth: achievement.isUnlocked ? 1.5 : 1)
-        )
+        // an unlocked badge is washed and edged in its own colour; a locked one stays a neutral surface
+        .background {
+            if achievement.isUnlocked {
+                ForgeMetricPlate(tint: achievement.color, cornerRadius: 20)
+            } else {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.appSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
+            }
+        }
     }
 }
 
@@ -645,13 +646,21 @@ struct StatsAchievementDetailSheet: View {
                             Capsule()
                                 .fill(achievement.color)
                                 .frame(width: max(achievement.progress > 0 ? 12 : 0, proxy.size.width * CGFloat(achievement.progress)))
+                                .shadow(color: achievement.isUnlocked ? achievement.color.opacity(0.7) : .clear, radius: 8)
                         }
                     }
                     .frame(height: 12)
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color.appElevated))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
+                .background {
+                    if achievement.isUnlocked {
+                        ForgeMetricPlate(tint: achievement.color, cornerRadius: 20)
+                    } else {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color.appElevated)
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
+                    }
+                }
 
                 Spacer()
             }

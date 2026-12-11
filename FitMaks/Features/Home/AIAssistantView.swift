@@ -151,7 +151,8 @@ struct AIAssistantView: View {
                     title: "Calories",
                     value: consumedCalories,
                     target: targetCalories,
-                    color: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? .dataOver : .dataKcal,
+                    tint: .dataKcal,
+                    isOver: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories),
                     detail: consumedCalories > targetCalories
                         ? (consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? "\(Int(consumedCalories - targetCalories)) over" : "\(Int(consumedCalories - targetCalories)) over · grace")
                         : "\(Int(max(targetCalories - consumedCalories, 0))) deficit"
@@ -161,7 +162,7 @@ struct AIAssistantView: View {
                     title: "Protein",
                     value: consumedProtein,
                     target: targetProtein,
-                    color: .dataProtein,
+                    tint: .dataProtein,
                     detail: consumedProtein >= targetProtein
                         ? "closed"
                         : (consumedProtein >= AppRules.completionMinimum(for: targetProtein) ? "within 3% grace" : "\(Int(max(targetProtein - consumedProtein, 0)))g missing")
@@ -314,19 +315,23 @@ struct AIAssistantView: View {
         return "Review the day, keep the lesson."
     }
 
-    private func miniGoal(title: String, value: Double, target: Double, color: Color, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    /// `tint` is the metric's own colour: its title and its bar, which turns red once over the limit.
+    private func miniGoal(title: String, value: Double, target: Double, tint: Color, isOver: Bool = false, detail: String) -> some View {
+        let color: Color = isOver ? .dataOver : tint
+
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(title)
                     .font(.caption)
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(tint)
 
                 Spacer()
 
+                // the status is a word, not a colour: muted, red only when over
                 Text(detail)
                     .font(.caption)
                     .fontWeight(.bold)
-                    .foregroundColor(color)
+                    .foregroundColor(isOver ? .dataOver : .appMuted)
             }
 
             GeometryReader { proxy in
@@ -337,7 +342,7 @@ struct AIAssistantView: View {
                     Capsule()
                         .fill(color)
                         .frame(width: proxy.size.width * CGFloat(min(max(value / max(target, 1), 0), 1)))
-                        .shadow(color: color.opacity(0.45), radius: 8)
+                        .shadow(color: color.opacity(0.7), radius: 8)
                 }
             }
             .frame(height: 7)
@@ -375,14 +380,8 @@ struct AIAssistantView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color.appElevated.opacity(0.78))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.appBorder, lineWidth: 1)
-                )
-        )
+        // one macro per card: washed and edged in its own colour
+        .background(ForgeMetricPlate(tint: tintColor, cornerRadius: 18))
     }
 
     private var carbBurnThreshold: Double {

@@ -804,10 +804,12 @@ private struct ForgeMacroPlate<Bar: View>: View {
                     .tracking(0.9)
                     .foregroundColor(.appMuted)
                 Spacer(minLength: 4)
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 6, height: 6)
-                    .shadow(color: statusColor.opacity(0.8), radius: 4)
+                if !AppTheme.current.isNeon {
+                    Circle()
+                        .fill(statusColor)
+                        .frame(width: 6, height: 6)
+                        .shadow(color: statusColor.opacity(0.8), radius: 4)
+                }
                 Text(status.uppercased())
                     .font(.system(size: 8, weight: .heavy))
                     .tracking(0.6)
@@ -847,12 +849,16 @@ private struct ForgeMacroPlate<Bar: View>: View {
 
 extension HomeCarbControlCard {
     fileprivate var forgeBody: some View {
-        ForgeMacroPlate(
+        let neon = AppTheme.current.isNeon
+        let isOver = consumed > activeTarget
+        // Neon: carbs are always amber; only "over" turns the bar red
+        let fill: Color = neon ? (isOver ? .fitRed : .fitYellow) : accentColor
+        return ForgeMacroPlate(
             title: "CARBS",
             systemName: "leaf.fill",
-            iconColor: .fitOrange,
+            iconColor: neon ? .fitYellow : .fitOrange,
             status: statusLabel,
-            statusColor: accentColor,
+            statusColor: neon ? (isOver ? .fitRed : .appMuted) : accentColor,
             value: consumed,
             helper: fuelBonus > 0 ? "base \(Int(baseTarget.rounded())) · cap \(Int(activeTarget.rounded()))" : "cap \(Int(activeTarget.rounded()))g"
         ) {
@@ -862,19 +868,19 @@ extension HomeCarbControlCard {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.appText.opacity(0.08))
                     // zones: burn (up to 70% of base), base, fuel bonus
-                    Capsule().fill(Color.neonGreen.opacity(0.16))
+                    Capsule().fill(neon ? Color.appText.opacity(0.05) : Color.neonGreen.opacity(0.16))
                         .frame(width: width * CGFloat(min(burnThreshold / scale, 1)))
-                    Rectangle().fill(Color.fitYellow.opacity(0.14))
+                    Rectangle().fill(neon ? Color.appText.opacity(0.09) : Color.fitYellow.opacity(0.14))
                         .frame(width: width * CGFloat(max(baseTarget - burnThreshold, 0) / scale))
                         .offset(x: width * CGFloat(min(burnThreshold / scale, 1)))
                     if fuelBonus > 0 {
-                        Rectangle().fill(Color.neonCyan.opacity(0.14))
+                        Rectangle().fill(neon ? Color.fitYellow.opacity(0.16) : Color.neonCyan.opacity(0.14))
                             .frame(width: width * CGFloat(fuelBonus / scale))
                             .offset(x: width * markerProgress)
                     }
-                    Capsule().fill(accentColor)
+                    Capsule().fill(fill)
                         .frame(width: max(4, width * fillProgress))
-                        .shadow(color: accentColor.opacity(0.6), radius: 4)
+                        .shadow(color: fill.opacity(0.6), radius: 4)
                     // base target: a cut mark across the bar
                     Capsule().fill(Color.appText.opacity(0.75))
                         .frame(width: 2, height: 9)
@@ -888,12 +894,16 @@ extension HomeCarbControlCard {
 
 extension HomeFatControlCard {
     fileprivate var forgeBody: some View {
-        ForgeMacroPlate(
+        let neon = AppTheme.current.isNeon
+        let isHigh = consumed > upperBound
+        // Neon: fat is always violet; only "high" turns the marker red
+        let marker: Color = neon ? (isHigh ? .fitRed : .fitPurple) : accentColor
+        return ForgeMacroPlate(
             title: "FAT",
             systemName: "circle.inset.filled",
-            iconColor: .fitYellow,
+            iconColor: neon ? .fitPurple : .fitYellow,
             status: statusLabel,
-            statusColor: accentColor,
+            statusColor: neon ? (isHigh ? .fitRed : .appMuted) : accentColor,
             value: consumed,
             helper: "zone \(Int(lowerBound.rounded()))–\(Int(upperBound.rounded()))g"
         ) {
@@ -901,13 +911,13 @@ extension HomeFatControlCard {
                 let width = max(proxy.size.width, 1)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.appText.opacity(0.08))
-                    Capsule().fill(Color.fitYellow.opacity(0.22))
+                    Capsule().fill((neon ? Color.fitPurple : Color.fitYellow).opacity(0.22))
                         .frame(width: width * zoneWidthProgress)
                         .offset(x: width * zoneStartProgress)
                     // where the day is now: a small glowing ingot
-                    Capsule().fill(accentColor)
+                    Capsule().fill(marker)
                         .frame(width: 9, height: 7)
-                        .shadow(color: accentColor.opacity(0.8), radius: 4)
+                        .shadow(color: marker.opacity(0.8), radius: 4)
                         .offset(x: max(0, min(width - 9, width * currentProgress - 4.5)))
                 }
             }
@@ -918,17 +928,21 @@ extension HomeFatControlCard {
 extension HomeDockButton {
     /// Forge: steel buttons, each icon glowing in its own colour; the "+" in the middle is the hot one.
     fileprivate var forgeBody: some View {
-        Button(action: action) {
+        let neon = AppTheme.current.isNeon
+        let tint = neon ? Color.appText.opacity(0.82) : color
+        return Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: systemName)
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(color)
-                    .shadow(color: color.opacity(0.55), radius: 5)
+                    .foregroundColor(tint)
+                    .shadow(color: neon ? .clear : color.opacity(0.55), radius: 5)
                     .frame(width: 46, height: 46)
                     .background(
                         Circle()
-                            .fill(LinearGradient(colors: [color.opacity(0.20), Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
-                            .overlay(Circle().stroke(color.opacity(0.35), lineWidth: 1))
+                            .fill(neon
+                                  ? LinearGradient(colors: [Color.appSurface, Color.appSurface], startPoint: .top, endPoint: .bottom)
+                                  : LinearGradient(colors: [color.opacity(0.20), Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().stroke(neon ? Color.appBorder : color.opacity(0.35), lineWidth: 1))
                     )
 
                 Text(title)

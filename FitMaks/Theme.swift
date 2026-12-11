@@ -12,17 +12,21 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case forgeEmerald = "forge_emerald"
     case forgeArc = "forge_arc"
     case forgeRose = "forge_rose"
+    case neon = "neon"
 
     static let storageKey = "selectedThemeID"
     static let defaultID = AppTheme.originalV2.rawValue
     static let areAlternateThemesEnabled = true
-    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose]
+    static let selectableThemes: [AppTheme] = [.original, .originalV2, .earthFuel, .neon, .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose]
 
     var id: String { rawValue }
 
     /// Forge is a style with several fires: the same steel, layout and heating rings, each variant in its own colours.
-    static let forgeThemes: [AppTheme] = [.forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose]
+    static let forgeThemes: [AppTheme] = [.forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon]
     var isForge: Bool { AppTheme.forgeThemes.contains(self) }
+    /// Neon: the Forge layout with one rule - colour means data. Five metric colours (calories, protein, steps,
+    /// carbs, fat) stay the same everywhere and red means over; navigation, chips and cards are graphite and white.
+    var isNeon: Bool { self == .neon }
 
     static func resolvedTheme(for storedID: String) -> AppTheme {
         guard areAlternateThemesEnabled else { return .original }
@@ -241,6 +245,32 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 warm: Color(.displayP3, red: 0.8221, green: 0.9653, blue: 0.2269),
                 info: Color(.displayP3, red: 0.9740, green: 0.2314, blue: 0.7598)
             )
+        case .neon:
+            // design-1.6/neon.py: data colours found by a grid search (contrast and colour-blind separation), Display P3
+            return AppPalette(
+                name: "Neon",
+                subtitle: "Colour means data",
+                description: "Graphite and white, with five neon colours that always mean the same thing: lime calories, pink protein, blue steps, amber carbs, violet fat.",
+                primary: Color(.displayP3, red: 0.7785, green: 0.9626, blue: 0.2233),
+                secondary: Color(.displayP3, red: 0.9914, green: 0.3976, blue: 0.7388),
+                action: Color(.displayP3, red: 0.4533, green: 0.7172, blue: 0.9910),
+                purple: Color(.displayP3, red: 0.5930, green: 0.4487, blue: 0.9666),
+                backgroundStart: Color(red: 11/255, green: 12/255, blue: 15/255),
+                backgroundMid: Color(red: 9/255, green: 10/255, blue: 13/255),
+                backgroundEnd: Color(red: 7/255, green: 8/255, blue: 10/255),
+                surface: Color(red: 26/255, green: 28/255, blue: 33/255).opacity(0.96),
+                elevated: Color(red: 19/255, green: 21/255, blue: 25/255).opacity(0.98),
+                text: Color(red: 246/255, green: 247/255, blue: 249/255),
+                muted: Color(red: 161/255, green: 165/255, blue: 172/255),
+                border: Color.white.opacity(0.09),
+                accentText: Color(red: 10/255, green: 12/255, blue: 6/255),
+                scrim: Color.black.opacity(0.62),
+                preferredScheme: .dark,
+                highlight: Color(.displayP3, red: 0.9895, green: 0.6041, blue: 0.1872),
+                danger: Color(.displayP3, red: 0.9047, green: 0.2444, blue: 0.1185),
+                warm: Color(.displayP3, red: 0.7785, green: 0.9626, blue: 0.2233),
+                info: Color(.displayP3, red: 0.4533, green: 0.7172, blue: 0.9910)
+            )
         case .forgeArc:
             // Forge in another fire; colours from design-1.4/forge/variants2.py (Display P3, checked for contrast and colour-blind eyes)
             return AppPalette(
@@ -395,7 +425,7 @@ func themeCardGradient(_ theme: AppTheme = .current) -> LinearGradient {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         // a steel plate: lit from above, darker below, no coloured tint
         return LinearGradient(colors: [theme.palette.surface, theme.palette.elevated], startPoint: .top, endPoint: .bottom)
     case .iphoneGlass:
@@ -424,7 +454,7 @@ func themeChromeGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.primary.opacity(0.10), theme.palette.surface, theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.elevated, theme.palette.secondary.opacity(0.08), theme.palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         return LinearGradient(colors: [theme.palette.surface, theme.palette.elevated], startPoint: .top, endPoint: .bottom)
     case .iphoneGlass:
         return LinearGradient(colors: [Color.white.opacity(0.14), theme.palette.secondary.opacity(0.18), theme.palette.elevated], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -443,7 +473,7 @@ func themeShadowColor(_ theme: AppTheme = .current) -> Color {
         return theme.palette.primary.opacity(0.14)
     case .earthFuel:
         return theme.palette.secondary.opacity(0.28)
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         // steel does not glow: only hot metal does, and that comes from the rings and buttons themselves
         return Color.black.opacity(0.55)
     case .iphoneGlass:
@@ -463,7 +493,7 @@ func themePrimaryButtonGradient(_ theme: AppTheme = .current) -> LinearGradient 
         return LinearGradient(colors: [theme.palette.primary, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.primary, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         // metal at forging heat: orange to bright straw
         return LinearGradient(colors: [theme.palette.primary, ForgeHeat.ramps(theme).heat[3]], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
@@ -483,7 +513,7 @@ func themeAccentButtonGradient(_ theme: AppTheme = .current) -> LinearGradient {
         return LinearGradient(colors: [theme.palette.secondary, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.action, theme.palette.primary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         return LinearGradient(colors: [theme.palette.action, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.action], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -502,7 +532,7 @@ func themeIdentityButtonGradient(_ theme: AppTheme = .current) -> LinearGradient
         return LinearGradient(colors: [theme.palette.action, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .earthFuel:
         return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
-    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+    case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
         // violet to blue, the order temper colours appear on steel
         return LinearGradient(colors: [theme.palette.purple, theme.palette.secondary], startPoint: .topLeading, endPoint: .bottomTrailing)
     case .iphoneGlass:
@@ -564,6 +594,7 @@ enum ForgeHeat {
         case .forgeEmerald: return forgeEmerald
         case .forgeArc: return forgeArc
         case .forgeRose: return forgeRose
+        case .neon: return neon
         default: return ember
         }
     }
@@ -602,6 +633,14 @@ enum ForgeHeat {
         patina: [Color(.displayP3, red: 0.3551, green: 0.0899, blue: 0.6519), Color(.displayP3, red: 0.4595, green: 0.3753, blue: 0.9608), Color(.displayP3, red: 0.4343, green: 0.5272, blue: 0.9687), Color(.displayP3, red: 0.5503, green: 0.6912, blue: 0.9761)],
         plate: Color(red: 16/255, green: 22/255, blue: 24/255),
         spark: Color(.displayP3, red: 0.2305, green: 0.9058, blue: 0.9584)
+    )
+
+    /// Neon: one hue per metric, dark at the start and pale at the tip - no hue shift, so the colour stays the data
+    static let neon = ForgeRamps(
+        heat: [Color(.displayP3, red: 0.2647, green: 0.3389, blue: 0.0197), Color(.displayP3, red: 0.4443, green: 0.5602, blue: 0.0554), Color(.displayP3, red: 0.7785, green: 0.9626, blue: 0.2233), Color(.displayP3, red: 0.8650, green: 0.9900, blue: 0.4700), Color(.displayP3, red: 0.9287, green: 0.9989, blue: 0.7911)],
+        temper: [Color(.displayP3, red: 0.5129, green: 0.0312, blue: 0.3490), Color(.displayP3, red: 0.8175, green: 0.1460, blue: 0.5724), Color(.displayP3, red: 0.9914, green: 0.3976, blue: 0.7388), Color(.displayP3, red: 0.9824, green: 0.6052, blue: 0.8024)],
+        patina: [Color(.displayP3, red: 0.0234, green: 0.3087, blue: 0.5450), Color(.displayP3, red: 0.0637, green: 0.5130, blue: 0.8821), Color(.displayP3, red: 0.4533, green: 0.7172, blue: 0.9910), Color(.displayP3, red: 0.6217, green: 0.8026, blue: 0.9936)],
+        plate: Color(red: 19/255, green: 21/255, blue: 25/255)
     )
 
     /// a few fixed sparks in the glow behind the header (points from the screen centre)
@@ -1008,7 +1047,7 @@ private struct ThemePreviewAtmosphere: View {
                     .frame(width: 78, height: 18)
                     .rotationEffect(.degrees(14))
                     .offset(x: -2, y: 24)
-            case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
+            case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose, .neon:
                 Ellipse()
                     .fill(
                         EllipticalGradient(
@@ -1241,6 +1280,9 @@ func themeBackground(_ theme: AppTheme = .current) -> some View {
                 )
                 .frame(width: 150, height: 150)
                 .offset(x: 30, y: -24)
+        case .neon:
+            // flat graphite: no glow, no sparks - the only light on the screen is the data
+            EmptyView()
         case .forge, .forgeCobalt, .forgeEmerald, .forgeArc, .forgeRose:
             // Forge glow behind the header, where the background is actually seen; sparks rise through it.
             // A second, weaker glow sits low above the dock. The middle stays cold steel.

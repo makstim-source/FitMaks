@@ -509,8 +509,9 @@ struct ContentView: View {
 
     private var homeHeader: some View {
         let pastel = isPastelDayTheme()
-        let headerAccent = pastel ? Color.fitPurple : Color.neonGreen
-        let assistantAccent = pastel ? Color.neonCyan : Color.neonCyan
+        let neon = AppTheme.current.isNeon
+        let headerAccent = neon ? Color.appText : (pastel ? Color.fitPurple : Color.neonGreen)
+        let assistantAccent = neon ? Color.appText : Color.neonCyan
 
         return HStack(spacing: 10) {
             statsShortcutButton
@@ -570,7 +571,10 @@ struct ContentView: View {
     }
 
     private var statsShortcutButton: some View {
-        Button {
+        // Neon: the streak button is a control, so it is white, not a data colour
+        let streak: Color = AppTheme.current.isNeon ? .appText : .fitOrange
+        let streakEnd: Color = AppTheme.current.isNeon ? Color.appText.opacity(0.7) : .fitRed
+        return Button {
             viewModel.isShowingStats = true
         } label: {
             ZStack(alignment: .bottomTrailing) {
@@ -581,7 +585,7 @@ struct ContentView: View {
                     Circle()
                         .trim(from: 0, to: CGFloat(min(Double(homePerfectStreak) / 7, 1)))
                         .stroke(
-                            Color.fitOrange,
+                            streak,
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -591,24 +595,24 @@ struct ContentView: View {
                         .font(.system(size: 16, weight: .black))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.fitOrange, Color.fitRed],
+                                colors: [streak, streakEnd],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                         )
-                        .shadow(color: Color.fitOrange.opacity(0.35), radius: homePerfectStreak > 0 ? 8 : 0)
+                        .shadow(color: streak.opacity(0.35), radius: homePerfectStreak > 0 ? 8 : 0)
                 }
                 .frame(width: 42, height: 42)
-                .overlay(Circle().stroke(Color.fitOrange.opacity(0.22), lineWidth: 1))
+                .overlay(Circle().stroke(streak.opacity(0.22), lineWidth: 1))
                 .shadow(color: themeShadowColor().opacity(0.85), radius: 12)
 
                 Text("\(homePerfectStreak)/7")
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(homePerfectStreak >= 7 ? .black : .fitOrange)
+                    .foregroundColor(homePerfectStreak >= 7 ? .black : streak)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(homePerfectStreak >= 7 ? Color.fitOrange : Color.black))
-                    .overlay(Capsule().stroke(Color.fitOrange.opacity(0.55), lineWidth: 1))
+                    .background(Capsule().fill(homePerfectStreak >= 7 ? streak : Color.black))
+                    .overlay(Capsule().stroke(streak.opacity(0.55), lineWidth: 1))
                     .offset(x: 7, y: 5)
             }
         }
@@ -811,6 +815,8 @@ struct ContentView: View {
     }
 
     private func modeAccentColor(_ mode: DayMode, iphoneGlass: Bool) -> Color {
+        // Neon: a day plan is a choice, not data - chosen is white, the rest grey
+        if AppTheme.current.isNeon { return .appText }
         switch mode {
         case .chill:
             return .neonCyan

@@ -35,12 +35,12 @@ struct StatsHeroScoreCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("STREAK MODE", systemImage: "flame.fill")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(light ? .appAccentText.opacity(0.82) : .black.opacity(0.78))
+                        .foregroundColor(.appMuted)
                         .tracking(0.8)
 
                     Text(scoreMessage)
                         .font(.system(size: 19, weight: .heavy))
-                        .foregroundColor(.appAccentText)
+                        .foregroundColor(.appText)
                         .lineLimit(2)
                 }
 
@@ -48,21 +48,22 @@ struct StatsHeroScoreCard: View {
 
                 VStack(alignment: .trailing, spacing: 0) {
                     ZStack {
+                        // a perfect day is a calorie goal met, so the streak burns in the calories colour; kept soft
+                        // enough that the number in front of it stays readable
                         Image(systemName: "flame.fill")
                             .font(.system(size: 64, weight: .black))
                             .foregroundStyle(
                                 LinearGradient(
                                     colors: [
-                                        Color(red: 1.0, green: 0.02, blue: 0.0).opacity(0.95),
-                                        Color.fitRed.opacity(0.82),
-                                        Color.fitOrange.opacity(0.30)
+                                        Color.dataKcal.opacity(0.62),
+                                        Color.dataKcal.opacity(0.34),
+                                        Color.dataKcal.opacity(0.10)
                                     ],
                                     startPoint: .bottom,
                                     endPoint: .top
                                 )
                             )
                             .scaleEffect(0.98)
-                            .shadow(color: Color.fitRed.opacity(0.45), radius: 14)
 
                         HStack(alignment: .firstTextBaseline, spacing: 1) {
                             Text("\(currentPerfectStreak)")
@@ -70,29 +71,27 @@ struct StatsHeroScoreCard: View {
                             Text("d")
                                 .font(.system(size: 20, weight: .black))
                         }
-                        .foregroundColor(.appAccentText)
-                        .shadow(color: light ? .white.opacity(0.18) : .white.opacity(0.34), radius: 2, x: 0, y: 1)
+                        .foregroundColor(.appText)
+                        .shadow(color: Color.appBackgroundEnd.opacity(0.55), radius: 3, x: 0, y: 1)
                     }
                     .frame(width: 104, height: 70, alignment: .trailing)
 
                     Text("current streak")
                         .font(.caption)
                         .fontWeight(.bold)
-                        .foregroundColor(light ? .appMuted : .black.opacity(0.62))
+                        .foregroundColor(.appMuted)
                 }
             }
 
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(light ? Color.appSurface.opacity(0.95) : Color.appElevated)
+                        .fill(Color.appText.opacity(0.08))
 
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: light
-                                    ? [Color.fitOrange.opacity(0.72), Color.neonGreen.opacity(0.82)]
-                                    : [Color.appScrim, Color.neonGreen.opacity(0.86)],
+                                colors: [Color.dataKcal.opacity(0.55), Color.dataKcal],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -106,14 +105,14 @@ struct StatsHeroScoreCard: View {
                 Text("\(Int(cappedStreak))/\(Int(AppRules.weeklyStreakTarget)) weekly flame")
                     .font(.caption2)
                     .fontWeight(.heavy)
-                    .foregroundColor(light ? .appMuted : .black.opacity(0.62))
+                    .foregroundColor(.appMuted)
 
                 Spacer()
 
                 Text(AppRules.calorieGraceLabel)
                     .font(.caption2)
                     .fontWeight(.heavy)
-                    .foregroundColor(light ? .appMuted : .black.opacity(0.56))
+                    .foregroundColor(.appMuted)
             }
 
             HStack(spacing: 10) {
@@ -122,34 +121,16 @@ struct StatsHeroScoreCard: View {
             }
         }
         .padding(20)
+        // a surface like every other card: the streak's colour lives on the flame and the bar, not on the card
         .background(
             RoundedRectangle(cornerRadius: 30)
-                .fill(
-                    LinearGradient(
-                        colors: light
-                            ? [
-                                Color(red: 214/255, green: 226/255, blue: 186/255),
-                                Color(red: 244/255, green: 225/255, blue: 136/255),
-                                Color(red: 213/255, green: 222/255, blue: 242/255)
-                            ]
-                            : (AppTheme.current.isForge
-                                // metal at forging heat, straw to orange; no cold colour in the hot card
-                                ? [ForgeHeat.heat[3], Color.neonGreen, Color.neonGreen.opacity(0.9)]
-                                : [
-                                    Color.neonGreen,
-                                    Color.fitYellow.opacity(0.92),
-                                    Color.neonCyan.opacity(0.78)
-                                ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .fill(themeCardGradient())
         )
         .overlay(
             RoundedRectangle(cornerRadius: 30)
-                .stroke(light ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)
+                .stroke(light ? Color.appBorder.opacity(0.7) : Color.appBorder, lineWidth: 1)
         )
-        .shadow(color: light ? Color.black.opacity(0.06) : Color.neonGreen.opacity(0.26), radius: 24, x: 0, y: 12)
+        .shadow(color: light ? Color.black.opacity(0.06) : themeShadowColor(), radius: 24, x: 0, y: 12)
     }
 }
 
@@ -157,8 +138,6 @@ struct StatsWeeklyArena: View {
     let stats: [DayProgress]
 
     var body: some View {
-        let light = isLightAppTheme()
-
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("7-Day Streak Board")
@@ -167,10 +146,16 @@ struct StatsWeeklyArena: View {
 
                 Spacer()
 
-                Text("C / P / S")
-                    .font(.caption2)
-                    .fontWeight(.bold)
-                    .foregroundColor(light ? .appMuted : .gray)
+                // the legend of the chips below: each letter in its metric's colour
+                HStack(spacing: 0) {
+                    Text("C").foregroundColor(.dataKcal)
+                    Text(" / ").foregroundColor(.appMuted)
+                    Text("P").foregroundColor(.dataProtein)
+                    Text(" / ").foregroundColor(.appMuted)
+                    Text("S").foregroundColor(.dataSteps)
+                }
+                .font(.caption2)
+                .fontWeight(.bold)
             }
 
             ForEach(stats, id: \.date) { stat in
@@ -198,13 +183,13 @@ struct StatsFuelChart: View {
                 Text(AppRules.calorieGraceLabel)
                     .font(.caption2)
                     .fontWeight(.heavy)
-                    .foregroundColor(.neonGreen)
+                    .foregroundColor(.appMuted)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(Color.neonGreen.opacity(0.12)))
+                    .background(Capsule().fill(Color.appText.opacity(0.08)))
             }
 
-            Text("One clean read per day: under target is green, up to 3% over stays in grace, bigger overages turn red.")
+            Text("One clean read per day: under target fills the bar, up to 3% over stays in grace, bigger overages turn red.")
                 .font(.caption)
                 .fontWeight(.semibold)
                 .foregroundColor(.appMuted)
@@ -233,7 +218,7 @@ struct StatsDayBadgeRow: View {
                 VStack(spacing: 2) {
                     Text(StatsFormatters.dayName(stat.date))
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(light ? .appMuted : .gray)
+                        .foregroundColor(.appMuted)
 
                     Text(StatsFormatters.dayNumber(stat.date))
                         .font(.system(size: 20, weight: .black))
@@ -246,19 +231,19 @@ struct StatsDayBadgeRow: View {
                     .frame(width: 30)
 
                 HStack(spacing: 6) {
-                    StatsBadgeChip(text: "C", isOn: stat.calorieWin, color: .neonGreen)
-                    StatsBadgeChip(text: "P", isOn: stat.proteinWin, color: .neonCyan)
-                    StatsBadgeChip(text: "S", isOn: stat.stepWin, color: .fitYellow)
+                    StatsBadgeChip(text: "C", isOn: stat.calorieWin, color: .dataKcal)
+                    StatsBadgeChip(text: "P", isOn: stat.proteinWin, color: .dataProtein)
+                    StatsBadgeChip(text: "S", isOn: stat.stepWin, color: .dataSteps)
                 }
 
                 Spacer(minLength: 6)
 
                 if stat.isPerfect {
+                    // a success mark, not a metric: neutral
                     Image(systemName: "sparkles")
-                        .foregroundColor(.fitYellow)
+                        .foregroundColor(.appText)
                         .font(.headline)
                         .frame(width: 24)
-                        .shadow(color: .fitYellow.opacity(0.8), radius: 8)
                 }
             }
 
@@ -267,20 +252,20 @@ struct StatsDayBadgeRow: View {
                     title: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? "kcal over" : "kcal deficit",
                     value: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
                     isOn: stat.calorieWin,
-                    color: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? .fitRed : .neonGreen,
+                    color: stat.hasFood && stat.consumed > stat.calorieGraceLimit ? .dataOver : .dataKcal,
                     forceHighlight: stat.hasFood && stat.consumed > stat.calorieGraceLimit
                 )
                 StatsDayMetricPill(
                     title: "protein",
                     value: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                     isOn: stat.proteinWin,
-                    color: .neonCyan
+                    color: .dataProtein
                 )
                 StatsDayMetricPill(
                     title: "steps",
                     value: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
                     isOn: stat.stepWin,
-                    color: stat.stepBonus > 0 ? .fitOrange : .fitYellow,
+                    color: .dataSteps,
                     disablesValueAnimation: true
                 )
             }
@@ -291,17 +276,13 @@ struct StatsDayBadgeRow: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 18)
-                .fill(
-                    stat.isPerfect
-                        ? (light ? Color.neonGreen.opacity(0.08) : Color.neonGreen.opacity(0.13))
-                        : Color.appSurface
-                )
+                .fill(Color.appSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 18)
                 .stroke(
                     stat.isPerfect
-                        ? (light ? Color.fitYellow.opacity(0.24) : Color.fitYellow.opacity(0.38))
+                        ? Color.appText.opacity(light ? 0.22 : 0.26)
                         : (light ? Color.appBorder.opacity(0.65) : Color.appSurface),
                     lineWidth: 1
                 )
@@ -322,15 +303,16 @@ struct StatsDayMetricPill: View {
     var body: some View {
         let light = isLightAppTheme()
 
+        // the metric's colour is on the small label only; the number is text and the cell is a neutral surface
         VStack(alignment: .leading, spacing: 2) {
             Text(title.uppercased())
                 .font(.system(size: 7, weight: .heavy))
-                .foregroundColor(highlighted ? color : (light ? .appMuted : .gray))
+                .foregroundColor(highlighted ? color : .appMuted)
                 .tracking(0.5)
 
             Text(value)
                 .font(.system(size: disablesValueAnimation ? 10 : 11, weight: .heavy))
-                .foregroundColor(light ? .appText.opacity(highlighted ? 0.92 : 0.62) : .white.opacity(highlighted ? 0.92 : 0.58))
+                .foregroundColor(.appText.opacity(highlighted ? 0.92 : (light ? 0.62 : 0.58)))
                 .fontDesign(.rounded)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
@@ -345,11 +327,11 @@ struct StatsDayMetricPill: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(highlighted ? color.opacity(light ? 0.09 : 0.12) : Color.appSurface)
+                .fill(Color.appSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(highlighted ? color.opacity(light ? 0.16 : 0.20) : (light ? Color.appBorder.opacity(0.65) : Color.appSurface), lineWidth: 1)
+                .stroke(highlighted ? Color.appBorder : (light ? Color.appBorder.opacity(0.65) : Color.appSurface), lineWidth: 1)
         )
     }
 }
@@ -381,8 +363,14 @@ struct StatsCalorieBalanceRow: View {
         }
     }
 
+    /// The bar is calorie data: the calories colour, red only past the grace window (grace is still a win).
+    private var barColor: Color {
+        !hasFood ? .appMuted : (isOver ? .dataOver : .dataKcal)
+    }
+
+    /// "N left" and "within 3% grace" are not bad news, so they read as muted text; only "N over" is red.
     private var statusColor: Color {
-        !hasFood ? .appMuted : (isOver ? .fitRed : (isGrace ? .fitYellow : .neonGreen))
+        isOver ? .dataOver : .appMuted
     }
 
     private var statusText: String {
@@ -438,7 +426,7 @@ struct StatsCalorieBalanceRow: View {
                             }
                     } else {
                         Capsule()
-                            .fill(statusColor.opacity(hasFood ? 0.95 : 0.22))
+                            .fill(barColor.opacity(hasFood ? 0.95 : 0.22))
                             .frame(width: hasFood ? max(CGFloat(forge ? 4 : 8), width * CGFloat(fillRatio)) : (forge ? 4 : 8))
                     }
                 }
@@ -447,6 +435,6 @@ struct StatsCalorieBalanceRow: View {
         }
         .padding(11)
         .background(RoundedRectangle(cornerRadius: 17).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(AppTheme.current.isForge ? Color.appBorder : statusColor.opacity(hasFood ? 0.22 : 0.10), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.appBorder, lineWidth: 1))
     }
 }

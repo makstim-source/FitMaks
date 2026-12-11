@@ -3,7 +3,9 @@ import SwiftUI
 // MARK: - Utility & Icon Generation
 extension HomeViewModel {
 
-    func generatePlaceholderIcon(systemName: String, color: Color) -> UIImage {
+    /// The thumbnail is drawn on a fixed dark tile and saved with the entry (it outlives a theme change),
+    /// so its icon is a fixed neutral light grey, not a theme or data colour.
+    func generatePlaceholderIcon(systemName: String, color: Color = Color(white: 0.78)) -> UIImage {
         let size = CGSize(width: 150, height: 150)
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { _ in
@@ -70,13 +72,6 @@ extension HomeViewModel {
     func openGoalBreakdown(_ section: DailyGoalBreakdownSection) {
         selectedGoalBreakdownSection = section
         isShowingGoalBreakdown = true
-    }
-
-    func getStepsColor(steps: Double, target: Double) -> Color {
-        // Forge draws the steps ring as copper patina that brightens as it fills (see themeRingStyle).
-        if AppTheme.current.isForge { return .fitOrange }
-        let percent = min(max(steps / target, 0.0), 1.0)
-        return Color(red: 1.0 - (0.5 * percent), green: 0.1, blue: percent)
     }
 
     func changeDate(by days: Int) {

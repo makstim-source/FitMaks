@@ -127,8 +127,8 @@ private struct LaunchSplashView: View {
                             LinearGradient(
                                 colors: [
                                     palette.primary.opacity(0.23),
-                                    palette.secondary.opacity(0.12),
-                                    palette.surface
+                                    palette.surface,
+                                    palette.elevated
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -164,13 +164,7 @@ private struct LaunchSplashView: View {
                         .frame(width: 156, height: 7)
 
                     Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [palette.primary, palette.secondary, palette.action],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .fill(themePrimaryButtonGradient(theme))
                         .frame(width: 58, height: 7)
                         .offset(x: shimmer ? 98 : 0)
                 }
@@ -207,30 +201,27 @@ private struct OnboardingView: View {
             eyebrow: "ShapeForge",
             title: "LOG YOUR DAY",
             subtitle: "Just snap your food or upload a workout screenshot.",
-            systemName: "sparkles",
-            color: .neonGreen
+            systemName: "sparkles"
         ),
         OnboardingPage(
             eyebrow: "ShapeForge",
             title: "AI DOES THE BORING PART.",
             subtitle: "AI detects items, estimates calories and protein.",
-            systemName: "camera.macro",
-            color: .neonCyan
+            systemName: "camera.macro"
         ),
         OnboardingPage(
             eyebrow: "ShapeForge",
             title: "CONSISTENCY WINS.",
             subtitle: "Close your targets, build streaks, and unlock achievements.",
-            systemName: "flame.fill",
-            color: .fitYellow
+            systemName: "flame.fill"
         )
     ]
 
-    private let goalOptions: [(title: String, subtitle: String, key: String, color: Color)] = [
-        ("Cut", "Lose fat", "Lose Weight", .neonGreen),
-        ("Recomp", "Lean + muscle", "Recomp", .neonCyan),
-        ("Maintain", "Hold shape", "Maintain", .fitPurple),
-        ("Build", "Gain muscle", "Build Muscle", .fitWarm)
+    private let goalOptions: [(title: String, subtitle: String, key: String)] = [
+        ("Cut", "Lose fat", "Lose Weight"),
+        ("Recomp", "Lean + muscle", "Recomp"),
+        ("Maintain", "Hold shape", "Maintain"),
+        ("Build", "Gain muscle", "Build Muscle")
     ]
 
     private let activityOptions: [ActivityOption] = [
@@ -248,17 +239,6 @@ private struct OnboardingView: View {
     private var bodySetupPageIndex: Int { introPages.count }
     private var goalSetupPageIndex: Int { introPages.count + 1 }
     private var themeSetupPageIndex: Int { introPages.count + 2 }
-    private var currentColor: Color {
-        if page < introPages.count {
-            return introPages[page].color
-        }
-
-        if page == themeSetupPageIndex {
-            return selectedTheme.palette.primary
-        }
-
-        return page == bodySetupPageIndex ? .fitPurple : .neonGreen
-    }
 
     private var recommendedCalories: Double {
         NutritionCalculator.recommendedCalories(
@@ -310,7 +290,7 @@ private struct OnboardingView: View {
                     HStack(spacing: 7) {
                         ForEach(0..<pageCount, id: \.self) { index in
                             Capsule()
-                                .fill(index == page ? currentColor : Color.appText.opacity(0.14))
+                                .fill(index == page ? Color.appText : Color.appText.opacity(0.14))
                                 .frame(width: index == page ? 24 : 7, height: 7)
                                 .animation(.spring(response: 0.32, dampingFraction: 0.8), value: page)
                         }
@@ -328,9 +308,10 @@ private struct OnboardingView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .background(
+                            // the screen's one main action: the CTA in every theme
                             Capsule()
-                                .fill(currentColor)
-                                .shadow(color: currentColor.opacity(0.45), radius: 18, x: 0, y: 8)
+                                .fill(themePrimaryButtonGradient())
+                                .shadow(color: themeShadowColor().opacity(0.6), radius: 18, x: 0, y: 8)
                         )
                     }
                     .buttonStyle(.plain)
@@ -359,24 +340,10 @@ private struct OnboardingView: View {
         return "Next"
     }
 
+    // no coloured glows: colour is for data and the one main button
     private var onboardingBackground: some View {
         LinearGradient(colors: [.appBackgroundStart, .appBackgroundMid, .appBackgroundEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
             .ignoresSafeArea()
-        .overlay(alignment: .topTrailing) {
-            Circle()
-                .fill(currentColor.opacity(0.18))
-                .frame(width: 260, height: 260)
-                .blur(radius: 58)
-                .offset(x: 100, y: -110)
-                .animation(.easeInOut(duration: 0.35), value: page)
-        }
-        .overlay(alignment: .bottomLeading) {
-            Circle()
-                .fill(Color.neonGreen.opacity(0.10))
-                .frame(width: 300, height: 300)
-                .blur(radius: 65)
-                .offset(x: -130, y: 70)
-        }
     }
 
     @ViewBuilder
@@ -401,7 +368,7 @@ private struct OnboardingView: View {
                     .fill(
                         LinearGradient(
                             colors: [
-                                item.color.opacity(0.22),
+                                Color.appText.opacity(0.08),
                                 Color.appSurface,
                                 Color.appElevated
                             ],
@@ -413,20 +380,19 @@ private struct OnboardingView: View {
                     .rotationEffect(.degrees(-6))
                     .overlay(
                         RoundedRectangle(cornerRadius: 44)
-                            .stroke(item.color.opacity(0.22), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
-                    .shadow(color: item.color.opacity(0.24), radius: 30, x: 0, y: 18)
+                    .shadow(color: themeShadowColor().opacity(0.6), radius: 30, x: 0, y: 18)
 
                 Image(systemName: item.systemName)
                     .font(.system(size: 62, weight: .black))
-                    .foregroundColor(item.color)
-                    .shadow(color: item.color.opacity(0.75), radius: 20)
+                    .foregroundColor(.appText)
             }
 
             VStack(spacing: 9) {
                 Text(item.eyebrow)
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundColor(item.color)
+                    .foregroundColor(.appMuted)
                     .tracking(1.2)
                     .multilineTextAlignment(.center)
 
@@ -471,8 +437,7 @@ private struct OnboardingView: View {
                     eyebrow: "FINAL TOUCH",
                     title: "Choose your launch look.",
                     subtitle: "Pick how ShapeForge should feel on day one. You can always change it later.",
-                    systemName: "paintpalette.fill",
-                    color: selectedTheme.palette.primary
+                    systemName: "paintpalette.fill"
                 )
 
                 ThemePickerGrid(selectedThemeID: $selectedThemeID)
@@ -487,7 +452,7 @@ private struct OnboardingView: View {
                             Text(selectedTheme.palette.subtitle)
                                 .font(.caption)
                                 .fontWeight(.heavy)
-                                .foregroundColor(selectedTheme.palette.primary)
+                                .foregroundColor(.appMuted)
                         }
 
                         Spacer()
@@ -505,9 +470,9 @@ private struct OnboardingView: View {
                         .lineSpacing(3)
 
                     HStack(spacing: 9) {
-                        onboardingThemePreviewMetric(title: "Calories", value: "640", color: .neonGreen)
-                        onboardingThemePreviewMetric(title: "Protein", value: "142g", color: .neonCyan)
-                        onboardingThemePreviewMetric(title: "Streak", value: "3", color: .fitOrange)
+                        onboardingThemePreviewMetric(title: "Calories", value: "640", color: .dataKcal)
+                        onboardingThemePreviewMetric(title: "Protein", value: "142g", color: .dataProtein)
+                        onboardingThemePreviewMetric(title: "Streak", value: "3", color: .appMuted)
                     }
                 }
                 .padding(17)
@@ -529,9 +494,9 @@ private struct OnboardingView: View {
                         .lineSpacing(3)
 
                     HStack(spacing: 8) {
-                        themeFinishPill("Goals set", color: .neonGreen)
-                        themeFinishPill("Theme chosen", color: selectedTheme.palette.primary, isSolid: true)
-                        themeFinishPill("Ready to log", color: .fitOrange)
+                        themeFinishPill("Goals set")
+                        themeFinishPill("Theme chosen")
+                        themeFinishPill("Ready to log")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -551,15 +516,14 @@ private struct OnboardingView: View {
                     eyebrow: "YOUR STARTING POINT",
                     title: "Set your body data.",
                     subtitle: "ShapeForge uses this to calculate calories and protein before your first scan.",
-                    systemName: "person.crop.circle.badge.checkmark",
-                    color: .fitPurple
+                    systemName: "person.crop.circle.badge.checkmark"
                 )
 
                 HStack(spacing: 10) {
-                    setupChoiceButton(title: "Male", subtitle: "Formula", isSelected: gender == "Male", color: .fitPurple) {
+                    setupChoiceButton(title: "Male", subtitle: "Formula", isSelected: gender == "Male") {
                         gender = "Male"
                     }
-                    setupChoiceButton(title: "Female", subtitle: "Formula", isSelected: gender == "Female", color: .fitPurple) {
+                    setupChoiceButton(title: "Female", subtitle: "Formula", isSelected: gender == "Female") {
                         gender = "Female"
                     }
                 }
@@ -567,11 +531,11 @@ private struct OnboardingView: View {
                 onboardingSlider(title: "Age", value: Binding(
                     get: { Double(age) },
                     set: { age = Int($0.rounded()) }
-                ), range: 16...80, step: 1, valueText: "\(age)y", color: .fitPurple)
+                ), range: 16...80, step: 1, valueText: "\(age)y")
 
-                onboardingSlider(title: "Weight", value: $weight, range: 40...160, step: 0.5, valueText: "\(String(format: "%.1f", weight))kg", color: .neonGreen)
+                onboardingSlider(title: "Weight", value: $weight, range: 40...160, step: 0.5, valueText: "\(String(format: "%.1f", weight))kg")
 
-                onboardingSlider(title: "Height", value: $height, range: 140...220, step: 1, valueText: "\(Int(height.rounded()))cm", color: .neonCyan)
+                onboardingSlider(title: "Height", value: $height, range: 140...220, step: 1, valueText: "\(Int(height.rounded()))cm")
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
@@ -585,13 +549,12 @@ private struct OnboardingView: View {
                     eyebrow: "FIRST TARGETS",
                     title: "Choose your goal.",
                     subtitle: "We will calculate a starting target. You can change it anytime in Profile.",
-                    systemName: "target",
-                    color: .neonGreen
+                    systemName: "target"
                 )
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     ForEach(goalOptions, id: \.key) { option in
-                        setupChoiceButton(title: option.title, subtitle: option.subtitle, isSelected: goal == option.key, color: option.color) {
+                        setupChoiceButton(title: option.title, subtitle: option.subtitle, isSelected: goal == option.key) {
                             goal = option.key
                         }
                     }
@@ -605,7 +568,7 @@ private struct OnboardingView: View {
 
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
                         ForEach(activityOptions) { option in
-                            setupChoiceButton(title: option.title, subtitle: option.subtitle, isSelected: activityLevel == option.key, color: .fitPurple) {
+                            setupChoiceButton(title: option.title, subtitle: option.subtitle, isSelected: activityLevel == option.key) {
                                 activityLevel = option.key
                             }
                         }
@@ -619,31 +582,31 @@ private struct OnboardingView: View {
         }
     }
 
-    private func setupHeader(eyebrow: String, title: String, subtitle: String, systemName: String, color: Color) -> some View {
+    // section headers are neutral (colour means data)
+    private func setupHeader(eyebrow: String, title: String, subtitle: String, systemName: String) -> some View {
         VStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 34)
                     .fill(
                         LinearGradient(
-                            colors: [color.opacity(0.22), Color.appSurface, Color.appElevated],
+                            colors: [Color.appText.opacity(0.08), Color.appSurface, Color.appElevated],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
                     .frame(width: 112, height: 112)
                     .rotationEffect(.degrees(-5))
-                    .overlay(RoundedRectangle(cornerRadius: 34).stroke(color.opacity(0.25), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 34).stroke(Color.appBorder, lineWidth: 1))
 
                 Image(systemName: systemName)
                     .font(.system(size: 42, weight: .black))
-                    .foregroundColor(color)
-                    .shadow(color: color.opacity(0.6), radius: 14)
+                    .foregroundColor(.appText)
             }
 
             VStack(spacing: 7) {
                 Text(eyebrow)
                     .font(.system(size: 10, weight: .heavy))
-                    .foregroundColor(color)
+                    .foregroundColor(.appMuted)
                     .tracking(1.2)
 
                 Text(title)
@@ -660,18 +623,19 @@ private struct OnboardingView: View {
         }
     }
 
-    private func setupChoiceButton(title: String, subtitle: String, isSelected: Bool, color: Color, action: @escaping () -> Void) -> some View {
+    // a choice is a neutral selected state: bright text on a light fill, the rest muted
+    private func setupChoiceButton(title: String, subtitle: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 15, weight: .black))
-                    .foregroundColor(isSelected ? .appAccentText : .appText)
+                    .foregroundColor(isSelected ? .appText : .appMuted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
 
                 Text(subtitle)
                     .font(.system(size: 10, weight: .heavy))
-                    .foregroundColor(isSelected ? .appAccentText.opacity(0.72) : .appMuted)
+                    .foregroundColor(isSelected ? .appText.opacity(0.72) : .appMuted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -679,10 +643,9 @@ private struct OnboardingView: View {
             .padding(13)
             .background(
                 RoundedRectangle(cornerRadius: 19)
-                    .fill(isSelected ? color : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 19).stroke(isSelected ? color.opacity(0.65) : Color.appBorder, lineWidth: 1))
+                    .fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
+                    .overlay(RoundedRectangle(cornerRadius: 19).stroke(isSelected ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
             )
-            .shadow(color: isSelected ? color.opacity(0.22) : .clear, radius: 12, x: 0, y: 6)
         }
         .buttonStyle(.plain)
     }
@@ -692,8 +655,7 @@ private struct OnboardingView: View {
         value: Binding<Double>,
         range: ClosedRange<Double>,
         step: Double,
-        valueText: String,
-        color: Color
+        valueText: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -706,11 +668,12 @@ private struct OnboardingView: View {
 
                 Text(valueText)
                     .font(.system(size: 18, weight: .black))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
             }
 
+            // body data, not dietary data: neutral (colour means data)
             Slider(value: value, in: range, step: step)
-                .tint(color)
+                .tint(Color.appText)
         }
         .padding(15)
         .background(RoundedRectangle(cornerRadius: 22).fill(Color.appSurface))
@@ -719,22 +682,23 @@ private struct OnboardingView: View {
 
     private var liveTargetPreview: some View {
         HStack(spacing: 10) {
-            onboardingTargetCard(title: "Calories", value: "\(Int(recommendedCalories))", unit: "kcal", color: .neonGreen)
-            onboardingTargetCard(title: "Protein", value: "\(Int(recommendedProtein))", unit: "g", color: .neonCyan)
+            onboardingTargetCard(title: "Calories", value: "\(Int(recommendedCalories))", unit: "kcal", color: .dataKcal)
+            onboardingTargetCard(title: "Protein", value: "\(Int(recommendedProtein))", unit: "g", color: .dataProtein)
         }
     }
 
     private func onboardingTargetCard(title: String, value: String, unit: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 5) {
+            // the metric's colour on its small label; the number itself stays text-coloured
             Text(title.uppercased())
                 .font(.system(size: 9, weight: .heavy))
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
                 .tracking(0.8)
 
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
                     .font(.system(size: 26, weight: .black))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
 
                 Text(unit)
                     .font(.caption)
@@ -745,19 +709,19 @@ private struct OnboardingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)
         .background(RoundedRectangle(cornerRadius: 22).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(color.opacity(0.22), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.appBorder, lineWidth: 1))
     }
 
     private func onboardingThemePreviewMetric(title: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title.uppercased())
                 .font(.system(size: 8, weight: .heavy))
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
                 .tracking(0.6)
 
             Text(value)
                 .font(.system(size: 18, weight: .black))
-                .foregroundColor(color)
+                .foregroundColor(.appText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -772,18 +736,19 @@ private struct OnboardingView: View {
             .overlay(Circle().stroke(Color.appText.opacity(0.22), lineWidth: 1))
     }
 
-    private func themeFinishPill(_ title: String, color: Color, isSolid: Bool = false) -> some View {
+    // status chips, not data: neutral
+    private func themeFinishPill(_ title: String) -> some View {
         Text(title)
             .font(.system(size: 11, weight: .heavy))
-            .foregroundColor(isSolid ? .appAccentText : .appText)
+            .foregroundColor(.appText)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(
                 Capsule()
-                    .fill(color.opacity(isSolid ? 1 : 0.14))
+                    .fill(Color.appText.opacity(0.10))
                     .overlay(
                         Capsule()
-                            .stroke(color.opacity(0.22), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
             )
     }
@@ -794,5 +759,4 @@ private struct OnboardingPage {
     let title: String
     let subtitle: String
     let systemName: String
-    let color: Color
 }

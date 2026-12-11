@@ -20,7 +20,8 @@ struct ThemeTests {
     }
 
     @Test func everyForgeVariantIsInThePickerWithItsOwnFire() {
-        #expect(AppTheme.forgeThemes.count == 5)
+        // five fires plus Neon, which shares the Forge layout
+        #expect(AppTheme.forgeThemes.count == 6)
         for theme in AppTheme.forgeThemes {
             #expect(theme.isForge)
             #expect(AppTheme.selectableThemes.contains(theme), "\(theme)")
@@ -32,6 +33,15 @@ struct ThemeTests {
         let names = AppTheme.forgeThemes.map { $0.palette.name }
         #expect(Set(names).count == names.count)
         #expect(!AppTheme.original.isForge)
+    }
+
+    @Test func everyThemeHasSixDistinctDataColours() {
+        // colour means data: calories, protein, steps, carbs, fat and "over" never share a colour in one theme
+        for theme in AppTheme.selectableThemes {
+            let p = theme.palette
+            let colours = [p.primary, p.secondary, p.action, p.carbs, p.fat, p.danger].map { "\($0)" }
+            #expect(Set(colours).count == 6, "\(theme)")
+        }
     }
 
     @Test func otherThemesKeepTheirSystemStatusColors() {

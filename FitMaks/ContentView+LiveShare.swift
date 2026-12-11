@@ -102,7 +102,7 @@ extension ContentView {
                             : "\(Int(max(dailyCaloriesRemaining, 0)))",
                         subtitle: calorieSubtitle,
                         progress: min(max(dailyCaloriesConsumed / max(maxCalories, 1), 0), 1),
-                        color: caloriesOutsideGrace ? .fitRed : .neonGreen,
+                        color: caloriesOutsideGrace ? .dataOver : .dataKcal,
                         systemImage: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "leaf.fill"
                     ),
                     FitMaksShareMetric(
@@ -110,7 +110,7 @@ extension ContentView {
                         value: "\(Int(dailyProtein))",
                         subtitle: "grams",
                         progress: min(max(dailyProtein / max(targetProtein, 1), 0), 1),
-                        color: .neonCyan,
+                        color: .dataProtein,
                         systemImage: "drop.fill"
                     ),
                     FitMaksShareMetric(
@@ -118,7 +118,7 @@ extension ContentView {
                         value: "\(Int(dailyProgress.effectiveSteps))",
                         subtitle: "goal 10k",
                         progress: min(max(dailyProgress.effectiveSteps / max(targetSteps, 1), 0), 1),
-                        color: viewModel.getStepsColor(steps: dailyProgress.effectiveSteps, target: targetSteps),
+                        color: .dataSteps,
                         systemImage: "shoeprints.fill"
                     )
                 ]
@@ -152,10 +152,10 @@ extension ContentView {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .fitRed : .neonGreen,
+                        calorieColor: isOver ? .dataOver : .dataKcal,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
+                        stepsColor: .dataSteps
                     )
                 }
             )
@@ -178,16 +178,14 @@ extension ContentView {
     func workoutSharePayload(for entry: TrainingEntry) -> FitMaksSharePayload {
         let lowercased = "\(entry.name.lowercased()) \(entry.aiSummary?.lowercased() ?? "")"
         let systemImage: String
-        let accentColor: Color
+        // every workout is activity: one activity colour, whatever the sport
+        let accentColor: Color = .dataSteps
         if lowercased.contains("strength") || lowercased.contains("gym") || lowercased.contains("leg") || lowercased.contains("upper body") || lowercased.contains("lower body") || lowercased.contains("weight") {
             systemImage = "dumbbell.fill"
-            accentColor = .fitPurple
         } else if lowercased.contains("padel") || lowercased.contains("tennis") {
             systemImage = "tennis.racket"
-            accentColor = .fitOrange
         } else {
             systemImage = "figure.run"
-            accentColor = .neonCyan
         }
 
         return .workout(

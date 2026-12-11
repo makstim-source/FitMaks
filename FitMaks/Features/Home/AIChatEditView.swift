@@ -86,7 +86,7 @@ struct AIChatEditView: View {
                 Button(action: onDone) {
                     Text("Done")
                         .font(.system(size: 14, weight: .black))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                 }
 
                 Spacer()
@@ -107,18 +107,18 @@ struct AIChatEditView: View {
                         Button(action: onShare) {
                             Text("Post")
                                 .font(.system(size: 12, weight: .black))
-                                .foregroundColor(.fitOrange)
+                                .foregroundColor(.appText)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
                                 .background(Capsule().fill(Color.appElevated))
-                                .shadow(color: .fitOrange.opacity(0.35), radius: 8)
+                                .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
 
                     Button(action: onDelete) {
                         Image(systemName: "trash")
-                            .foregroundColor(.fitRed.opacity(0.85))
+                            .foregroundColor(.dataOver.opacity(0.85))
                             .font(.system(size: 17, weight: .bold))
                     }
                 }
@@ -136,19 +136,19 @@ struct AIChatEditView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 16) {
-                        IngredientBreakdownCard(title: "BREAKDOWN", ingredients: originalIngredients, calories: originalCalories, protein: originalProtein, carbs: originalCarbs, fat: originalFat, accentColor: .neonGreen.opacity(0.8))
+                        IngredientBreakdownCard(title: "BREAKDOWN", ingredients: originalIngredients, calories: originalCalories, protein: originalProtein, carbs: originalCarbs, fat: originalFat, accentColor: .appText)
                         ForEach(messages) { msg in
                             VStack(spacing: 10) {
-                                CoachMessageBubble(message: msg, accentColor: .neonGreen, assistantName: "ShapeForge AI")
+                                CoachMessageBubble(message: msg, assistantName: "ShapeForge AI")
                                 if let ing = msg.ingredients, let cal = msg.calories, let prot = msg.protein {
-                                    IngredientBreakdownCard(title: "UPDATED", ingredients: ing, calories: cal, protein: prot, carbs: msg.carbs ?? 0, fat: msg.fat ?? 0, accentColor: .neonCyan)
+                                    IngredientBreakdownCard(title: "UPDATED", ingredients: ing, calories: cal, protein: prot, carbs: msg.carbs ?? 0, fat: msg.fat ?? 0, accentColor: .appText)
                                         .padding(.trailing, 20)
                                 }
                             }
                             .id(msg.id)
                         }
                         if isWaiting {
-                            CoachTypingBubble(accentColor: .neonGreen)
+                            CoachTypingBubble()
                                 .id("TypingIndicator")
                         }
                     }
@@ -174,7 +174,6 @@ struct AIChatEditView: View {
                         utilityActionButton(
                             title: "Recalculate",
                             systemImage: "arrow.clockwise",
-                            tint: .neonGreen,
                             action: recalculateFresh
                         )
                         .disabled(isWaiting)
@@ -183,7 +182,6 @@ struct AIChatEditView: View {
                             utilityActionButton(
                                 title: "Review",
                                 systemImage: "sparkles",
-                                tint: .fitOrange,
                                 action: fetchHealthComment
                             )
                             .disabled(isWaiting)
@@ -200,30 +198,19 @@ struct AIChatEditView: View {
                                     .lineLimit(1)
                             }
                             .font(.system(size: 13, weight: .heavy))
-                            .foregroundColor(Color.appBackgroundEnd.opacity(0.94))
+                            .foregroundColor(.appAccentText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(
                                 Capsule()
-                                    .fill(
-                                        // Forge: the screen's one main action is hot metal, like "+" on Home
-                                        AppTheme.current.isForge
-                                            ? themePrimaryButtonGradient()
-                                            : LinearGradient(
-                                                colors: [
-                                                    Color.neonCyan.opacity(0.94),
-                                                    Color.neonCyan.opacity(0.78)
-                                                ],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
-                                    )
+                                    // the sheet's one main action: the CTA in every theme
+                                    .fill(themePrimaryButtonGradient())
                             )
                             .overlay(
                                 Capsule()
                                     .stroke(Color.white.opacity(0.12), lineWidth: 1)
                             )
-                            .shadow(color: (AppTheme.current.isForge ? Color.neonGreen : Color.neonCyan).opacity(AppTheme.current.isForge ? 0.35 : 0.18), radius: 12, x: 0, y: 6)
+                            .shadow(color: themeShadowColor().opacity(0.6), radius: 12, x: 0, y: 6)
                         }
                         .buttonStyle(.plain)
                     }
@@ -237,7 +224,7 @@ struct AIChatEditView: View {
                     Button(action: { isShowingAttachmentDialog = true }) {
                         Image(systemName: "paperclip")
                             .font(.system(size: 17, weight: .black))
-                            .foregroundColor(.neonCyan)
+                            .foregroundColor(.appText)
                             .frame(width: 42, height: 42)
                             .background(Circle().fill(Color.appSurface))
                     }
@@ -256,7 +243,7 @@ struct AIChatEditView: View {
                             .font(.system(size: 15, weight: .black))
                             .foregroundColor(.appAccentText)
                             .frame(width: 42, height: 42)
-                            .background(Circle().fill((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting ? Color.gray.opacity(0.45) : Color.neonGreen))
+                            .background(Circle().fill((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting ? AnyShapeStyle(Color.gray.opacity(0.45)) : AnyShapeStyle(themePrimaryButtonGradient())))
                     }
                     .disabled((userMessage.isEmpty && attachedImages.isEmpty) || isWaiting)
                 }
@@ -272,8 +259,8 @@ struct AIChatEditView: View {
             )
         )
         .cornerRadius(28)
-        .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.neonGreen.opacity(0.18), lineWidth: 1))
-        .shadow(color: Color.neonGreen.opacity(0.16), radius: 24, x: 0, y: 12)
+        .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.appBorder, lineWidth: 1))
+        .shadow(color: themeShadowColor().opacity(0.6), radius: 24, x: 0, y: 12)
         .padding(.horizontal, 15)
         .frame(maxHeight: 680)
         .onAppear {
@@ -326,11 +313,12 @@ struct AIChatEditView: View {
                     Text(saveConfirmationText)
                         .font(.system(size: 13, weight: .black))
                 }
-                .foregroundColor(.appAccentText)
+                .foregroundColor(.appText)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
-                .background(Capsule().fill(Color.neonGreen))
-                .shadow(color: Color.neonGreen.opacity(0.28), radius: 14, x: 0, y: 7)
+                .background(Capsule().fill(Color.appElevated))
+                .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
+                .shadow(color: themeShadowColor().opacity(0.7), radius: 14, x: 0, y: 7)
                 .padding(.top, 58)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -459,17 +447,17 @@ struct AIChatEditView: View {
     }
 
     @ViewBuilder
+    // secondary actions: neutral (the sheet's one coloured button is Save)
     private func utilityActionButton(
         title: String,
         systemImage: String,
-        tint: Color,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
                     .font(.system(size: 12, weight: .black))
-                    .foregroundColor(tint)
+                    .foregroundColor(.appText)
 
                 Text(title)
                     .font(.system(size: 13, weight: .bold))
@@ -484,9 +472,9 @@ struct AIChatEditView: View {
             )
             .overlay(
                 Capsule()
-                    .stroke(tint.opacity(0.34), lineWidth: 1)
+                    .stroke(Color.appBorder, lineWidth: 1)
             )
-            .shadow(color: tint.opacity(0.10), radius: 8, x: 0, y: 4)
+            .shadow(color: themeShadowColor().opacity(0.4), radius: 8, x: 0, y: 4)
         }
         .buttonStyle(.plain)
         .opacity(isWaiting ? 0.58 : 1)
@@ -504,7 +492,7 @@ struct AIChatEditView: View {
                                 .scaledToFill()
                                 .frame(width: 56, height: 56)
                                 .cornerRadius(10)
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.neonGreen.opacity(0.5), lineWidth: 1.5))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.appText.opacity(0.3), lineWidth: 1.5))
                             Button {
                                 let i = index
                                 withAnimation { attachedImages.remove(at: i) }

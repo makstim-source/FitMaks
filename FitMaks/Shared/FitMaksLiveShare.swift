@@ -189,27 +189,6 @@ enum FitMaksSharePayload: Identifiable {
         }
     }
 
-    var accentColor: Color {
-        switch self {
-        case .today:
-            return .neonGreen
-        case .streak:
-            return .fitOrange
-        case .streakBoard:
-            return .fitOrange
-        case .achievement(let snapshot):
-            return snapshot.color
-        case .weight(let snapshot):
-            return snapshot.accentColor
-        case .food:
-            return .neonGreen
-        case .workout:
-            return .neonCyan
-        case .weeklyReport(let snapshot):
-            return snapshot.scoreColor
-        }
-    }
-
     var categoryKey: String {
         switch self {
         case .today:
@@ -370,7 +349,7 @@ struct FitMaksLiveView: View {
                                     VStack(spacing: 12) {
                                         Image(systemName: "plus.circle.fill")
                                             .font(.system(size: 44, weight: .black))
-                                            .foregroundColor(payload.accentColor)
+                                            .foregroundColor(.appText)
 
                                         Text("Add photo")
                                             .font(.system(size: 18, weight: .black))
@@ -388,7 +367,7 @@ struct FitMaksLiveView: View {
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 26)
                                                     .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [8, 7]))
-                                                    .foregroundColor(payload.accentColor.opacity(0.5))
+                                                    .foregroundColor(Color.appText.opacity(0.35))
                                             )
                                     )
                                 }
@@ -450,7 +429,7 @@ struct FitMaksLiveView: View {
                     .aspectRatio(9.0 / 16.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 30))
                     .overlay(RoundedRectangle(cornerRadius: 30).stroke(light ? Color.appBorder.opacity(0.72) : Color.white.opacity(0.08), lineWidth: 1))
-                    .shadow(color: payload.accentColor.opacity(0.22), radius: 26, x: 0, y: 14)
+                    .shadow(color: themeShadowColor(), radius: 26, x: 0, y: 14)
                     .padding(.horizontal, 16)
 
                     VStack(spacing: 10) {
@@ -459,7 +438,6 @@ struct FitMaksLiveView: View {
                                 HStack(spacing: 6) {
                                     ForEach(pickerCategoryKeys, id: \.self) { key in
                                         let isSelected = activeCategoryKey == key
-                                        let accent = pickerAccentColor(for: key)
                                         Button {
                                             if let firstOption = optionsForCategory(key).first {
                                                 withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
@@ -470,11 +448,11 @@ struct FitMaksLiveView: View {
                                         } label: {
                                             Text(categoryTitle(for: key))
                                                 .font(.system(size: 13, weight: .heavy))
-                                                .foregroundColor(isSelected ? .appAccentText : .appText)
+                                                .foregroundColor(chipText(isSelected))
                                                 .padding(.horizontal, 14)
                                                 .padding(.vertical, 10)
-                                                .background(Capsule().fill(isSelected ? accent : Color.appElevated))
-                                                .overlay(Capsule().stroke(isSelected ? accent.opacity(0.22) : Color.appBorder, lineWidth: 1))
+                                                .background(Capsule().fill(chipFill(isSelected)))
+                                                .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -494,11 +472,11 @@ struct FitMaksLiveView: View {
                                             } label: {
                                                 Text(metricTitle)
                                                     .font(.system(size: 13, weight: .heavy))
-                                                    .foregroundColor(isSelected ? .appAccentText : .appText)
+                                                    .foregroundColor(chipText(isSelected))
                                                     .padding(.horizontal, 14)
                                                     .padding(.vertical, 10)
-                                                    .background(Capsule().fill(isSelected ? payload.accentColor : Color.appElevated))
-                                                    .overlay(Capsule().stroke(isSelected ? payload.accentColor.opacity(0.22) : Color.appBorder, lineWidth: 1))
+                                                    .background(Capsule().fill(chipFill(isSelected)))
+                                                    .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
                                             }
                                             .buttonStyle(.plain)
                                         }
@@ -514,11 +492,11 @@ struct FitMaksLiveView: View {
                                             } label: {
                                                 Text(rangeTitle)
                                                     .font(.system(size: 13, weight: .heavy))
-                                                    .foregroundColor(isSelected ? .appAccentText : .appText)
+                                                    .foregroundColor(chipText(isSelected))
                                                     .padding(.horizontal, 14)
                                                     .padding(.vertical, 10)
-                                                    .background(Capsule().fill(isSelected ? payload.accentColor : Color.appElevated))
-                                                    .overlay(Capsule().stroke(isSelected ? payload.accentColor.opacity(0.22) : Color.appBorder, lineWidth: 1))
+                                                    .background(Capsule().fill(chipFill(isSelected)))
+                                                    .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
                                             }
                                             .buttonStyle(.plain)
                                         }
@@ -541,11 +519,11 @@ struct FitMaksLiveView: View {
                                                 } label: {
                                                     Text(option.title)
                                                         .font(.system(size: 13, weight: .heavy))
-                                                        .foregroundColor(isSelected ? .appAccentText : .appText)
+                                                        .foregroundColor(chipText(isSelected))
                                                         .padding(.horizontal, 14)
                                                         .padding(.vertical, 10)
-                                                        .background(Capsule().fill(isSelected ? payload.accentColor : Color.appElevated))
-                                                        .overlay(Capsule().stroke(isSelected ? payload.accentColor.opacity(0.22) : Color.appBorder, lineWidth: 1))
+                                                        .background(Capsule().fill(chipFill(isSelected)))
+                                                        .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
                                                 }
                                                 .buttonStyle(.plain)
                                             }
@@ -590,10 +568,11 @@ struct FitMaksLiveView: View {
                     if let saveConfirmationText {
                         Text(saveConfirmationText)
                             .font(.system(size: 13, weight: .heavy))
-                            .foregroundColor(.appAccentText)
+                            .foregroundColor(.appText)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
-                            .background(Capsule().fill(payload.accentColor))
+                            .background(Capsule().fill(Color.appElevated))
+                            .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }
                 }
@@ -615,7 +594,8 @@ struct FitMaksLiveView: View {
                         Text("Save")
                             .fontWeight(.black)
                     }
-                    .foregroundColor(payload.accentColor)
+                    // the screen's one main action: the CTA colour
+                    .foregroundColor(.dataKcal)
                 }
             }
         }
@@ -717,10 +697,6 @@ struct FitMaksLiveView: View {
         pickerOptions.first(where: { $0.payload.categoryKey == key })?.payload.categoryTitle ?? key.capitalized
     }
 
-    private func pickerAccentColor(for key: String) -> Color {
-        pickerOptions.first(where: { $0.payload.categoryKey == key })?.payload.accentColor ?? .neonGreen
-    }
-
     private func optionIdentity(_ option: FitMaksPostOption) -> String {
         optionIdentity(for: option.payload, title: option.title)
     }
@@ -751,15 +727,28 @@ struct FitMaksLiveView: View {
         }
     }
 
+    // chips are neutral (colour means data): selected = bright text on a light fill, the rest muted
+    private func chipText(_ isSelected: Bool) -> Color {
+        isSelected ? .appText : .appMuted
+    }
+
+    private func chipFill(_ isSelected: Bool) -> Color {
+        isSelected ? Color.appText.opacity(0.12) : Color.appElevated
+    }
+
+    private func chipStroke(_ isSelected: Bool) -> Color {
+        isSelected ? Color.appText.opacity(0.28) : Color.appBorder
+    }
+
     private func liveControlChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 12, weight: .heavy))
-                .foregroundColor(isSelected ? .appAccentText : .appText)
+                .foregroundColor(chipText(isSelected))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(Capsule().fill(isSelected ? payload.accentColor : Color.appElevated))
-                .overlay(Capsule().stroke(isSelected ? payload.accentColor.opacity(0.2) : Color.appBorder, lineWidth: 1))
+                .background(Capsule().fill(chipFill(isSelected)))
+                .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -767,11 +756,11 @@ struct FitMaksLiveView: View {
     private func liveChipLabel(title: String, isSelected: Bool) -> some View {
         Text(title)
             .font(.system(size: 12, weight: .heavy))
-            .foregroundColor(isSelected ? .appAccentText : .appText)
+            .foregroundColor(chipText(isSelected))
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(Capsule().fill(isSelected ? payload.accentColor : Color.appElevated))
-            .overlay(Capsule().stroke(isSelected ? payload.accentColor.opacity(0.2) : Color.appBorder, lineWidth: 1))
+            .background(Capsule().fill(chipFill(isSelected)))
+            .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
     }
 
     private var contentDragRegionHeightRatio: CGFloat {
@@ -916,14 +905,14 @@ private struct FitMaksLiveCanvas: View {
                     colors: [
                         Color.appBackgroundStart,
                         Color.appBackgroundMid,
-                        payload.accentColor.opacity(0.32)
+                        Color.appBackgroundEnd
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
 
                 Circle()
-                    .fill(payload.accentColor.opacity(0.26))
+                    .fill(light ? Color.appSurface.opacity(0.5) : Color.white.opacity(0.06))
                     .frame(width: 580, height: 580)
                     .blur(radius: 40)
                     .offset(x: 260, y: -280)
@@ -1023,10 +1012,9 @@ private struct FitMaksLiveTodayCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
-                        livePosterTag(snapshot.dateLabel.uppercased(), color: .neonGreen)
+                        livePosterTag(snapshot.dateLabel.uppercased())
                         if snapshot.isPerfectDay {
-                            livePosterTag("PERFECT DAY", color: .fitYellow)
-                                .shadow(color: Color.fitYellow.opacity(0.28), radius: 6, x: 0, y: 0)
+                            livePosterTag("PERFECT DAY")
                         }
                     }
 
@@ -1110,20 +1098,15 @@ private struct FitMaksLiveTodayCard: View {
         .padding(34)
         .background(liveCardBackground)
         .overlay(
+            // a perfect day is a good status, not data: a brighter neutral edge
             RoundedRectangle(cornerRadius: 34)
                 .stroke(
-                    snapshot.isPerfectDay
-                        ? LinearGradient(
-                            colors: [Color.fitYellow.opacity(0.7), Color.fitWarm.opacity(0.58)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                        : LinearGradient(colors: [Color.clear], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    snapshot.isPerfectDay ? Color.appText.opacity(0.34) : Color.clear,
                     lineWidth: snapshot.isPerfectDay ? 1.2 : 0
                 )
         )
         .shadow(
-            color: snapshot.isPerfectDay ? Color.fitYellow.opacity(0.2) : .clear,
+            color: snapshot.isPerfectDay ? themeShadowColor() : .clear,
             radius: snapshot.isPerfectDay ? 12 : 0,
             x: 0,
             y: 6
@@ -1156,7 +1139,7 @@ private struct FitMaksLiveStreakCard: View {
 
         VStack(alignment: .leading, spacing: 24) {
             HStack {
-                livePosterTag("Weekly report", color: .fitOrange)
+                livePosterTag("Weekly report")
 
                 Spacer()
 
@@ -1186,8 +1169,8 @@ private struct FitMaksLiveStreakCard: View {
                         .fill(
                             RadialGradient(
                                 colors: [
-                                    Color.fitOrange.opacity(light ? 0.30 : 0.44),
-                                    Color.fitRed.opacity(light ? 0.20 : 0.28),
+                                    Color.appText.opacity(light ? 0.08 : 0.12),
+                                    Color.appText.opacity(light ? 0.03 : 0.05),
                                     .clear
                                 ],
                                 center: .center,
@@ -1205,21 +1188,12 @@ private struct FitMaksLiveStreakCard: View {
                                 .stroke(light ? Color.appBorder.opacity(0.75) : Color.white.opacity(0.10), lineWidth: 1)
                         )
 
+                    // the card's one bold accent (its brand mark): the CTA colour
                     Image(systemName: "flame.fill")
                         .font(.system(size: 68, weight: .black))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 1.0, green: 0.18, blue: 0.06),
-                                    Color.fitRed.opacity(0.86),
-                                    Color.fitOrange.opacity(0.42)
-                                ],
-                                startPoint: .bottom,
-                                endPoint: .top
-                            )
-                        )
+                        .foregroundStyle(themePrimaryButtonGradient())
                         .offset(y: -2)
-                        .shadow(color: Color.fitRed.opacity(0.38), radius: 14)
+                        .shadow(color: themeShadowColor(), radius: 14)
 
                     VStack(spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 1) {
@@ -1250,7 +1224,7 @@ private struct FitMaksLiveStreakCard: View {
 
                     Text(progress >= 1 ? "Closed" : "In progress")
                         .font(.system(size: 16, weight: .heavy))
-                        .foregroundColor(progress >= 1 ? .neonGreen : .fitOrange)
+                        .foregroundColor(progress >= 1 ? (light ? Color.appText : Color.white) : (light ? Color.appMuted : Color.white.opacity(0.66)))
                 }
 
                 GeometryReader { proxy in
@@ -1258,14 +1232,9 @@ private struct FitMaksLiveStreakCard: View {
                         Capsule()
                             .fill(light ? Color.appSurface.opacity(0.92) : Color.white.opacity(0.12))
 
+                        // streak is not a metric colour: neutral bar
                         Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [.fitOrange, .fitYellow, .neonGreen],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
+                            .fill(light ? Color.appText : Color.white)
                             .frame(width: max(20, proxy.size.width * CGFloat(progress)))
                     }
                 }
@@ -1274,32 +1243,33 @@ private struct FitMaksLiveStreakCard: View {
                 HStack(spacing: 8) {
                     ForEach(0..<snapshot.target, id: \.self) { index in
                         Capsule()
-                            .fill(index < snapshot.current ? Color.fitOrange : (light ? Color.appSurface.opacity(0.9) : Color.white.opacity(0.08)))
+                            .fill(index < snapshot.current ? (light ? Color.appText : Color.white) : (light ? Color.appSurface.opacity(0.9) : Color.white.opacity(0.08)))
                             .frame(maxWidth: .infinity)
                             .frame(height: 8)
                             .overlay(
                                 Capsule()
-                                    .stroke(index < snapshot.current ? Color.fitOrange.opacity(0.24) : (light ? Color.appBorder.opacity(0.75) : Color.clear), lineWidth: 1)
+                                    .stroke(index < snapshot.current ? Color.clear : (light ? Color.appBorder.opacity(0.75) : Color.clear), lineWidth: 1)
                             )
                     }
                 }
             }
 
             HStack(spacing: 12) {
-                streakMetricPill(title: "Current", value: "\(snapshot.current)d", accent: .fitOrange, light: light)
-                streakMetricPill(title: "Best 30d", value: "\(snapshot.best30)d", accent: .fitYellow, light: light)
-                streakMetricPill(title: "Perfect days", value: "\(snapshot.perfect30)/30", accent: .neonGreen, light: light)
+                streakMetricPill(title: "Current", value: "\(snapshot.current)d", light: light)
+                streakMetricPill(title: "Best 30d", value: "\(snapshot.best30)d", light: light)
+                streakMetricPill(title: "Perfect days", value: "\(snapshot.perfect30)/30", light: light)
             }
         }
         .padding(34)
         .background(liveCardBackground)
     }
 
-    private func streakMetricPill(title: String, value: String, accent: Color, light: Bool) -> some View {
+    // streak figures are not dietary data: neutral labels
+    private func streakMetricPill(title: String, value: String, light: Bool) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title.uppercased())
                 .font(.system(size: 14, weight: .heavy))
-                .foregroundColor(accent)
+                .foregroundColor(light ? .appMuted : .white.opacity(0.66))
                 .tracking(0.8)
 
             Text(value)
@@ -1317,7 +1287,7 @@ private struct FitMaksLiveStreakCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 24)
-                .stroke(light ? Color.appBorder.opacity(0.72) : accent.opacity(0.12), lineWidth: 1)
+                .stroke(light ? Color.appBorder.opacity(0.72) : Color.white.opacity(0.10), lineWidth: 1)
         )
     }
 }
@@ -1333,12 +1303,12 @@ private struct FitMaksLiveAchievementCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
                     if snapshot.isUnlocked {
-                        livePosterTag("Achievement unlocked!", color: snapshot.color)
+                        livePosterTag("Achievement unlocked!")
                     } else {
                         HStack(spacing: 8) {
-                            livePosterTag(snapshot.familyLabel, color: snapshot.color)
+                            livePosterTag(snapshot.familyLabel)
                             if isInProgress {
-                                livePosterTag("In progress", color: .fitOrange)
+                                livePosterTag("In progress", color: light ? .appMuted : .white.opacity(0.66))
                             }
                         }
                     }
@@ -1397,7 +1367,7 @@ private struct FitMaksLiveAchievementCard: View {
                         .foregroundColor(light ? .appText : .white)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(snapshot.color.opacity(0.22)))
+                        .background(Capsule().fill(light ? Color.appSurface.opacity(0.92) : Color.white.opacity(0.08)))
                 }
             }
 
@@ -1433,7 +1403,7 @@ private struct FitMaksLiveAchievementCard: View {
                     .fill(light ? Color.appSurface.opacity(0.88) : Color.white.opacity(0.05))
                     .overlay(
                         RoundedRectangle(cornerRadius: 24)
-                            .stroke(snapshot.color.opacity(0.16), lineWidth: 1)
+                            .stroke(light ? Color.appBorder.opacity(0.65) : Color.white.opacity(0.08), lineWidth: 1)
                     )
             )
         }
@@ -1449,7 +1419,7 @@ private struct FitMaksLiveStreakBoardCard: View {
         let light = isLightAppTheme()
 
         VStack(alignment: .leading, spacing: 16) {
-            livePosterTag("Streak mode", color: .fitOrange)
+            livePosterTag("Streak mode")
 
             Text("7-Day Streak Board")
                 .font(.system(size: 42, weight: .black))
@@ -1461,11 +1431,12 @@ private struct FitMaksLiveStreakBoardCard: View {
 
             VStack(spacing: 12) {
                 ForEach(snapshot.rows) { row in
+                    // a perfect day is a good status, not data: a brighter neutral row
                     let rowBackground = row.isPerfect
-                        ? (light ? Color.neonGreen.opacity(0.09) : Color.neonGreen.opacity(0.14))
+                        ? (light ? Color.appText.opacity(0.07) : Color.white.opacity(0.10))
                         : (light ? Color.appSurface.opacity(0.88) : Color.white.opacity(0.05))
                     let rowStroke = row.isPerfect
-                        ? (light ? Color.fitYellow.opacity(0.22) : Color.fitYellow.opacity(0.34))
+                        ? (light ? Color.appText.opacity(0.24) : Color.white.opacity(0.26))
                         : (light ? Color.appBorder.opacity(0.7) : Color.white.opacity(0.08))
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -1487,26 +1458,26 @@ private struct FitMaksLiveStreakBoardCard: View {
                                 .background(Circle().fill(light ? Color.appSurface.opacity(0.92) : Color.white.opacity(0.05)))
 
                             HStack(spacing: 6) {
-                                liveBoardChip("C", isOn: row.calorieWin, color: .neonGreen)
-                                liveBoardChip("P", isOn: row.proteinWin, color: .neonCyan)
-                                liveBoardChip("S", isOn: row.stepWin, color: .fitYellow)
+                                liveBoardChip("C", isOn: row.calorieWin, color: .dataKcal)
+                                liveBoardChip("P", isOn: row.proteinWin, color: .dataProtein)
+                                liveBoardChip("S", isOn: row.stepWin, color: .dataSteps)
                             }
 
                             Spacer(minLength: 6)
 
                             if row.isPerfect {
                                 Image(systemName: "sparkles")
-                                    .foregroundColor(.fitYellow)
+                                    .foregroundColor(light ? .appText : .white)
                                     .font(.headline)
                                     .frame(width: 24)
-                                    .shadow(color: .fitYellow.opacity(0.8), radius: 8)
                             }
                         }
 
                         HStack(spacing: 7) {
-                            liveBoardMetricPill(title: row.calorieTitle, value: row.calorieValue, color: row.calorieColor, isOn: row.calorieWin || row.calorieColor == .fitRed)
-                            liveBoardMetricPill(title: "protein", value: row.proteinValue, color: .neonCyan, isOn: row.proteinWin)
-                            liveBoardMetricPill(title: "steps", value: row.stepsValue, color: row.stepsColor, isOn: row.stepWin)
+                            liveBoardMetricPill(title: row.calorieTitle, value: row.calorieValue, color: row.calorieColor, isOn: row.calorieWin || row.calorieColor == .dataOver)
+                            liveBoardMetricPill(title: "protein", value: row.proteinValue, color: .dataProtein, isOn: row.proteinWin)
+                            // steps always wear the steps colour (row.stepsColor carried a status shade)
+                            liveBoardMetricPill(title: "steps", value: row.stepsValue, color: .dataSteps, isOn: row.stepWin)
                         }
                     }
                     .padding(12)
@@ -1536,9 +1507,10 @@ private struct FitMaksLiveWeightCard: View {
         VStack(alignment: .leading, spacing: 24) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
+                    // body metrics are not dietary data: neutral (snapshot.accentColor is not used)
                     Text("BODY TRACKER")
                         .font(.system(size: 22, weight: .heavy))
-                        .foregroundColor(snapshot.accentColor)
+                        .foregroundColor(light ? .appMuted : .white.opacity(0.66))
                         .tracking(1.2)
 
                     Text(snapshot.title)
@@ -1556,7 +1528,7 @@ private struct FitMaksLiveWeightCard: View {
             if snapshot.points.count >= 2 {
                 FitMaksLiveSparkline(
                     points: snapshot.points.map(\.value),
-                    accentColor: snapshot.accentColor,
+                    accentColor: light ? .appText : .white,
                     valueFormatter: axisValue
                 )
                     .frame(height: 240)
@@ -1576,8 +1548,8 @@ private struct FitMaksLiveWeightCard: View {
             }
 
             HStack(spacing: 14) {
-                liveStatPill(title: "From", value: snapshot.leadingValue, accent: snapshot.accentColor)
-                liveStatPill(title: "To", value: snapshot.trailingValue, accent: light ? .appText : .white)
+                liveStatPill(title: "From", value: snapshot.leadingValue, accent: light ? .appMuted : .white.opacity(0.66))
+                liveStatPill(title: "To", value: snapshot.trailingValue, accent: light ? .appMuted : .white.opacity(0.66))
             }
         }
         .padding(34)
@@ -1602,7 +1574,7 @@ private struct FitMaksLiveFoodCard: View {
         let light = isLightAppTheme()
 
         VStack(alignment: .leading, spacing: 22) {
-            shareImageHeader(image: snapshot.image, fallbackColor: .neonGreen, systemName: "fork.knife")
+            shareImageHeader(image: snapshot.image, fallbackColor: light ? .appMuted : .white.opacity(0.6), systemName: "fork.knife")
 
             Text(snapshot.name)
                 .font(.system(size: 58, weight: .black))
@@ -1611,8 +1583,8 @@ private struct FitMaksLiveFoodCard: View {
                 .minimumScaleFactor(0.78)
 
             HStack(spacing: 14) {
-                liveStatPill(title: "Calories", value: snapshot.caloriesText, accent: .neonGreen)
-                liveStatPill(title: "Protein", value: snapshot.proteinText, accent: .neonCyan)
+                liveStatPill(title: "Calories", value: snapshot.caloriesText, accent: .dataKcal)
+                liveStatPill(title: "Protein", value: snapshot.proteinText, accent: .dataProtein)
             }
         }
         .padding(34)
@@ -1632,17 +1604,18 @@ private struct FitMaksLiveWorkoutCard: View {
 
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 14) {
-                livePosterTag(isStrengthCard ? "Strength" : "Cardio", color: snapshot.accentColor)
+                // a workout is activity: it wears the steps/activity colour (snapshot.accentColor is not used)
+                livePosterTag(isStrengthCard ? "Strength" : "Cardio", color: .dataSteps)
 
                 Spacer()
 
                 ZStack {
                     Circle()
-                        .fill(snapshot.accentColor.opacity(0.14))
+                        .fill(Color.dataSteps.opacity(0.14))
                         .frame(width: 68, height: 68)
                     Image(systemName: snapshot.systemImage)
                         .font(.system(size: 30, weight: .black))
-                        .foregroundColor(snapshot.accentColor)
+                        .foregroundColor(.dataSteps)
                 }
             }
 
@@ -1692,21 +1665,22 @@ private struct FitMaksLiveWorkoutCard: View {
     }
 
     private var workoutMetrics: [(title: String, value: String, accent: Color)] {
+        // burned kcal, duration, steps and tonnage are all activity data; the mode is a plain label
         var metrics: [(String, String, Color)] = [
-            ("Burned", snapshot.caloriesText, .fitOrange),
-            ("Mode", isStrengthCard ? "Strength" : "Cardio", snapshot.accentColor)
+            ("Burned", snapshot.caloriesText, .dataSteps),
+            ("Mode", isStrengthCard ? "Strength" : "Cardio", isLightAppTheme() ? Color.appMuted : Color.white.opacity(0.66))
         ]
 
         if let durationText = snapshot.durationText, !durationText.isEmpty {
-            metrics[1] = ("Duration", durationText, .neonCyan)
+            metrics[1] = ("Duration", durationText, .dataSteps)
         }
 
         if let stepsText = snapshot.stepsText, !stepsText.isEmpty {
-            metrics.append(("Steps", stepsText, .neonGreen))
+            metrics.append(("Steps", stepsText, .dataSteps))
         }
 
         if let tonnageText = snapshot.tonnageText, !tonnageText.isEmpty {
-            metrics.append(("Tonnage", tonnageText, .fitPurple))
+            metrics.append(("Tonnage", tonnageText, .dataSteps))
         }
 
         if isStrengthCard {
@@ -1829,12 +1803,14 @@ private struct FitMaksLiveWeeklyCard: View {
 
         VStack(spacing: 20) {
             HStack(spacing: 8) {
-                livePosterTag("WEEKLY REPORT", color: snapshot.scoreColor)
+                // the weekly score is a status, not a metric colour: the tag and its box stay neutral
+                livePosterTag("WEEKLY REPORT")
                 livePosterTag(snapshot.dateRange.uppercased(), color: .appMuted)
                 Spacer()
             }
 
             HStack(spacing: 16) {
+                // scoreColor is text-coloured, or red (dataOver) for a week under 40%
                 Text("\(snapshot.score)%")
                     .font(.system(size: 72, weight: .black))
                     .foregroundColor(snapshot.scoreColor)
@@ -1860,10 +1836,10 @@ private struct FitMaksLiveWeeklyCard: View {
                 RoundedRectangle(cornerRadius: 24)
                     .fill(
                         light
-                        ? AnyShapeStyle(snapshot.scoreColor.opacity(0.10))
+                        ? AnyShapeStyle(Color.appSurface.opacity(0.92))
                         : AnyShapeStyle(
                             LinearGradient(
-                                colors: [snapshot.scoreColor.opacity(0.16), Color.white.opacity(0.03)],
+                                colors: [Color.white.opacity(0.09), Color.white.opacity(0.03)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -1872,7 +1848,7 @@ private struct FitMaksLiveWeeklyCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 24)
-                    .stroke(light ? Color.appBorder.opacity(0.68) : snapshot.scoreColor.opacity(0.22), lineWidth: 1)
+                    .stroke(light ? Color.appBorder.opacity(0.68) : Color.white.opacity(0.10), lineWidth: 1)
             )
 
             HStack(spacing: 8) {
@@ -1882,10 +1858,10 @@ private struct FitMaksLiveWeeklyCard: View {
             }
 
             HStack(spacing: 10) {
-                weeklyStatCard(title: "CALORIES", value: snapshot.avgCalories, accent: .neonGreen, light: light)
-                weeklyStatCard(title: "PROTEIN", value: snapshot.avgProtein, accent: .neonCyan, light: light)
-                weeklyStatCard(title: "CARBS", value: snapshot.avgCarbs, accent: .fitOrange, light: light)
-                weeklyStatCard(title: "FAT", value: snapshot.avgFat, accent: .fitPurple, light: light)
+                weeklyStatCard(title: "CALORIES", value: snapshot.avgCalories, accent: .dataKcal, light: light)
+                weeklyStatCard(title: "PROTEIN", value: snapshot.avgProtein, accent: .dataProtein, light: light)
+                weeklyStatCard(title: "CARBS", value: snapshot.avgCarbs, accent: .dataCarbs, light: light)
+                weeklyStatCard(title: "FAT", value: snapshot.avgFat, accent: .dataFat, light: light)
             }
 
             HStack(spacing: 14) {
@@ -1952,28 +1928,36 @@ private struct FitMaksLiveWeeklyCard: View {
     }
 
     private func weeklyDayCard(_ day: FitMaksShareWeeklyDay, light: Bool) -> some View {
-        VStack(spacing: 8) {
+        let off: Color = light ? Color.appBorder : Color.white.opacity(0.15)
+        let fill: Color = day.isPerfect
+            ? (light ? Color.appText.opacity(0.07) : Color.white.opacity(0.10))
+            : (light ? Color.appElevated.opacity(0.8) : Color.white.opacity(0.03))
+        let stroke: Color = day.isPerfect
+            ? (light ? Color.appText.opacity(0.24) : Color.white.opacity(0.26))
+            : (light ? Color.appBorder.opacity(0.6) : Color.white.opacity(0.08))
+        let labelColor: Color = light ? Color.appMuted : Color.white.opacity(0.56)
+        return VStack(spacing: 8) {
             Text(day.label)
                 .font(.system(size: 17, weight: .heavy))
-                .foregroundColor(light ? .appMuted : .white.opacity(0.56))
+                .foregroundColor(labelColor)
 
             Text(day.modeEmoji)
                 .font(.system(size: 34))
 
             HStack(spacing: 5) {
-                Circle().fill(day.calorieWin ? Color.neonGreen : (light ? Color.appBorder : Color.white.opacity(0.15))).frame(width: 10, height: 10)
-                Circle().fill(day.proteinWin ? Color.neonCyan : (light ? Color.appBorder : Color.white.opacity(0.15))).frame(width: 10, height: 10)
-                Circle().fill(day.stepWin ? Color.fitOrange : (light ? Color.appBorder : Color.white.opacity(0.15))).frame(width: 10, height: 10)
+                Circle().fill(day.calorieWin ? Color.dataKcal : off).frame(width: 10, height: 10)
+                Circle().fill(day.proteinWin ? Color.dataProtein : off).frame(width: 10, height: 10)
+                Circle().fill(day.stepWin ? Color.dataSteps : off).frame(width: 10, height: 10)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(day.isPerfect ? snapshot.scoreColor.opacity(light ? 0.14 : 0.18) : (light ? Color.appElevated.opacity(0.8) : Color.white.opacity(0.03)))
+                .fill(fill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(day.isPerfect ? snapshot.scoreColor.opacity(light ? 0.36 : 0.48) : (light ? Color.appBorder.opacity(0.6) : Color.white.opacity(0.08)), lineWidth: 1)
+                        .stroke(stroke, lineWidth: 1)
                 )
         )
     }
@@ -2036,7 +2020,8 @@ private func shareImageHeader(image: UIImage?, fallbackColor: Color, systemName:
     .overlay(RoundedRectangle(cornerRadius: 28).stroke(light ? Color.appBorder.opacity(0.72) : Color.white.opacity(0.08), lineWidth: 1))
 }
 
-private func livePosterTag(_ text: String, color: Color) -> some View {
+/// A poster tag. Neutral by default; pass a data colour only when the tag names that metric.
+private func livePosterTag(_ text: String, color: Color = isLightAppTheme() ? .appText : .white) -> some View {
     Text(text.uppercased())
         .font(.system(size: 22, weight: .heavy))
         .foregroundColor(color)
@@ -2052,7 +2037,7 @@ private func liveBoardChip(_ text: String, isOn: Bool, color: Color) -> some Vie
 
     return Text(text)
         .font(.system(size: 14, weight: .black))
-        .foregroundColor(isOn ? .black : (light ? .appMuted : .gray))
+        .foregroundColor(isOn ? .appAccentText : (light ? .appMuted : .gray))
         .frame(width: 32, height: 26)
         .background(Capsule().fill(isOn ? color : (light ? Color.appSurface.opacity(0.9) : Color.white.opacity(0.07))))
         .shadow(color: isOn ? color.opacity(0.45) : .clear, radius: 7)

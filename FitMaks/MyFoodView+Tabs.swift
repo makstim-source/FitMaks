@@ -5,11 +5,8 @@ import SwiftData
 extension MyFoodView {
 
     var myFoodBackground: some View {
-        let theme = AppTheme.current
-        let neonCore = theme == .originalV2
-        let glass = isIPhoneGlassTheme(theme)
-
-        return LinearGradient(
+        // the library is neutral: the theme's own gradient, no coloured glow behind the lists
+        LinearGradient(
             colors: [
                 Color.appBackgroundStart,
                 Color.appBackgroundMid,
@@ -19,20 +16,6 @@ extension MyFoodView {
             endPoint: .bottomTrailing
         )
         .ignoresSafeArea()
-        .overlay(alignment: .topLeading) {
-            Circle()
-                .fill((neonCore ? theme.palette.secondary : Color.neonCyan).opacity(glass ? 0.14 : (neonCore ? 0.18 : 0.12)))
-                .frame(width: neonCore ? 280 : 230, height: neonCore ? 280 : 230)
-                .blur(radius: neonCore ? 64 : 52)
-                .offset(x: -110, y: -80)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            Circle()
-                .fill((neonCore ? theme.palette.action : Color.fitWarm).opacity(glass ? 0.12 : (neonCore ? 0.16 : 0.10)))
-                .frame(width: neonCore ? 320 : 260, height: neonCore ? 320 : 260)
-                .blur(radius: neonCore ? 72 : 58)
-                .offset(x: 100, y: 90)
-        }
     }
 
     var libraryHeader: some View {
@@ -52,8 +35,8 @@ extension MyFoodView {
                 Spacer()
 
                 HStack(spacing: 7) {
-                    libraryCount(title: "Fridge", value: favorites.count, color: .neonCyan)
-                    libraryCount(title: "Meals", value: savedRecipes.count, color: .fitOrange)
+                    libraryCount(title: "Fridge", value: favorites.count)
+                    libraryCount(title: "Meals", value: savedRecipes.count)
                 }
             }
         }
@@ -64,9 +47,9 @@ extension MyFoodView {
 
     var foodTabSwitcher: some View {
         HStack(spacing: 8) {
-            tabButton(title: "Fridge", emoji: "❄️", index: 0, color: .neonCyan)
-            tabButton(title: "Meals", emoji: "🍲", index: 1, color: .fitOrange)
-            tabButton(title: "Shopping", emoji: "🛒", index: 2, color: .fitPurple)
+            tabButton(title: "Fridge", emoji: "❄️", index: 0)
+            tabButton(title: "Meals", emoji: "🍲", index: 1)
+            tabButton(title: "Shopping", emoji: "🛒", index: 2)
         }
         .padding(AppTheme.current.isForge ? 0 : 6)
         .background(Capsule().fill(AppTheme.current.isForge ? AnyShapeStyle(Color.clear) : AnyShapeStyle(themeChromeGradient())))
@@ -75,7 +58,8 @@ extension MyFoodView {
         .padding(.bottom, 12)
     }
 
-    func tabButton(title: String, emoji: String, index: Int, color: Color) -> some View {
+    /// The tabs are navigation: the open one is lit in the text colour, the rest are grey (no data colours).
+    func tabButton(title: String, emoji: String, index: Int) -> some View {
         Button {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                 currentTab = index
@@ -85,23 +69,22 @@ extension MyFoodView {
             }
         } label: {
             if AppTheme.current.isForge {
-                // same control as the day mode on Home: symbols instead of emoji, the open tab lit in its colour
-                ForgeModeLabel(systemName: forgeTabSymbol(index), title: title, accent: color, isSelected: currentTab == index)
+                // same control as the day mode on Home: symbols instead of emoji, the open tab lit in the text colour
+                ForgeModeLabel(systemName: forgeTabSymbol(index), title: title, accent: .appText, isSelected: currentTab == index)
             } else {
             HStack(spacing: 5) {
                 Text(emoji)
                 Text(title)
                     .font(.system(size: 11, weight: .heavy))
             }
-            .foregroundColor(currentTab == index ? .appAccentText : .appMuted)
+            .foregroundColor(currentTab == index ? .appText : .appMuted)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
             .background(
-                Capsule().fill(
-                    currentTab == index
-                        ? AnyShapeStyle(selectedTabGradient(for: color))
-                        : AnyShapeStyle(Color.clear)
-                )
+                Capsule().fill(currentTab == index ? Color.appText.opacity(0.12) : Color.clear)
+            )
+            .overlay(
+                Capsule().stroke(currentTab == index ? Color.appText.opacity(0.26) : Color.clear, lineWidth: 1)
             )
             }
         }
@@ -116,11 +99,11 @@ extension MyFoodView {
         }
     }
 
-    func libraryCount(title: String, value: Int, color: Color) -> some View {
+    func libraryCount(title: String, value: Int) -> some View {
         VStack(spacing: 1) {
             Text("\(value)")
                 .font(.system(size: 17, weight: .black))
-                .foregroundColor(color)
+                .foregroundColor(.appText)
 
             Text(title)
                 .font(.system(size: 8, weight: .heavy))
@@ -128,7 +111,7 @@ extension MyFoodView {
         }
         .frame(width: 54, height: 48)
         .background(RoundedRectangle(cornerRadius: 16).fill(themeCardGradient()))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(color.opacity(AppTheme.current == .originalV2 ? 0.24 : 0.14), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
     }
 
     // MARK: - Fridge Tab
@@ -139,11 +122,10 @@ extension MyFoodView {
             libraryEmptyState(
                 systemName: "snowflake",
                 title: "Fridge is empty",
-                subtitle: "Scan groceries, labels, or type ingredients to build your food base.",
-                color: .neonCyan
+                subtitle: "Scan groceries, labels, or type ingredients to build your food base."
             )
         } else {
-            foodSearchBar(color: .neonCyan)
+            foodSearchBar()
             fridgeCategoryChips
             ScrollView {
                 LazyVStack(spacing: 12) {
@@ -170,16 +152,16 @@ extension MyFoodView {
             }
         }
 
-        processingBanner(for: 0, color: .neonCyan)
+        processingBanner(for: 0)
 
         if isBuildingMeal {
             mealBuildBar
         } else if !isSelectionMode {
             HStack(spacing: 8) {
-                foodActionButton(title: "Ideas", systemName: "sparkles", color: .neonCyan, isLoading: isGeneratingRecipe, action: cookSomething)
+                foodActionButton(title: "Ideas", systemName: "sparkles", isLoading: isGeneratingRecipe, action: cookSomething)
                     .disabled(isGeneratingRecipe)
-                foodActionButton(title: "Add", systemName: "plus", color: .neonCyan, hot: true) { isShowingSourceDialog = true }
-                foodActionButton(title: "Receipt", systemName: "doc.text.viewfinder", color: .fitPurple) { isShowingReceiptSourceDialog = true }
+                foodActionButton(title: "Add", systemName: "plus", hot: true) { isShowingSourceDialog = true }
+                foodActionButton(title: "Receipt", systemName: "doc.text.viewfinder") { isShowingReceiptSourceDialog = true }
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 16)
@@ -195,11 +177,10 @@ extension MyFoodView {
             libraryEmptyState(
                 systemName: "fork.knife",
                 title: "No saved meals",
-                subtitle: "Save dishes you repeat often and add them to diary in one tap.",
-                color: .fitOrange
+                subtitle: "Save dishes you repeat often and add them to diary in one tap."
             )
         } else {
-            foodSearchBar(color: .fitOrange)
+            foodSearchBar()
             mealCategoryChips
             ScrollView {
                 LazyVStack(spacing: 12) {
@@ -227,14 +208,14 @@ extension MyFoodView {
             }
         }
 
-        processingBanner(for: 1, color: .fitWarm)
+        processingBanner(for: 1)
 
         if isBuildingMeal {
             mealBuildBar
         } else if !isSelectionMode {
             HStack(spacing: 8) {
-                foodActionButton(title: "Add Meal", systemName: "plus", color: .fitOrange, hot: true) { isShowingSourceDialog = true }
-                foodActionButton(title: "Build from Fridge", systemName: "square.stack.3d.up", color: .fitOrange) {
+                foodActionButton(title: "Add Meal", systemName: "plus", hot: true) { isShowingSourceDialog = true }
+                foodActionButton(title: "Build from Fridge", systemName: "square.stack.3d.up") {
                     withAnimation(.spring()) { isBuildingMeal = true; currentTab = 0 }
                 }
             }
@@ -273,15 +254,15 @@ extension MyFoodView {
                             Text("Clear")
                                 .font(.system(size: 12, weight: .black))
                         }
-                        .foregroundColor(.fitOrange)
+                        // clearing deletes the whole list: the one red control here, without a glow
+                        .foregroundColor(.dataOver)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(Capsule().fill(Color.fitOrange.opacity(isLightAppTheme() ? 0.13 : 0.16)))
+                        .background(Capsule().fill(Color.dataOver.opacity(isLightAppTheme() ? 0.13 : 0.16)))
                         .overlay(
                             Capsule()
-                                .stroke(Color.fitOrange.opacity(0.42), lineWidth: 1)
+                                .stroke(Color.dataOver.opacity(0.42), lineWidth: 1)
                         )
-                        .shadow(color: Color.fitOrange.opacity(isLightAppTheme() ? 0.06 : 0.18), radius: 8, x: 0, y: 4)
                     }
                     .buttonStyle(.plain)
                 }
@@ -318,7 +299,7 @@ extension MyFoodView {
                         HStack {
                             Button(action: { withAnimation { item.isCompleted.toggle() } }) {
                                 Image(systemName: item.isCompleted ? "checkmark.circle.fill" : "circle")
-                                    .foregroundColor(item.isCompleted ? .appMuted : .neonCyan)
+                                    .foregroundColor(item.isCompleted ? .appMuted : .appText)
                                     .font(.title2)
                             }
 
@@ -355,14 +336,14 @@ extension MyFoodView {
                     .scaledToFill()
                     .frame(width: 54, height: 54)
                     .clipShape(RoundedRectangle(cornerRadius: 15))
-                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.neonCyan.opacity(0.20), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.appBorder, lineWidth: 1))
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: 15)
-                        .fill(Color.neonCyan.opacity(0.13))
+                        .fill(Color.appText.opacity(0.07))
                     Image(systemName: "snowflake")
                         .font(.title3.bold())
-                        .foregroundColor(.neonCyan)
+                        .foregroundColor(.appMuted)
                 }
                 .frame(width: 54, height: 54)
             }
@@ -374,14 +355,10 @@ extension MyFoodView {
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
-                    Label("\(Int(fav.calories))", systemImage: "flame.fill")
-                        .foregroundColor(.neonGreen)
-                    Label("\(Int(fav.protein))g", systemImage: "drop.fill")
-                        .foregroundColor(.neonCyan)
-                    Label("\(Int(fav.carbs))g", systemImage: "leaf.fill")
-                        .foregroundColor(.fitOrange)
-                    Label("\(Int(fav.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.fitYellow)
+                    FoodMacroFigure(value: "\(Int(fav.calories))", color: .dataKcal, systemImage: "flame.fill")
+                    FoodMacroFigure(value: "\(Int(fav.protein))g", color: .dataProtein, systemImage: "drop.fill")
+                    FoodMacroFigure(value: "\(Int(fav.carbs))g", color: .dataCarbs, systemImage: "leaf.fill")
+                    FoodMacroFigure(value: "\(Int(fav.fat))g", color: .dataFat, systemImage: "circle.inset.filled")
                 }
                 .font(.system(size: 10, weight: .heavy))
                 .lineLimit(1)
@@ -396,11 +373,11 @@ extension MyFoodView {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 6) {
-                rowIconButton(systemName: "pencil", color: .white.opacity(0.82)) {
+                rowIconButton(systemName: "pencil", color: .appText) {
                     withAnimation(.spring()) { selectedFavoriteForEdit = fav }
                 }
 
-                rowIconButton(systemName: "plus", color: .neonCyan) {
+                rowIconButton(systemName: "plus", color: .appText) {
                     presentFavoriteAmountPicker(for: fav)
                 }
             }
@@ -408,7 +385,7 @@ extension MyFoodView {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            myFoodRowBackground(accent: .neonCyan)
+            myFoodRowBackground()
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -426,14 +403,14 @@ extension MyFoodView {
                     .scaledToFill()
                     .frame(width: 54, height: 54)
                     .clipShape(RoundedRectangle(cornerRadius: 15))
-                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.fitOrange.opacity(0.20), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(Color.appBorder, lineWidth: 1))
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: 15)
-                        .fill(Color.fitOrange.opacity(0.13))
+                        .fill(Color.appText.opacity(0.07))
                     Image(systemName: "fork.knife")
                         .font(.title3.bold())
-                        .foregroundColor(.fitOrange)
+                        .foregroundColor(.appMuted)
                 }
                 .frame(width: 54, height: 54)
             }
@@ -445,14 +422,10 @@ extension MyFoodView {
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
-                    Label("\(Int(recipe.calories))", systemImage: "flame.fill")
-                        .foregroundColor(.neonGreen)
-                    Label("\(Int(recipe.protein))g", systemImage: "drop.fill")
-                        .foregroundColor(.neonCyan)
-                    Label("\(Int(recipe.carbs))g", systemImage: "leaf.fill")
-                        .foregroundColor(.fitOrange)
-                    Label("\(Int(recipe.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.fitYellow)
+                    FoodMacroFigure(value: "\(Int(recipe.calories))", color: .dataKcal, systemImage: "flame.fill")
+                    FoodMacroFigure(value: "\(Int(recipe.protein))g", color: .dataProtein, systemImage: "drop.fill")
+                    FoodMacroFigure(value: "\(Int(recipe.carbs))g", color: .dataCarbs, systemImage: "leaf.fill")
+                    FoodMacroFigure(value: "\(Int(recipe.fat))g", color: .dataFat, systemImage: "circle.inset.filled")
                 }
                 .font(.system(size: 10, weight: .heavy))
                 .lineLimit(1)
@@ -465,7 +438,7 @@ extension MyFoodView {
                     withAnimation(.spring()) { selectedMealForEdit = recipe }
                 }
 
-                rowIconButton(systemName: "plus", color: .fitOrange) {
+                rowIconButton(systemName: "plus", color: .appText) {
                     addMealToDiary(recipe)
                     dismiss()
                 }
@@ -474,7 +447,7 @@ extension MyFoodView {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            myFoodRowBackground(accent: .fitOrange)
+            myFoodRowBackground()
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -499,28 +472,7 @@ extension MyFoodView {
         .buttonStyle(.plain)
     }
 
-    func selectedTabGradient(for color: Color) -> LinearGradient {
-        let theme = AppTheme.current
-        if theme == .originalV2 {
-            return LinearGradient(
-                colors: [color.opacity(0.92), theme.palette.primary.opacity(0.96)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-
-        if isIPhoneGlassTheme(theme) {
-            return LinearGradient(
-                colors: [color.opacity(0.88), theme.palette.secondary.opacity(0.9)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-
-        return LinearGradient(colors: [color, color], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
-    func foodSearchBar(color: Color) -> some View {
+    func foodSearchBar() -> some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14, weight: .bold))
@@ -548,11 +500,11 @@ extension MyFoodView {
 
     var fridgeCategoryChips: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
-            categoryChip(title: "All", emoji: nil, isSelected: selectedFridgeCategory == nil, color: .neonCyan, fillsWidth: true) {
+            categoryChip(title: "All", emoji: nil, isSelected: selectedFridgeCategory == nil, fillsWidth: true) {
                 withAnimation(.spring(response: 0.25)) { selectedFridgeCategory = nil }
             }
             ForEach(activeFridgeCategories, id: \.rawValue) { cat in
-                categoryChip(title: cat.compactDisplayTitle, emoji: cat.emoji, isSelected: selectedFridgeCategory == cat, color: .neonCyan, fillsWidth: true) {
+                categoryChip(title: cat.compactDisplayTitle, emoji: cat.emoji, isSelected: selectedFridgeCategory == cat, fillsWidth: true) {
                     withAnimation(.spring(response: 0.25)) {
                         selectedFridgeCategory = selectedFridgeCategory == cat ? nil : cat
                     }
@@ -565,11 +517,11 @@ extension MyFoodView {
 
     var mealCategoryChips: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
-            categoryChip(title: "All", emoji: nil, isSelected: selectedMealCategory == nil, color: .fitOrange, fillsWidth: true) {
+            categoryChip(title: "All", emoji: nil, isSelected: selectedMealCategory == nil, fillsWidth: true) {
                 withAnimation(.spring(response: 0.25)) { selectedMealCategory = nil }
             }
             ForEach(activeMealCategories, id: \.rawValue) { cat in
-                categoryChip(title: cat.compactDisplayTitle, emoji: cat.emoji, isSelected: selectedMealCategory == cat, color: .fitOrange, fillsWidth: true) {
+                categoryChip(title: cat.compactDisplayTitle, emoji: cat.emoji, isSelected: selectedMealCategory == cat, fillsWidth: true) {
                     withAnimation(.spring(response: 0.25)) {
                         selectedMealCategory = selectedMealCategory == cat ? nil : cat
                     }
@@ -580,7 +532,8 @@ extension MyFoodView {
         .padding(.bottom, 10)
     }
 
-    func categoryChip(title: String, emoji: String?, isSelected: Bool, color: Color, fillsWidth: Bool = false, action: @escaping () -> Void) -> some View {
+    /// Filter chips are navigation: selected is the text colour on a faint fill, the rest grey.
+    func categoryChip(title: String, emoji: String?, isSelected: Bool, fillsWidth: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 3) {
                 if let emoji { Text(emoji).font(.system(size: 11)) }
@@ -590,30 +543,30 @@ extension MyFoodView {
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: fillsWidth ? .infinity : nil)
-            .foregroundColor(isSelected ? .appAccentText : .appMuted)
+            .foregroundColor(isSelected ? .appText : .appMuted)
             .padding(.horizontal, 8)
             .padding(.vertical, 7)
             .background(
-                Capsule().fill(isSelected ? color : Color.appSurface)
+                Capsule().fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
             )
-            .overlay(Capsule().stroke(isSelected ? Color.clear : Color.appBorder, lineWidth: 1))
+            .overlay(Capsule().stroke(isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
 
-    func libraryEmptyState(systemName: String, title: String, subtitle: String, color: Color) -> some View {
+    func libraryEmptyState(systemName: String, title: String, subtitle: String) -> some View {
         VStack {
             Spacer()
 
             VStack(spacing: 16) {
                 ZStack {
                     Circle()
-                        .fill(color.opacity(0.13))
+                        .fill(Color.appText.opacity(0.07))
                         .frame(width: 92, height: 92)
 
                     Image(systemName: systemName)
                         .font(.system(size: 48, weight: .bold))
-                        .foregroundColor(color.opacity(0.85))
+                        .foregroundColor(.appMuted)
                 }
 
                 VStack(spacing: 6) {
@@ -634,7 +587,7 @@ extension MyFoodView {
             .background(
                 RoundedRectangle(cornerRadius: 28)
                     .fill(Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 28).stroke(color.opacity(0.14), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.appBorder, lineWidth: 1))
             )
             .padding(.horizontal, 18)
 
@@ -642,23 +595,23 @@ extension MyFoodView {
         }
     }
 
-    /// Forge: each button keeps its colour on a tinted disc; the main one of each tab (`hot`) is filled with hot metal.
-    func foodActionButton(title: String, systemName: String, color: Color, isLoading: Bool = false, hot: Bool = false, action: @escaping () -> Void) -> some View {
-        let forge = AppTheme.current.isForge
-        return Button(action: action) {
+    /// The main action of each tab (`hot`) is the screen's one CTA, filled with the action gradient;
+    /// the other buttons are neutral controls on a faint disc.
+    func foodActionButton(title: String, systemName: String, isLoading: Bool = false, hot: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {
                     Circle()
-                        .fill(forge ? (hot ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(color.opacity(0.22))) : AnyShapeStyle(color))
+                        .fill(hot ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(Color.appText.opacity(0.10)))
                         .frame(width: 32, height: 32)
 
                     if isLoading {
                         ProgressView()
-                            .tint(.black)
+                            .tint(hot ? .appAccentText : .appText)
                     } else {
                         Image(systemName: systemName)
                             .font(.system(size: 13, weight: .black))
-                            .foregroundColor(forge && !hot ? color : .appAccentText)
+                            .foregroundColor(hot ? .appAccentText : .appText)
                     }
                 }
 
@@ -675,13 +628,14 @@ extension MyFoodView {
             .background(
                 Capsule()
                     .fill(themeChromeGradient())
-                    .overlay(Capsule().stroke(forge ? (hot ? Color.neonGreen.opacity(0.5) : color.opacity(0.35)) : color.opacity(0.22), lineWidth: 1))
+                    .overlay(Capsule().stroke(hot ? Color.dataKcal.opacity(0.45) : Color.appBorder, lineWidth: 1))
             )
         }
         .buttonStyle(.plain)
     }
 
-    func myFoodRowBackground(accent: Color) -> some View {
+    /// Rows are plain surfaces: the colour lives on the macro icons inside them.
+    func myFoodRowBackground() -> some View {
         let theme = AppTheme.current
 
         return RoundedRectangle(cornerRadius: 20)
@@ -691,7 +645,6 @@ extension MyFoodView {
                         LinearGradient(
                             colors: [
                                 theme.palette.surface,
-                                accent.opacity(0.12),
                                 theme.palette.elevated
                             ],
                             startPoint: .topLeading,
@@ -702,39 +655,37 @@ extension MyFoodView {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
-                    .stroke(accent.opacity(theme == .originalV2 ? 0.22 : 0.14), lineWidth: 1)
+                    .stroke(Color.appBorder, lineWidth: 1)
             )
     }
 
     @ViewBuilder
-    func processingBanner(for tab: Int, color: Color) -> some View {
+    func processingBanner(for tab: Int) -> some View {
         let active = processingItems(for: tab)
         if !active.isEmpty {
             HStack(spacing: 10) {
                 ProgressView()
-                    .tint(color)
+                    .tint(.appMuted)
                 Text(active.first?.statusTitle ?? "Analyzing with AI...")
                     .font(.system(size: 13, weight: .heavy))
                     .foregroundColor(.appText)
                 Spacer()
                 Text("\(active.count)")
                     .font(.system(size: 12, weight: .black))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(color.opacity(0.18)))
+                    .background(Capsule().fill(Color.appText.opacity(0.12)))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(color.opacity(0.10))
+            .background(Color.appSurface)
             .transition(.move(edge: .top).combined(with: .opacity))
         }
     }
 
     func loadingRow(item: ProcessingItem) -> some View {
-        let color: Color = item.targetTab == 1 ? .fitWarm : .neonCyan
-
-        return HStack(spacing: 13) {
+        HStack(spacing: 13) {
             if let firstImage = item.images.first {
                 Image(uiImage: firstImage)
                     .resizable()
@@ -755,20 +706,20 @@ extension MyFoodView {
                 HStack(spacing: 4) {
                     ForEach(0..<3, id: \.self) { _ in
                         Capsule()
-                            .fill(color.opacity(0.55))
+                            .fill(Color.appMuted.opacity(0.45))
                             .frame(width: 32, height: 5)
                     }
                 }
             }
 
             Spacer()
-            ProgressView().tint(color)
+            ProgressView().tint(.appMuted)
         }
         .padding(13)
         .background(
             RoundedRectangle(cornerRadius: 22)
-                .fill(color.opacity(0.10))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(color.opacity(0.24), lineWidth: 1))
+                .fill(Color.appSurface)
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.appBorder, lineWidth: 1))
         )
     }
 

@@ -10,10 +10,10 @@ struct StatsMetricGrid: View {
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
-            StatsMetricCard(icon: "leaf.fill", title: "Calorie wins", value: "\(calorieWins)/7", subtitle: AppRules.calorieGraceLabel, color: .neonGreen)
-            StatsMetricCard(icon: "drop.fill", title: "Protein closes", value: "\(proteinWins)/7", subtitle: AppRules.completionGraceLabel, color: .neonCyan)
-            StatsMetricCard(icon: "shoeprints.fill", title: "10k days", value: "\(stepWins)/7", subtitle: "\(StatsFormatters.compactSteps(totalSteps)) total", color: .fitYellow)
-            StatsMetricCard(icon: "chart.line.uptrend.xyaxis", title: "Window score", value: "\(weeklyScore)%", subtitle: "\(Int(avgCalories)) kcal avg", color: .fitWarm)
+            StatsMetricCard(icon: "leaf.fill", title: "Calorie wins", value: "\(calorieWins)/7", subtitle: AppRules.calorieGraceLabel, color: .dataKcal)
+            StatsMetricCard(icon: "drop.fill", title: "Protein closes", value: "\(proteinWins)/7", subtitle: AppRules.completionGraceLabel, color: .dataProtein)
+            StatsMetricCard(icon: "shoeprints.fill", title: "10k days", value: "\(stepWins)/7", subtitle: "\(StatsFormatters.compactSteps(totalSteps)) total", color: .dataSteps)
+            StatsMetricCard(icon: "chart.line.uptrend.xyaxis", title: "Window score", value: "\(weeklyScore)%", subtitle: "\(Int(avgCalories)) kcal avg", color: .appText)
         }
     }
 }
@@ -49,29 +49,19 @@ struct StatsLast7DaysReportButton: View {
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(scoreColor)
+                    .foregroundColor(.appMuted)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
+            // a navigation row: a plain surface; only the score line above may turn red for a weak week
             .background(
                 RoundedRectangle(cornerRadius: 22)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                scoreColor.opacity(0.16),
-                                Color.appSurface,
-                                Color.appSurface.opacity(0.96)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(Color.appSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 22)
-                            .stroke(scoreColor.opacity(0.24), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
             )
-            .shadow(color: scoreColor.opacity(0.12), radius: 10, x: 0, y: 6)
         }
         .buttonStyle(.plain)
     }
@@ -94,15 +84,13 @@ struct StatsChallengeCard: View {
     }
 
     var body: some View {
-        let light = isLightAppTheme()
-
         HStack(alignment: .top, spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(Color.neonCyan.opacity(0.14))
+                    .fill(Color.appText.opacity(0.08))
                 Image(systemName: remainingChecks == 0 ? "crown.fill" : "scope")
                     .font(.title2)
-                    .foregroundColor(remainingChecks == 0 ? .fitYellow : .neonCyan)
+                    .foregroundColor(.appText)
             }
             .frame(width: 52, height: 52)
 
@@ -114,7 +102,7 @@ struct StatsChallengeCard: View {
 
                 Text(text)
                     .font(.subheadline)
-                    .foregroundColor(light ? .appMuted : .gray)
+                    .foregroundColor(.appMuted)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -125,15 +113,9 @@ struct StatsChallengeCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 24)
-                .fill(
-                    LinearGradient(
-                        colors: [Color.neonCyan.opacity(0.13), Color.appElevated],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .fill(Color.appElevated)
         )
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.neonCyan.opacity(0.18), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
     }
 }
 
@@ -144,26 +126,26 @@ struct StatsScorePill: View {
 
     var body: some View {
         let light = isLightAppTheme()
-        let titleColor = light ? Color.appMuted : Color.white.opacity(0.66)
-        let valueColor = light ? Color.appText : Color.white
 
         HStack(spacing: 7) {
+            // streak and perfect days are the calories goal met: the icon carries that colour
             Image(systemName: icon)
+                .foregroundColor(.dataKcal)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.system(size: 9, weight: .heavy))
-                    .foregroundColor(titleColor)
+                    .foregroundColor(.appMuted)
                 Text(value)
                     .font(.system(size: 14, weight: .black))
-                    .foregroundColor(valueColor)
+                    .foregroundColor(.appText)
             }
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
-        .background(Capsule().fill(light ? Color.appSurface.opacity(0.92) : Color.appElevated))
+        .background(Capsule().fill(light ? Color.appSurface.opacity(0.92) : Color.appText.opacity(0.07)))
         .overlay(
             Capsule()
-                .stroke(light ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)
+                .stroke(light ? Color.appBorder.opacity(0.7) : Color.appBorder, lineWidth: 1)
         )
     }
 }
@@ -176,8 +158,6 @@ struct StatsMetricCard: View {
     let color: Color
 
     var body: some View {
-        let light = isLightAppTheme()
-
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon)
                 .font(.headline)
@@ -188,7 +168,7 @@ struct StatsMetricCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.caption)
-                    .foregroundColor(light ? .appMuted : .gray)
+                    .foregroundColor(.appMuted)
 
                 Text(value)
                     .font(.system(size: 28, weight: .black))
@@ -196,14 +176,14 @@ struct StatsMetricCard: View {
 
                 Text(subtitle)
                     .font(.caption2)
-                    .foregroundColor(light ? .appMuted : .gray)
+                    .foregroundColor(.appMuted)
                     .lineLimit(1)
             }
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 24).fill(Color.appElevated))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(color.opacity(0.16), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
     }
 }
 
@@ -217,10 +197,9 @@ struct StatsBadgeChip: View {
 
         Text(text)
             .font(.system(size: 11, weight: .black))
-            .foregroundColor(isOn ? .black : (light ? .appMuted : .gray))
+            .foregroundColor(isOn ? .appAccentText : .appMuted)
             .frame(width: 26, height: 22)
             .background(Capsule().fill(isOn ? color : (light ? Color.appSurface : Color.appBorder)))
-            .shadow(color: isOn ? color.opacity(0.45) : .clear, radius: 7)
             .overlay(
                 Capsule()
                     .stroke(light && !isOn ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)

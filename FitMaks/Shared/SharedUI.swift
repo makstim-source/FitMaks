@@ -79,7 +79,9 @@ struct TypewriterText: View {
 
 struct CoachMessageBubble: View {
     var message: ChatMessage
-    var accentColor: Color = .neonCyan
+    /// No longer paints the chat: the AI is a feature, not data, so its bubbles and avatar stay neutral in every
+    /// theme (colour means data). Kept so existing call sites still compile.
+    var accentColor: Color = .appText
     var assistantName: String = "ShapeForge Coach"
 
     var body: some View {
@@ -93,7 +95,7 @@ struct CoachMessageBubble: View {
             VStack(alignment: message.isUser ? .trailing : .leading, spacing: 7) {
                 Text(message.isUser ? "You" : assistantName)
                     .font(.system(size: 10, weight: .heavy))
-                    .foregroundColor(message.isUser ? accentColor.opacity(0.85) : .appMuted)
+                    .foregroundColor(.appMuted)
                     .tracking(0.6)
 
                 if let image = message.attachedImage {
@@ -104,7 +106,7 @@ struct CoachMessageBubble: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(
                             RoundedRectangle(cornerRadius: 16)
-                                .stroke(accentColor.opacity(0.5), lineWidth: 1)
+                                .stroke(Color.appBorder, lineWidth: 1)
                         )
                 }
 
@@ -122,7 +124,7 @@ struct CoachMessageBubble: View {
             .background(bubbleBackground)
             .overlay(
                 RoundedRectangle(cornerRadius: 22)
-                    .stroke(message.isUser ? accentColor.opacity(0.38) : Color.appBorder, lineWidth: 1)
+                    .stroke(message.isUser ? Color.appText.opacity(0.22) : Color.appBorder, lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .shadow(color: shadowColor, radius: message.isUser ? 10 : 14, x: 0, y: 6)
@@ -142,33 +144,28 @@ struct CoachMessageBubble: View {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.98), accentColor.opacity(0.20)],
+                                colors: [Color.white.opacity(0.98), Color.appText.opacity(0.08)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 16)
-                                .stroke(accentColor.opacity(0.20), lineWidth: 1)
+                                .stroke(Color.appText.opacity(0.14), lineWidth: 1)
                         )
                 } else {
                     Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [accentColor.opacity(0.9), Color.neonGreen.opacity(0.72)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .fill(Color.appText.opacity(0.12))
+                        .overlay(Circle().stroke(Color.appBorder, lineWidth: 1))
                 }
             }
 
             Image(systemName: "sparkles")
                 .font(.system(size: 13, weight: .black))
-                .foregroundColor(pastel ? accentColor : .appAccentText)
+                .foregroundColor(.appText)
         }
         .frame(width: 32, height: 32)
-        .shadow(color: accentColor.opacity(pastel ? 0.16 : 0.55), radius: pastel ? 6 : 10)
+        .shadow(color: themeShadowColor().opacity(pastel ? 0.5 : 0.65), radius: pastel ? 6 : 10)
     }
 
     private var bubbleBackground: some View {
@@ -179,8 +176,8 @@ struct CoachMessageBubble: View {
                 LinearGradient(
                     colors: message.isUser
                         ? (pastel
-                            ? [accentColor.opacity(0.18), Color.white.opacity(0.97), Color.appElevated]
-                            : [accentColor.opacity(0.24), accentColor.opacity(0.10), Color.appElevated])
+                            ? [Color.appText.opacity(0.08), Color.white.opacity(0.97), Color.appElevated]
+                            : [Color.appText.opacity(0.14), Color.appText.opacity(0.08), Color.appElevated])
                         : (pastel
                             ? [Color.white.opacity(0.98), Color.appSurface, Color.appElevated]
                             : [Color.appSurface, Color.appElevated, Color.appSurface.opacity(0.78)]),
@@ -191,25 +188,26 @@ struct CoachMessageBubble: View {
     }
 
     private var shadowColor: Color {
-        message.isUser ? accentColor.opacity(0.18) : themeShadowColor().opacity(0.65)
+        themeShadowColor().opacity(message.isUser ? 0.4 : 0.65)
     }
 }
 
 struct CoachTypingBubble: View {
-    var accentColor: Color = .neonCyan
+    /// No longer paints the indicator (the AI chat is neutral, colour means data). Kept so call sites compile.
+    var accentColor: Color = .appText
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 10) {
             ZStack {
                 Circle()
-                    .fill(accentColor.opacity(0.18))
+                    .fill(Color.appText.opacity(0.10))
                 Image(systemName: "sparkles")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(accentColor)
+                    .foregroundColor(.appText)
             }
             .frame(width: 32, height: 32)
 
-            TypingIndicatorView(color: accentColor)
+            TypingIndicatorView(color: .appMuted)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .background(
@@ -234,7 +232,7 @@ struct SwipeToDeleteModifier: ViewModifier {
     func body(content: Content) -> some View {
         ZStack(alignment: .trailing) {
             ZStack(alignment: .trailing) {
-                RoundedRectangle(cornerRadius: 15).fill(Color.fitRed)
+                RoundedRectangle(cornerRadius: 15).fill(Color.dataOver)
                 Image(systemName: "trash")
                     .font(.title3)
                     .foregroundColor(.appText)

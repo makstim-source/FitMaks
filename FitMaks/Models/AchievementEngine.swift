@@ -420,6 +420,8 @@ enum AchievementEngine {
         }.count
         let stepDemonDays = last30Stats.filter { $0.effectiveSteps >= 15000 }.count
 
+        // Colour means data: a badge wears the colour of the metric it is about (a perfect day counts as calories,
+        // gym/cardio as activity, a food by its macro). Badges about logging itself, with no metric, stay neutral.
         let core: [StatsAchievement] = [
             StatsAchievement(
                 title: "7-Day Flame",
@@ -428,7 +430,7 @@ enum AchievementEngine {
                 icon: "flame.fill",
                 threshold: weeklyPerfectTarget,
                 current: currentPerfectStreak30,
-                color: .fitOrange,
+                color: .dataKcal,
                 unit: .days,
                 family: .core,
                 rarity: .medium
@@ -440,7 +442,7 @@ enum AchievementEngine {
                 icon: "trophy.fill",
                 threshold: 14,
                 current: currentPerfectStreak30,
-                color: .fitYellow,
+                color: .dataKcal,
                 unit: .days,
                 family: .core,
                 rarity: .hard
@@ -452,7 +454,7 @@ enum AchievementEngine {
                 icon: "crown.fill",
                 threshold: 30,
                 current: currentPerfectStreak30,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .core,
                 rarity: .legendary
@@ -464,7 +466,7 @@ enum AchievementEngine {
                 icon: "figure.strengthtraining.traditional",
                 threshold: weeklyPerfectTarget,
                 current: currentProteinStreak30,
-                color: .neonCyan,
+                color: .dataProtein,
                 unit: .days,
                 family: .core,
                 rarity: .medium
@@ -476,7 +478,7 @@ enum AchievementEngine {
                 icon: "medal.fill",
                 threshold: weeklyPerfectTarget,
                 current: currentCalorieStreak30,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .core,
                 rarity: .medium
@@ -488,7 +490,7 @@ enum AchievementEngine {
                 icon: "shoeprints.fill",
                 threshold: stepVaultTarget,
                 current: currentSevenDayEffectiveSteps,
-                color: .fitYellow,
+                color: .dataSteps,
                 unit: .steps,
                 family: .core,
                 rarity: .hard
@@ -503,7 +505,7 @@ enum AchievementEngine {
                 icon: "figure.stand",
                 threshold: 1,
                 current: firstLogDayCount,
-                color: .neonGreen,
+                color: .appText,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -515,7 +517,7 @@ enum AchievementEngine {
                 icon: "chart.line.uptrend.xyaxis",
                 threshold: 10,
                 current: chickenInvestorDays,
-                color: .fitYellow,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -527,7 +529,7 @@ enum AchievementEngine {
                 icon: "arrow.triangle.2.circlepath.circle.fill",
                 threshold: 5,
                 current: chickenRiceDays,
-                color: .fitYellow,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -539,7 +541,7 @@ enum AchievementEngine {
                 icon: "takeoutbag.and.cup.and.straw.fill",
                 threshold: 3,
                 current: riceDisciplineStreak,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -551,7 +553,7 @@ enum AchievementEngine {
                 icon: "ear.fill",
                 threshold: 3,
                 current: carbWhispererDays,
-                color: .fitOrange,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -563,7 +565,7 @@ enum AchievementEngine {
                 icon: "takeoutbag.and.cup.and.straw",
                 threshold: 3,
                 current: riceIsLegalDays,
-                color: .fitYellow,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -575,7 +577,7 @@ enum AchievementEngine {
                 icon: "birthday.cake",
                 threshold: 3,
                 current: breadBoundaryDays,
-                color: .fitOrange,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -587,7 +589,7 @@ enum AchievementEngine {
                 icon: "dial.medium.fill",
                 threshold: 4,
                 current: fatControllerDays,
-                color: .fitPurple,
+                color: .dataFat,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -599,7 +601,7 @@ enum AchievementEngine {
                 icon: "theatermasks.fill",
                 threshold: 3,
                 current: lowFatDramaDays,
-                color: .fitPurple,
+                color: .dataFat,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -611,7 +613,7 @@ enum AchievementEngine {
                 icon: "exclamationmark.circle.fill",
                 threshold: 2,
                 current: peanutButterDays,
-                color: .fitYellow,
+                color: .dataFat,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -623,7 +625,7 @@ enum AchievementEngine {
                 icon: "leaf.fill",
                 threshold: 4,
                 current: goodFatDays,
-                color: .neonGreen,
+                color: .dataFat,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -635,7 +637,7 @@ enum AchievementEngine {
                 icon: "wrench.and.screwdriver.fill",
                 threshold: 3,
                 current: macroMechanicDays,
-                color: .neonCyan,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .hard
@@ -647,7 +649,7 @@ enum AchievementEngine {
                 icon: "drop.triangle.fill",
                 threshold: 1,
                 current: oilBaronDays,
-                color: .fitPurple,
+                color: .dataFat,
                 unit: .times,
                 family: .chaos,
                 rarity: .easy
@@ -659,7 +661,7 @@ enum AchievementEngine {
                 icon: "function",
                 threshold: 3,
                 current: preciseCalorieDays,
-                color: .fitOrange,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -671,7 +673,7 @@ enum AchievementEngine {
                 icon: "drop.fill",
                 threshold: 5,
                 current: proteinGoblinDays,
-                color: .neonCyan,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -683,7 +685,7 @@ enum AchievementEngine {
                 icon: "bolt.circle.fill",
                 threshold: 7,
                 current: proteinShakeDays,
-                color: .neonCyan,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -695,7 +697,7 @@ enum AchievementEngine {
                 icon: "dumbbell.fill",
                 threshold: 3,
                 current: recentGymSessions,
-                color: .fitYellow,
+                color: .dataSteps,
                 unit: .sessions,
                 family: .chaos,
                 rarity: .easy
@@ -707,7 +709,7 @@ enum AchievementEngine {
                 icon: "figure.run",
                 threshold: 3,
                 current: recentCardioSessions,
-                color: .neonCyan,
+                color: .dataSteps,
                 unit: .sessions,
                 family: .chaos,
                 rarity: .easy
@@ -719,7 +721,7 @@ enum AchievementEngine {
                 icon: "checkmark.seal.fill",
                 threshold: 5,
                 current: ateLikeAnAdultDays,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -731,7 +733,7 @@ enum AchievementEngine {
                 icon: "leaf.circle.fill",
                 threshold: 5,
                 current: saladDays,
-                color: .neonGreen,
+                color: .appText,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -743,7 +745,7 @@ enum AchievementEngine {
                 icon: "receipt.fill",
                 threshold: 1,
                 current: loggedDamageCount,
-                color: .fitOrange,
+                color: .dataKcal,
                 unit: .times,
                 family: .chaos,
                 rarity: .easy
@@ -755,7 +757,7 @@ enum AchievementEngine {
                 icon: "arrow.uturn.forward.circle.fill",
                 threshold: 1,
                 current: backOnTrackCount,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .times,
                 family: .chaos,
                 rarity: .medium
@@ -771,7 +773,7 @@ enum AchievementEngine {
                 icon: "calendar.badge.clock",
                 threshold: logMilestone,
                 current: loggingStreak,
-                color: .fitYellow,
+                color: .appText,
                 unit: .days,
                 family: .chaos,
                 rarity: .hard
@@ -783,7 +785,7 @@ enum AchievementEngine {
                 icon: "refrigerator.fill",
                 threshold: 3,
                 current: fridgeRestraintDays,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -795,7 +797,7 @@ enum AchievementEngine {
                 icon: "moon.stars.fill",
                 threshold: 3,
                 current: perfectChillDays,
-                color: .fitOrange,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -807,7 +809,7 @@ enum AchievementEngine {
                 icon: "figure.strengthtraining.traditional",
                 threshold: 1,
                 current: survivedLegDayCount,
-                color: .fitOrange,
+                color: .dataSteps,
                 unit: .times,
                 family: .chaos,
                 rarity: .easy
@@ -819,7 +821,7 @@ enum AchievementEngine {
                 icon: "sparkles.rectangle.stack.fill",
                 threshold: 2,
                 current: weekendPerfectDays,
-                color: .fitYellow,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -831,7 +833,7 @@ enum AchievementEngine {
                 icon: "bolt.heart.fill",
                 threshold: 2,
                 current: cardioGymDays,
-                color: .neonCyan,
+                color: .dataSteps,
                 unit: .days,
                 family: .chaos,
                 rarity: .hard
@@ -843,7 +845,7 @@ enum AchievementEngine {
                 icon: "drop.circle.fill",
                 threshold: 2,
                 current: doubleScoopDays,
-                color: .neonCyan,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -855,7 +857,7 @@ enum AchievementEngine {
                 icon: "scope",
                 threshold: 3,
                 current: macroSniperDays,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -867,7 +869,7 @@ enum AchievementEngine {
                 icon: "dollarsign.circle.fill",
                 threshold: 7,
                 current: eggDays,
-                color: .fitYellow,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -879,7 +881,7 @@ enum AchievementEngine {
                 icon: "fork.knife.circle.fill",
                 threshold: 2,
                 current: italianJobDays,
-                color: .fitOrange,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -891,7 +893,7 @@ enum AchievementEngine {
                 icon: "brain.fill",
                 threshold: 5,
                 current: fishDays,
-                color: .neonCyan,
+                color: .dataProtein,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -903,7 +905,7 @@ enum AchievementEngine {
                 icon: "moon.fill",
                 threshold: 3,
                 current: midnightLogDays,
-                color: .fitOrange,
+                color: .appText,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -915,7 +917,7 @@ enum AchievementEngine {
                 icon: "building.columns.fill",
                 threshold: 2,
                 current: fiveMealArchitectDays,
-                color: .neonGreen,
+                color: .dataKcal,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -927,7 +929,7 @@ enum AchievementEngine {
                 icon: "cup.and.saucer.fill",
                 threshold: 5,
                 current: coffeeDays,
-                color: .fitOrange,
+                color: .appText,
                 unit: .days,
                 family: .chaos,
                 rarity: .easy
@@ -939,7 +941,7 @@ enum AchievementEngine {
                 icon: "birthday.cake.fill",
                 threshold: 2,
                 current: sweetToothDays,
-                color: .fitYellow,
+                color: .dataCarbs,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium
@@ -951,7 +953,7 @@ enum AchievementEngine {
                 icon: "figure.walk.circle.fill",
                 threshold: 3,
                 current: stepDemonDays,
-                color: .fitOrange,
+                color: .dataSteps,
                 unit: .days,
                 family: .chaos,
                 rarity: .medium

@@ -145,14 +145,15 @@ struct HomeMetricTile: View {
                     pastel
                         ? themeCardGradient()
                         : LinearGradient(
-                            colors: [Color.appSurface, Color.white.opacity(0.06), Color.appSurface],
+                            colors: [Color.appSurface, Color.appText.opacity(0.06), Color.appSurface],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                 )
                 .overlay(
+                    // the tile is a surface; the metric colour lives only on the ring and the icon
                     RoundedRectangle(cornerRadius: tileCorner)
-                        .stroke(pastel ? Color.appBorder.opacity(0.95) : color.opacity(0.09), lineWidth: 1)
+                        .stroke(pastel ? Color.appBorder.opacity(0.95) : Color.appBorder, lineWidth: 1)
                 )
         )
         .shadow(color: themeShadowColor().opacity(pastel ? 0.18 : 0.55), radius: pastel ? 7 : 12, x: 0, y: pastel ? 3 : 6)
@@ -163,15 +164,14 @@ struct HomeMetricTile: View {
 struct HomeDockButton: View {
     var title: String
     var systemName: String
-    var color: Color
     var action: () -> Void
 
     var body: some View {
         if AppTheme.current.isForge { forgeBody } else { standardBody }
     }
 
+    /// Navigation is not data: neutral buttons with white icons in every theme; the "+" in the middle is the only coloured one.
     @ViewBuilder private var standardBody: some View {
-        let pastel = isPastelDayTheme()
         let iphoneGlass = isIPhoneGlassTheme()
 
         Button(action: action) {
@@ -181,12 +181,12 @@ struct HomeDockButton: View {
                         .fill(
                             iphoneGlass
                                 ? LinearGradient(
-                                    colors: [color.opacity(0.18), color.opacity(0.06), Color.appSurface],
+                                    colors: [Color.appText.opacity(0.10), Color.appText.opacity(0.04), Color.appSurface],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
                                 : LinearGradient(
-                                    colors: [color.opacity(0.14), color.opacity(0.06)],
+                                    colors: [Color.appText.opacity(0.08), Color.appText.opacity(0.03)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -194,14 +194,14 @@ struct HomeDockButton: View {
                         .frame(width: 46, height: 46)
 
                     Circle()
-                        .stroke(color.opacity(iphoneGlass ? 0.28 : 0.18), lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                         .frame(width: 46, height: 46)
 
                     Image(systemName: systemName)
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(color)
+                        .foregroundColor(Color.appText.opacity(0.82))
                 }
-                .shadow(color: color.opacity(iphoneGlass ? 0.22 : 0.12), radius: 8, y: 3)
+                .shadow(color: themeShadowColor().opacity(iphoneGlass ? 0.45 : 0.35), radius: 8, y: 3)
 
                 Text(title)
                     .font(.system(size: 9, weight: .heavy))
@@ -271,7 +271,7 @@ struct HomeMacroSummaryPill: View {
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(themeCardGradient())
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.16), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.appBorder, lineWidth: 1))
         )
         .shadow(color: themeShadowColor().opacity(0.45), radius: 8, x: 0, y: 4)
     }
@@ -290,17 +290,9 @@ struct HomeCarbControlCard: View {
         max(activeTarget - baseTarget, 0)
     }
 
+    /// carbs keep their one colour; only "over" turns red
     private var accentColor: Color {
-        if consumed > activeTarget {
-            return .fitRed
-        }
-        if consumed <= burnThreshold {
-            return .neonGreen
-        }
-        if consumed <= baseTarget {
-            return .fitYellow
-        }
-        return fuelBonus > 0 ? .neonCyan : .fitYellow
+        consumed > activeTarget ? .dataOver : .dataCarbs
     }
 
     private var statusLabel: String {
@@ -340,21 +332,29 @@ struct HomeCarbControlCard: View {
     @ViewBuilder private var standardBody: some View {
         let pastel = isPastelDayTheme()
 
+        let isOver = consumed > activeTarget
+
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Label("CARBS", systemImage: "leaf.fill")
-                    .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(.fitOrange)
-                    .tracking(0.65)
+                Label {
+                    Text("CARBS")
+                } icon: {
+                    Image(systemName: "leaf.fill")
+                        .foregroundColor(.dataCarbs)
+                }
+                .font(.system(size: 8, weight: .heavy))
+                .foregroundColor(.appMuted)
+                .tracking(0.65)
 
                 Spacer(minLength: 8)
 
+                // status is a word, not a colour: muted, red only when over
                 Text(statusLabel)
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(.appAccentText)
+                    .foregroundColor(isOver ? .dataOver : .appMuted)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(pastel ? accentColor.opacity(0.78) : accentColor))
+                    .background(Capsule().fill(isOver ? Color.dataOver.opacity(0.14) : Color.appText.opacity(0.08)))
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 8) {
@@ -383,18 +383,19 @@ struct HomeCarbControlCard: View {
                     Capsule()
                         .fill(Color.appBorder)
 
+                    // zones: burn (up to 70% of base) and base are neutral steps of grey, the fuel bonus a faint carbs tint
                     Capsule()
-                        .fill(Color.neonGreen.opacity(0.20))
+                        .fill(Color.appText.opacity(0.05))
                         .frame(width: greenWidth)
 
                     Capsule()
-                        .fill(Color.fitYellow.opacity(0.18))
+                        .fill(Color.appText.opacity(0.09))
                         .frame(width: yellowWidth)
                         .offset(x: yellowStart)
 
                     if fuelBonus > 0 {
                         Capsule()
-                            .fill(Color.neonCyan.opacity(0.18))
+                            .fill(Color.dataCarbs.opacity(0.16))
                             .frame(width: cyanWidth)
                             .offset(x: cyanStart)
                     }
@@ -419,7 +420,7 @@ struct HomeCarbControlCard: View {
                 .fill(themeCardGradient())
                 .overlay(
                     RoundedRectangle(cornerRadius: pastel ? 18 : 14)
-                        .stroke(pastel ? Color.appBorder.opacity(0.95) : accentColor.opacity(0.13), lineWidth: 1)
+                        .stroke(pastel ? Color.appBorder.opacity(0.95) : Color.appBorder, lineWidth: 1)
                 )
         )
         .shadow(color: themeShadowColor().opacity(pastel ? 0.12 : 0.38), radius: pastel ? 6 : 8, x: 0, y: pastel ? 2 : 4)
@@ -442,14 +443,9 @@ struct HomeFatControlCard: View {
         max(upperBound * 1.35, 1)
     }
 
+    /// fat keeps its one colour; only "high" turns red
     private var accentColor: Color {
-        if consumed < lowerBound {
-            return .fitOrange
-        }
-        if consumed > upperBound {
-            return .fitPurple
-        }
-        return .fitYellow
+        consumed > upperBound ? .dataOver : .dataFat
     }
 
     private var statusLabel: String {
@@ -485,21 +481,29 @@ struct HomeFatControlCard: View {
     @ViewBuilder private var standardBody: some View {
         let pastel = isPastelDayTheme()
 
+        let isHigh = consumed > upperBound
+
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Label("FAT", systemImage: "circle.inset.filled")
-                    .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(.fitYellow)
-                    .tracking(0.65)
+                Label {
+                    Text("FAT")
+                } icon: {
+                    Image(systemName: "circle.inset.filled")
+                        .foregroundColor(.dataFat)
+                }
+                .font(.system(size: 8, weight: .heavy))
+                .foregroundColor(.appMuted)
+                .tracking(0.65)
 
                 Spacer(minLength: 8)
 
+                // status is a word, not a colour: muted, red only when high
                 Text(statusLabel)
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(statusLabel == "In range" ? .black : .appAccentText)
+                    .foregroundColor(isHigh ? .dataOver : .appMuted)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(pastel ? accentColor.opacity(0.78) : accentColor))
+                    .background(Capsule().fill(isHigh ? Color.dataOver.opacity(0.14) : Color.appText.opacity(0.08)))
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 8) {
@@ -524,7 +528,7 @@ struct HomeFatControlCard: View {
                         .fill(Color.appBorder)
 
                     Capsule()
-                        .fill(Color.fitYellow.opacity(0.18))
+                        .fill(Color.dataFat.opacity(0.22))
                         .frame(width: width * zoneWidthProgress)
                         .offset(x: width * zoneStartProgress)
 
@@ -545,7 +549,7 @@ struct HomeFatControlCard: View {
                 .fill(themeCardGradient())
                 .overlay(
                     RoundedRectangle(cornerRadius: pastel ? 18 : 14)
-                        .stroke(pastel ? Color.appBorder.opacity(0.95) : accentColor.opacity(0.13), lineWidth: 1)
+                        .stroke(pastel ? Color.appBorder.opacity(0.95) : Color.appBorder, lineWidth: 1)
                 )
         )
         .shadow(color: themeShadowColor().opacity(pastel ? 0.12 : 0.38), radius: pastel ? 6 : 8, x: 0, y: pastel ? 2 : 4)
@@ -559,53 +563,26 @@ struct HomeStatsPanelBackground: View {
         let glass = isIPhoneGlassTheme()
         let pastel = isPastelDayTheme() && !glass
 
-        if isPerfectPastDay {
-            RoundedRectangle(cornerRadius: 20)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.neonGreen.opacity(pastel ? 0.08 : 0.14),
-                            Color.neonCyan.opacity(pastel ? 0.04 : 0.05),
-                            Color.appElevated
-                        ],
+        // the panel is a surface in every state: a perfect day gets a brighter rim (and the badge on top), not a coloured fill
+        RoundedRectangle(cornerRadius: 20)
+            .fill(
+                pastel
+                    ? themeCardGradient()
+                    : LinearGradient(
+                        colors: [Color.appElevated, Color.appSurface.opacity(0.5), Color.appElevated],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
-                )
-                .overlay(alignment: .topTrailing) {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color.neonGreen.opacity(pastel ? 0.18 : 0.30),
-                                    Color.neonCyan.opacity(pastel ? 0.06 : 0.10),
-                                    .clear
-                                ],
-                                center: .center,
-                                startRadius: 4,
-                                endRadius: 72
-                            )
-                        )
-                        .frame(width: 160, height: 160)
-                        .blur(radius: 10)
-                        .offset(x: 26, y: -30)
-                }
-        } else {
-            RoundedRectangle(cornerRadius: 20)
-                .fill(
-                    pastel
-                        ? themeCardGradient()
-                        : LinearGradient(
-                            colors: [Color.appElevated, Color.appSurface.opacity(0.5), Color.appElevated],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20)
-                        .stroke(pastel ? Color.appBorder.opacity(0.9) : Color.white.opacity(0.04), lineWidth: 1)
-                )
-        }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(
+                        isPerfectPastDay
+                            ? Color.appText.opacity(pastel ? 0.24 : 0.22)
+                            : (pastel ? Color.appBorder.opacity(0.9) : Color.appText.opacity(0.04)),
+                        lineWidth: 1
+                    )
+            )
     }
 }
 
@@ -630,25 +607,15 @@ struct HomeStatsPanelCelebrationOverlay: View {
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
                 .background(
+                    // a badge about the whole day, not one metric: a neutral inverted chip, no coloured glow
                     Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: glass
-                                    ? [Color.neonGreen.opacity(0.32), Color.neonCyan.opacity(0.22)]
-                                    : (pastel
-                                        ? [Color.neonGreen.opacity(0.82), Color.neonCyan.opacity(0.68)]
-                                        : [Color.neonGreen.opacity(0.99), Color.fitOrange.opacity(0.90)]),
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .fill(glass ? Color.appText.opacity(0.14) : Color.appText.opacity(pastel ? 0.92 : 1))
                         .overlay(
                             Capsule()
-                                .stroke(Color.neonGreen.opacity(glass ? 0.28 : 0.22), lineWidth: 0.8)
+                                .stroke(Color.appText.opacity(glass ? 0.28 : 0.22), lineWidth: 0.8)
                         )
                 )
-                .shadow(color: Color.neonGreen.opacity(glass ? 0.32 : (pastel ? 0.18 : 0.46)), radius: 12, x: 0, y: 0)
-                .shadow(color: Color.neonGreen.opacity(glass ? 0.16 : (pastel ? 0.08 : 0.24)), radius: 24, x: 0, y: 0)
+                .shadow(color: themeShadowColor().opacity(pastel ? 0.30 : 0.7), radius: 8, x: 0, y: 2)
                 .offset(y: -8)
             }
         }
@@ -684,13 +651,21 @@ struct CopyDayPickerSheet: View {
 
                                     Spacer()
 
+                                    // numbers are text; each metric's colour sits on its icon
                                     HStack(spacing: 8) {
-                                        Label("\(Int(totalCal))", systemImage: "flame.fill")
-                                            .foregroundColor(.neonGreen)
-                                        Label("\(Int(totalProt))g", systemImage: "drop.fill")
-                                            .foregroundColor(.neonCyan)
+                                        Label {
+                                            Text("\(Int(totalCal))")
+                                        } icon: {
+                                            Image(systemName: "flame.fill").foregroundColor(.dataKcal)
+                                        }
+                                        Label {
+                                            Text("\(Int(totalProt))g")
+                                        } icon: {
+                                            Image(systemName: "drop.fill").foregroundColor(.dataProtein)
+                                        }
                                     }
                                     .font(.system(size: 11, weight: .heavy))
+                                    .foregroundColor(.appText)
                                 }
 
                                 if foods.isEmpty {
@@ -710,12 +685,12 @@ struct CopyDayPickerSheet: View {
                                                             .clipShape(RoundedRectangle(cornerRadius: 12))
                                                     } else {
                                                         RoundedRectangle(cornerRadius: 12)
-                                                            .fill(Color.neonGreen.opacity(0.12))
+                                                            .fill(Color.appText.opacity(0.06))
                                                             .frame(width: 52, height: 52)
                                                             .overlay(
                                                                 Image(systemName: "fork.knife")
                                                                     .font(.system(size: 14))
-                                                                    .foregroundColor(.neonGreen)
+                                                                    .foregroundColor(.appMuted)
                                                             )
                                                     }
 
@@ -758,7 +733,7 @@ struct CopyDayPickerSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .fontWeight(.bold)
                 }
             }

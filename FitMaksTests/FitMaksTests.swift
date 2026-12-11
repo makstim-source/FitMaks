@@ -859,14 +859,6 @@ struct FitMaksTests {
         #expect(workout.title == "Workout Highlight")
     }
 
-    @Test func sharePayloadAccentColorVariesByType() async throws {
-        let today = makeTodayPayload()
-        let streak = FitMaksSharePayload.streak(FitMaksShareStreakSnapshot(current: 3, target: 7, best30: 5, perfect30: 3))
-
-        #expect(today.accentColor == .neonGreen)
-        #expect(streak.accentColor == .fitOrange)
-    }
-
     @Test func sharePayloadEachCaseHasUniqueID() async throws {
         let a = makeTodayPayload()
         let b = makeTodayPayload()

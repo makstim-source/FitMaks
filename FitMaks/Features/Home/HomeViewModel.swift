@@ -616,7 +616,7 @@ final class HomeViewModel {
             .sorted { ($0.createdAt ?? $0.date) < ($1.createdAt ?? $1.date) }
 
         for (index, entry) in sourceFoods.enumerated() {
-            let fallbackImage = generatePlaceholderIcon(systemName: "fork.knife.circle.fill", color: .neonGreen)
+            let fallbackImage = generatePlaceholderIcon(systemName: "fork.knife.circle.fill")
             let copied = FoodEntry(
                 image: entry.uiImage ?? fallbackImage,
                 name: entry.name, calories: entry.calories, protein: entry.protein,

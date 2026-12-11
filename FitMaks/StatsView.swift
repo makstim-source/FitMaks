@@ -163,7 +163,7 @@ struct StatsView: View {
                             Text("Post")
                         }
                         .font(.system(size: 12, weight: .black))
-                        .foregroundColor(.fitOrange)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(light ? Color.appSurface : Color.appElevated))
@@ -171,14 +171,14 @@ struct StatsView: View {
                             Capsule()
                                 .stroke(light ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)
                         )
-                        .shadow(color: light ? Color.black.opacity(0.05) : .fitOrange.opacity(0.35), radius: 8)
+                        .shadow(color: light ? Color.black.opacity(0.05) : themeShadowColor(), radius: 8)
                     }
                     .buttonStyle(.plain)
                 }
 
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Close") { dismiss() }
-                        .foregroundColor(light ? .appAccentText : .neonGreen)
+                        .foregroundColor(.appText)
                         .bold()
                 }
             }
@@ -219,12 +219,9 @@ struct StatsView: View {
         return "\(StatsFormatters.shortDay(earlier)) — \(StatsFormatters.shortDay(later))"
     }
 
+    /// The report row is navigation, so its score line stays neutral; only a weak week (under 60%) turns red.
     private func scoreColor(for score: Int) -> Color {
-        switch score {
-        case 80...100: return .neonGreen
-        case 60..<80: return .fitOrange
-        default: return .fitRed
-        }
+        score < 60 ? .dataOver : .appMuted
     }
 
     private var statsAIInsightCard: some View {
@@ -233,7 +230,7 @@ struct StatsView: View {
             HStack(spacing: 8) {
                 Image(systemName: "brain.head.profile.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.fitPurple)
+                    .foregroundColor(.appText)
                 Text("AI WEEKLY INSIGHT")
                     .font(.system(size: 10, weight: .heavy))
                     .foregroundColor(.appMuted)
@@ -242,17 +239,17 @@ struct StatsView: View {
                 if !isPro {
                     Text("PRO")
                         .font(.system(size: 9, weight: .black))
-                        .foregroundColor(.black)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(Color.appText.opacity(0.12)))
                 }
             }
 
             if isPro {
                 if aiInsightLoading {
                     HStack(spacing: 10) {
-                        ProgressView().tint(.fitPurple)
+                        ProgressView().tint(.appMuted)
                         Text("Analyzing your week...")
                             .font(.caption)
                             .fontWeight(.bold)
@@ -270,7 +267,7 @@ struct StatsView: View {
                     Text(aiInsightError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.fitRed.opacity(0.8))
+                        .foregroundColor(.dataOver.opacity(0.8))
                 }
             } else {
                 ZStack {
@@ -289,10 +286,10 @@ struct StatsView: View {
                             Text("Unlock AI Insights")
                                 .font(.system(size: 13, weight: .black))
                         }
-                        .foregroundColor(.black)
+                        .foregroundColor(.appAccentText)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(themePrimaryButtonGradient()))
                     }
                     .buttonStyle(.plain)
                 }
@@ -304,7 +301,7 @@ struct StatsView: View {
                 .fill(Color.appElevated)
                 .overlay(
                     RoundedRectangle(cornerRadius: 24)
-                        .stroke(isPro ? Color.fitPurple.opacity(0.22) : Color.appBorder, lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -519,10 +516,10 @@ struct StatsView: View {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .fitRed : .neonGreen,
+                        calorieColor: isOver ? .dataOver : .dataKcal,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
+                        stepsColor: .dataSteps
                     )
                 }
             )
@@ -614,7 +611,7 @@ struct AchievementsView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Close") { dismiss() }
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .bold()
                 }
             }
@@ -745,10 +742,10 @@ struct AchievementsView: View {
                         isPerfect: stat.isPerfect,
                         calorieTitle: isOver ? "kcal over" : "kcal deficit",
                         calorieValue: stat.hasFood ? "\(abs(Int(stat.target - stat.consumed)))" : "—",
-                        calorieColor: isOver ? .fitRed : .neonGreen,
+                        calorieColor: isOver ? .dataOver : .dataKcal,
                         proteinValue: "\(Int(stat.protein))/\(Int(stat.proteinTarget))g",
                         stepsValue: "\(StatsFormatters.compactWholeSteps(stat.effectiveSteps))/10k",
-                        stepsColor: stat.stepBonus > 0 ? .fitOrange : .fitYellow
+                        stepsColor: .dataSteps
                     )
                 }
             )

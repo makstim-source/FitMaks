@@ -94,10 +94,10 @@ struct StatsAchievementsCard: View {
 
                     Text("\(unlockedChaosCount)/\(collection.chaos.count) unlocked")
                         .font(.caption2.weight(.heavy))
-                        .foregroundColor(light ? .appAccentText : .neonGreen)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(light ? Color.appSurface : Color.neonGreen.opacity(0.12)))
+                        .background(Capsule().fill(light ? Color.appSurface : Color.appText.opacity(0.08)))
                         .overlay(
                             Capsule()
                                 .stroke(light ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)
@@ -198,12 +198,11 @@ struct StatsAchievementUnlockBanner: View {
                     .foregroundColor(.appAccentText)
             }
             .frame(width: 50, height: 50)
-            .shadow(color: achievement.color.opacity(0.55), radius: 16)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Achievement unlocked")
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundColor(achievement.color)
+                    .foregroundColor(.appMuted)
                     .tracking(0.8)
 
                 Text(achievement.title)
@@ -235,10 +234,10 @@ struct StatsAchievementUnlockBanner: View {
                 .fill(Color.appElevated.opacity(0.98))
                 .overlay(
                     RoundedRectangle(cornerRadius: 22)
-                        .stroke(achievement.color.opacity(0.38), lineWidth: 1.2)
+                        .stroke(Color.appBorder, lineWidth: 1.2)
                 )
         )
-        .shadow(color: achievement.color.opacity(0.22), radius: 22, x: 0, y: 10)
+        .shadow(color: themeShadowColor(), radius: 22, x: 0, y: 10)
     }
 }
 
@@ -256,8 +255,8 @@ struct StatsAchievementUnlockPopup: View {
                     .fill(
                         RadialGradient(
                             colors: [
-                                achievement.color.opacity(0.9),
-                                achievement.color.opacity(0.34),
+                                Color.appText.opacity(0.12),
+                                Color.appText.opacity(0.04),
                                 .clear
                             ],
                             center: .center,
@@ -285,12 +284,12 @@ struct StatsAchievementUnlockPopup: View {
                     .font(.system(size: 32, weight: .black))
                     .foregroundColor(.appAccentText)
             }
-            .shadow(color: achievement.color.opacity(0.42), radius: 24, y: 8)
+            .shadow(color: themeShadowColor(), radius: 24, y: 8)
 
             VStack(spacing: 7) {
                 Text("Achievement unlocked")
                     .font(.system(size: 12, weight: .heavy))
-                    .foregroundColor(achievement.color)
+                    .foregroundColor(.appMuted)
                     .tracking(1)
 
                 Text(achievement.title)
@@ -337,8 +336,8 @@ struct StatsAchievementUnlockPopup: View {
                     .foregroundColor(.appAccentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(RoundedRectangle(cornerRadius: 18).fill(achievement.color))
-                    .shadow(color: achievement.color.opacity(0.3), radius: 12, y: 6)
+                    .background(RoundedRectangle(cornerRadius: 18).fill(themePrimaryButtonGradient()))
+                    .shadow(color: themeShadowColor(), radius: 12, y: 6)
                 }
                 .buttonStyle(.plain)
             }
@@ -367,7 +366,7 @@ struct StatsAchievementUnlockPopup: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 28)
-                        .stroke(achievement.color.opacity(0.34), lineWidth: 1.2)
+                        .stroke(Color.appBorder, lineWidth: 1.2)
                 )
         )
         .shadow(color: light ? Color.black.opacity(0.08) : .black.opacity(0.22), radius: 30, y: 14)
@@ -440,8 +439,6 @@ struct StatsAchievementTile: View {
     }
 
     var body: some View {
-        let light = isLightAppTheme()
-
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 ZStack {
@@ -459,8 +456,8 @@ struct StatsAchievementTile: View {
                                 )
                                 : LinearGradient(
                                     colors: [
-                                        achievement.color.opacity(0.08),
-                                        achievement.color.opacity(0.05)
+                                        Color.appText.opacity(0.08),
+                                        Color.appText.opacity(0.05)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -477,22 +474,20 @@ struct StatsAchievementTile: View {
                             .foregroundColor(.appText)
                             .offset(x: 18, y: -17)
                             .opacity(0.92)
-                            .shadow(color: light ? achievement.color.opacity(0.20) : .white.opacity(0.75), radius: 7)
+                            .shadow(color: themeShadowColor(), radius: 7)
                     }
                 }
                 .frame(width: 42, height: 42)
-                .shadow(color: achievement.isUnlocked ? achievement.color.opacity(0.54) : .clear, radius: 15)
 
                 Spacer()
 
                 Text(achievement.progressText)
                     .font(.system(size: isWide ? 11 : 10, weight: .heavy))
-                    .foregroundColor(achievement.isUnlocked ? .appAccentText : .appMuted)
+                    .foregroundColor(achievement.isUnlocked ? .appText : .appMuted)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(achievement.isUnlocked ? achievement.color : achievement.color.opacity(0.07)))
-                    .shadow(color: achievement.isUnlocked ? achievement.color.opacity(0.30) : .clear, radius: 8)
+                    .background(Capsule().fill(Color.appText.opacity(achievement.isUnlocked ? 0.12 : 0.06)))
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -526,29 +521,12 @@ struct StatsAchievementTile: View {
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 20)
-                .fill(
-                    achievement.isUnlocked
-                        ? LinearGradient(
-                            colors: [
-                                achievement.color.opacity(0.22),
-                                Color.appSurface,
-                                achievement.color.opacity(0.12)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                        : LinearGradient(
-                            colors: [Color.appSurface, Color.appSurface],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                )
+                .fill(Color.appSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 20)
-                .stroke(achievement.color.opacity(achievement.isUnlocked ? 0.55 : 0.12), lineWidth: achievement.isUnlocked ? 1.5 : 1)
+                .stroke(achievement.isUnlocked ? Color.appText.opacity(0.24) : Color.appBorder, lineWidth: achievement.isUnlocked ? 1.5 : 1)
         )
-        .shadow(color: achievement.isUnlocked ? achievement.color.opacity(light ? 0.10 : 0.18) : .clear, radius: 12, x: 0, y: 7)
     }
 }
 
@@ -597,7 +575,6 @@ struct StatsAchievementDetailSheet: View {
                             .foregroundColor(achievement.color)
                     }
                     .frame(width: 66, height: 66)
-                    .shadow(color: achievement.color.opacity(0.35), radius: 16)
 
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(alignment: .top, spacing: 10) {
@@ -612,7 +589,7 @@ struct StatsAchievementDetailSheet: View {
                                 Button(action: onShare) {
                                     Label("Post", systemImage: "camera.fill")
                                         .font(.system(size: 11, weight: .black))
-                                        .foregroundColor(.fitOrange)
+                                        .foregroundColor(.appText)
                                         .padding(.horizontal, 9)
                                         .padding(.vertical, 6)
                                         .background(Capsule().fill(light ? Color.appSurface : Color.appElevated))
@@ -620,7 +597,7 @@ struct StatsAchievementDetailSheet: View {
                                             Capsule()
                                                 .stroke(light ? Color.appBorder.opacity(0.7) : Color.clear, lineWidth: 1)
                                         )
-                                        .shadow(color: light ? Color.black.opacity(0.05) : .fitOrange.opacity(0.35), radius: 8)
+                                        .shadow(color: light ? Color.black.opacity(0.05) : themeShadowColor(), radius: 8)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -629,11 +606,11 @@ struct StatsAchievementDetailSheet: View {
                         Text(achievement.subtitle)
                             .font(.subheadline)
                             .fontWeight(.heavy)
-                            .foregroundColor(achievement.color)
+                            .foregroundColor(.appMuted)
 
                         HStack(spacing: 8) {
-                            StatsDetailLabel(text: achievement.family.label, color: achievement.color)
-                            StatsDetailLabel(text: achievement.rarity.label, color: achievement.color.opacity(0.82))
+                            StatsDetailLabel(text: achievement.family.label, color: .appMuted)
+                            StatsDetailLabel(text: achievement.rarity.label, color: .appMuted)
                         }
                     }
                 }
@@ -657,7 +634,7 @@ struct StatsAchievementDetailSheet: View {
                         Text(achievement.currentText)
                             .font(.caption)
                             .fontWeight(.black)
-                            .foregroundColor(achievement.color)
+                            .foregroundColor(.appText)
                     }
 
                     GeometryReader { proxy in
@@ -668,14 +645,13 @@ struct StatsAchievementDetailSheet: View {
                             Capsule()
                                 .fill(achievement.color)
                                 .frame(width: max(achievement.progress > 0 ? 12 : 0, proxy.size.width * CGFloat(achievement.progress)))
-                                .shadow(color: achievement.color.opacity(0.42), radius: 12)
                         }
                     }
                     .frame(height: 12)
                 }
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 20).fill(Color.appElevated))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(achievement.color.opacity(0.18), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
 
                 Spacer()
             }

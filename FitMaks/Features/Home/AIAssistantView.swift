@@ -62,12 +62,12 @@ struct AIAssistantView: View {
                                 }
 
                                 ForEach(messages) { msg in
-                                    CoachMessageBubble(message: msg, accentColor: .neonCyan)
+                                    CoachMessageBubble(message: msg)
                                         .id(msg.id)
                                 }
 
                                 if isWaiting {
-                                    CoachTypingBubble(accentColor: .neonCyan)
+                                    CoachTypingBubble()
                                         .id("TypingIndicator")
                                 }
                             }
@@ -131,7 +131,7 @@ struct AIAssistantView: View {
             HStack {
                 Label(aiPulseLabel, systemImage: "sparkles")
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundColor(.neonCyan)
+                    .foregroundColor(.appMuted)
                     .tracking(0.9)
 
                 Spacer()
@@ -151,7 +151,7 @@ struct AIAssistantView: View {
                     title: "Calories",
                     value: consumedCalories,
                     target: targetCalories,
-                    color: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? .fitRed : .neonGreen,
+                    color: consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? .dataOver : .dataKcal,
                     detail: consumedCalories > targetCalories
                         ? (consumedCalories > AppRules.caloriePerfectLimit(for: targetCalories) ? "\(Int(consumedCalories - targetCalories)) over" : "\(Int(consumedCalories - targetCalories)) over · grace")
                         : "\(Int(max(targetCalories - consumedCalories, 0))) deficit"
@@ -161,7 +161,7 @@ struct AIAssistantView: View {
                     title: "Protein",
                     value: consumedProtein,
                     target: targetProtein,
-                    color: .neonCyan,
+                    color: .dataProtein,
                     detail: consumedProtein >= targetProtein
                         ? "closed"
                         : (consumedProtein >= AppRules.completionMinimum(for: targetProtein) ? "within 3% grace" : "\(Int(max(targetProtein - consumedProtein, 0)))g missing")
@@ -175,7 +175,7 @@ struct AIAssistantView: View {
                     detailText: "cap \(Int(targetCarbs))g",
                     statusText: carbStatusLabel,
                     statusColor: carbStatusColor,
-                    tintColor: .fitOrange
+                    tintColor: .dataCarbs
                 )
 
                 compactMacroCard(
@@ -184,30 +184,20 @@ struct AIAssistantView: View {
                     detailText: "zone \(Int(fatLowerBound))-\(Int(fatUpperBound))g",
                     statusText: fatCompactStatusLabel,
                     statusColor: fatStatusColor,
-                    tintColor: .fitYellow
+                    tintColor: .dataFat
                 )
             }
         }
         .padding(18)
         .background(
             RoundedRectangle(cornerRadius: 26)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.neonCyan.opacity(0.16),
-                            Color.neonGreen.opacity(0.08),
-                            Color.appElevated
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .fill(themeCardGradient())
         )
         .overlay(
             RoundedRectangle(cornerRadius: 26)
                 .stroke(Color.appBorder, lineWidth: 1)
         )
-        .shadow(color: Color.neonCyan.opacity(0.12), radius: 18, x: 0, y: 10)
+        .shadow(color: themeShadowColor().opacity(0.5), radius: 18, x: 0, y: 10)
     }
 
     private enum QuickActionBehavior {
@@ -216,17 +206,18 @@ struct AIAssistantView: View {
         case focusInput
     }
 
-    private var quickActionItems: [(icon: String, title: String, subtitle: String, color: Color, behavior: QuickActionBehavior)] {
+    // shortcuts, not data: their icons stay neutral (colour means data)
+    private var quickActionItems: [(icon: String, title: String, subtitle: String, behavior: QuickActionBehavior)] {
         Calendar.current.isDateInTomorrow(selectedDate)
             ? [
-                ("calendar.badge.plus", "Plan tomorrow", "Build a meal plan for the day", .neonCyan, .autoSummary),
-                ("lightbulb.fill", "Suggest meals", "What should I eat based on my fridge?", .fitOrange, .sendPrompt("What should I eat tomorrow based on what's in my fridge? Suggest 3 meal options with calories and protein.")),
-                ("questionmark.bubble.fill", "Ask a question", "Anything about nutrition or fitness", .fitPurple, .focusInput),
+                ("calendar.badge.plus", "Plan tomorrow", "Build a meal plan for the day", .autoSummary),
+                ("lightbulb.fill", "Suggest meals", "What should I eat based on my fridge?", .sendPrompt("What should I eat tomorrow based on what's in my fridge? Suggest 3 meal options with calories and protein.")),
+                ("questionmark.bubble.fill", "Ask a question", "Anything about nutrition or fitness", .focusInput),
             ]
             : [
-                ("waveform.path.ecg", "Analyze my day", "Full breakdown with tips", .neonCyan, .autoSummary),
-                ("fork.knife", "Critique my meals", "Honest feedback on food choices", .fitOrange, .sendPrompt("Give me honest, specific feedback on my food choices today. What was good, what could be better, and what should I change?")),
-                ("questionmark.bubble.fill", "Ask a question", "Anything about nutrition or fitness", .fitPurple, .focusInput),
+                ("waveform.path.ecg", "Analyze my day", "Full breakdown with tips", .autoSummary),
+                ("fork.knife", "Critique my meals", "Honest feedback on food choices", .sendPrompt("Give me honest, specific feedback on my food choices today. What was good, what could be better, and what should I change?")),
+                ("questionmark.bubble.fill", "Ask a question", "Anything about nutrition or fitness", .focusInput),
             ]
     }
 
@@ -249,11 +240,11 @@ struct AIAssistantView: View {
                     HStack(spacing: 14) {
                         Image(systemName: action.icon)
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(action.color)
+                            .foregroundColor(.appText)
                             .frame(width: 40, height: 40)
                             .background(
                                 RoundedRectangle(cornerRadius: 14)
-                                    .fill(action.color.opacity(0.14))
+                                    .fill(Color.appText.opacity(0.10))
                             )
 
                         VStack(alignment: .leading, spacing: 3) {
@@ -365,10 +356,10 @@ struct AIAssistantView: View {
 
                 Text(statusText)
                     .font(.system(size: 9, weight: .heavy))
-                    .foregroundColor(statusText == "Base" || statusText == "In range" ? .black : .appAccentText)
+                    .foregroundColor(statusColor)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(statusColor))
+                    .background(Capsule().fill(statusColor.opacity(0.14)))
             }
 
             Text(valueText)
@@ -389,7 +380,7 @@ struct AIAssistantView: View {
                 .fill(Color.appElevated.opacity(0.78))
                 .overlay(
                     RoundedRectangle(cornerRadius: 18)
-                        .stroke(tintColor.opacity(0.16), lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -398,11 +389,9 @@ struct AIAssistantView: View {
         max(min(targetCarbs * 0.7, targetCarbs), 0)
     }
 
+    // only "Over" is a colour (red); Low and Base are plain statuses
     private var carbStatusColor: Color {
-        if consumedCarbs > targetCarbs { return .fitRed }
-        if consumedCarbs <= carbBurnThreshold { return .neonGreen }
-        if consumedCarbs <= targetCarbs { return .fitOrange }
-        return .fitRed
+        consumedCarbs > targetCarbs ? .dataOver : .appMuted
     }
 
     private var carbStatusLabel: String {
@@ -419,10 +408,9 @@ struct AIAssistantView: View {
         max(targetFat * 1.15, fatLowerBound + 6)
     }
 
+    // above the zone is over a limit (red); Low and In range are plain statuses
     private var fatStatusColor: Color {
-        if consumedFat < fatLowerBound { return .fitOrange }
-        if consumedFat > fatUpperBound { return .fitPurple }
-        return .fitYellow
+        consumedFat > fatUpperBound ? .dataOver : .appMuted
     }
 
     private var fatStatusDetail: String {
@@ -453,7 +441,7 @@ struct AIAssistantView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.neonCyan, lineWidth: 2)
+                                    .stroke(Color.appText.opacity(0.3), lineWidth: 2)
                             )
 
                         Button(action: { withAnimation { attachedImage = nil } }) {
@@ -474,7 +462,7 @@ struct AIAssistantView: View {
                 Button(action: { isShowingAttachmentDialog = true }) {
                     Image(systemName: "paperclip")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.neonCyan)
+                        .foregroundColor(.appText)
                         .frame(width: 42, height: 42)
                         .background(Circle().fill(Color.appSurface))
                 }
@@ -494,9 +482,9 @@ struct AIAssistantView: View {
                         .frame(width: 42, height: 42)
                         .background(
                             Circle()
-                                .fill((userMessage.isEmpty && attachedImage == nil) || isWaiting ? Color.gray : Color.neonCyan)
+                                .fill((userMessage.isEmpty && attachedImage == nil) || isWaiting ? AnyShapeStyle(Color.gray) : AnyShapeStyle(themePrimaryButtonGradient()))
                         )
-                        .shadow(color: Color.neonCyan.opacity((userMessage.isEmpty && attachedImage == nil) || isWaiting ? 0 : 0.45), radius: 10)
+                        .shadow(color: themeShadowColor().opacity((userMessage.isEmpty && attachedImage == nil) || isWaiting ? 0 : 0.6), radius: 10)
                 }
                 .disabled((userMessage.isEmpty && attachedImage == nil) || isWaiting)
             }

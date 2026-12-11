@@ -41,7 +41,7 @@ struct ForgeHeroRow: View {
                     unit: "/ \(Int(proteinTarget))g",
                     progress: protein / max(proteinTarget, 1),
                     ramp: ForgeHeat.temper,
-                    tint: .neonCyan
+                    tint: .dataProtein
                 )
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onProtein)
@@ -54,7 +54,7 @@ struct ForgeHeroRow: View {
                     unit: "/ \(ForgeFormat.short(stepsTarget))",
                     progress: steps / max(stepsTarget, 1),
                     ramp: ForgeHeat.patina,
-                    tint: .fitOrange
+                    tint: .dataSteps
                 )
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onSteps)
@@ -100,19 +100,19 @@ struct ForgeCalorieGauge: View {
                 .trim(from: 0, to: CGFloat(p) * fraction)
                 .stroke(
                     isOver
-                        ? AnyShapeStyle(Color.fitRed)
+                        ? AnyShapeStyle(Color.dataOver)
                         : AnyShapeStyle(AngularGradient(colors: ForgeHeat.heat, center: .center, startAngle: .degrees(0), endAngle: .degrees(sweep))),
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(start))
-                .shadow(color: (isOver ? Color.fitRed : Color.neonGreen).opacity(0.55), radius: 10)
+                .shadow(color: (isOver ? Color.dataOver : Color.dataKcal).opacity(0.55), radius: 10)
 
             // white-hot tip
             if p > 0.02 && !isOver {
                 Circle()
                     .fill(ForgeHeat.heat[4])
                     .frame(width: 7, height: 7)
-                    .shadow(color: Color.neonGreen.opacity(0.9), radius: 6)
+                    .shadow(color: Color.dataKcal.opacity(0.9), radius: 6)
                     .offset(x: 68)
                     .rotationEffect(.degrees(start + sweep * p))
             }
@@ -120,7 +120,7 @@ struct ForgeCalorieGauge: View {
             VStack(spacing: 1) {
                 Image(systemName: isOver ? "exclamationmark.triangle.fill" : "flame.fill")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(isOver ? .fitRed : .neonGreen)
+                    .foregroundColor(isOver ? .dataOver : .dataKcal)
                     .padding(.bottom, 2)
 
                 Text(value)
@@ -133,7 +133,7 @@ struct ForgeCalorieGauge: View {
                 Text(label.uppercased())
                     .font(.system(size: 9, weight: .heavy))
                     .tracking(1.2)
-                    .foregroundColor(isOver ? .fitRed : .neonGreen)
+                    .foregroundColor(isOver ? .dataOver : .dataKcal)
 
                 Text("of \(ForgeFormat.thousands(target)) kcal")
                     .font(.system(size: 9, weight: .bold))
@@ -217,17 +217,20 @@ struct ForgeHeatBar: View {
     }
 }
 
+/// A segment of a Forge segmented control (day mode on Home, tabs in My Food). Selection is not data, so it is neutral
+/// in every theme: the chosen segment is white on a faint white plate, the rest grey.
 struct ForgeModeLabel: View {
     var systemName: String
     var title: String
-    var accent: Color
+    /// kept so existing call sites compile; a selected segment no longer takes a colour
+    var accent: Color = .appText
     var isSelected: Bool
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: systemName)
                 .font(.system(size: 10, weight: .black))
-                .foregroundColor(isSelected ? accent : accent.opacity(0.75))
+                .foregroundColor(isSelected ? .appText : .appMuted)
             Text(title.uppercased())
                 .font(.system(size: 8, weight: .heavy))
                 .tracking(0.8)
@@ -237,18 +240,17 @@ struct ForgeModeLabel: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(isSelected ? accent.opacity(0.22) : Color.clear)
+                .fill(isSelected ? Color.appText.opacity(0.12) : Color.clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .stroke(isSelected ? accent.opacity(0.7) : Color.appBorder, lineWidth: 1)
+                .stroke(isSelected ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1)
         )
         .overlay(alignment: .bottom) {
             if isSelected {
                 Capsule()
-                    .fill(accent)
+                    .fill(Color.appText)
                     .frame(width: 16, height: 2)
-                    .shadow(color: accent.opacity(0.9), radius: 3)
                     .offset(y: 1)
             }
         }

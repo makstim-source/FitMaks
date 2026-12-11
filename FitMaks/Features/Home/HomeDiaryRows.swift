@@ -20,10 +20,10 @@ struct HomeFoodRow: View {
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(Color.neonGreen.opacity(0.12))
+                        .fill(Color.appText.opacity(0.06))
                     Image(systemName: "fork.knife")
                         .font(.system(size: 15))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appMuted)
                 }
                 .frame(width: 50, height: 50)
             }
@@ -36,22 +36,10 @@ struct HomeFoodRow: View {
                     .fixedSize(horizontal: true, vertical: false)
 
                 HStack(spacing: 6) {
-                    Label("\(Int(entry.calories))", systemImage: "flame.fill")
-                        .foregroundColor(.neonGreen)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                    Label("\(Int(entry.protein))g", systemImage: "drop.fill")
-                        .foregroundColor(.neonCyan)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                    Label("\(Int(entry.carbs))g", systemImage: "leaf.fill")
-                        .foregroundColor(.fitOrange)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                    Label("\(Int(entry.fat))g", systemImage: "circle.inset.filled")
-                        .foregroundColor(.fitYellow)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                    macroLabel("\(Int(entry.calories))", systemName: "flame.fill", color: .dataKcal)
+                    macroLabel("\(Int(entry.protein))g", systemName: "drop.fill", color: .dataProtein)
+                    macroLabel("\(Int(entry.carbs))g", systemName: "leaf.fill", color: .dataCarbs)
+                    macroLabel("\(Int(entry.fat))g", systemName: "circle.inset.filled", color: .dataFat)
                 }
                 .font(.system(size: 10, weight: .heavy))
             }
@@ -76,6 +64,19 @@ struct HomeFoodRow: View {
             }
         }
     }
+
+    /// a number with its metric icon: the colour sits on the icon, the number is text
+    private func macroLabel(_ text: String, systemName: String, color: Color) -> some View {
+        Label {
+            Text(text)
+                .foregroundColor(.appText.opacity(0.78))
+        } icon: {
+            Image(systemName: systemName)
+                .foregroundColor(color)
+        }
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
+    }
 }
 
 struct HomeTrainingRow: View {
@@ -94,13 +95,13 @@ struct HomeTrainingRow: View {
                     .scaledToFill()
                     .frame(width: 56, height: 56)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonCyan.opacity(0.25), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.neonCyan.opacity(0.14))
+                        .fill(Color.appText.opacity(0.06))
                     Image(systemName: "figure.run")
-                        .foregroundColor(.fitBlue)
+                        .foregroundColor(.appMuted)
                 }
                 .frame(width: 56, height: 56)
             }
@@ -112,10 +113,16 @@ struct HomeTrainingRow: View {
                     .foregroundColor(.appText)
                     .lineLimit(2)
 
-                Label(trainingSummary, systemImage: "flame.fill")
-                    .font(.caption.bold())
-                    .foregroundColor(.fitBlue)
-                    .lineLimit(1)
+                // burned kcal is activity: its flame carries the activity colour, the details are muted text
+                Label {
+                    Text(trainingSummary)
+                } icon: {
+                    Image(systemName: "flame.fill")
+                        .foregroundColor(.dataSteps)
+                }
+                .font(.caption.bold())
+                .foregroundColor(.appMuted)
+                .lineLimit(1)
             }
 
             Spacer()
@@ -128,8 +135,8 @@ struct HomeTrainingRow: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.neonCyan.opacity(0.08))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonCyan.opacity(0.16), lineWidth: 1))
+                .fill(Color.appSurface)
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
         )
         .task(id: entry.id) {
             let id = entry.id.uuidString
@@ -166,21 +173,22 @@ struct TrainingDetailOverlay: View {
                 }
                 Spacer()
                 if let onShare {
+                    // a secondary action: neutral, no glow
                     Button(action: onShare) {
                         Label("Post", systemImage: "camera.fill")
                             .font(.system(size: 12, weight: .black))
-                            .foregroundColor(.fitOrange)
+                            .foregroundColor(.appText)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(Color.appElevated))
-                            .shadow(color: .fitOrange.opacity(0.35), radius: 8)
+                            .background(Capsule().fill(Color.appSurface))
+                            .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
                 Button(action: onDone) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title2)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.appMuted)
                 }
             }
             .padding(.horizontal, 20)
@@ -189,13 +197,14 @@ struct TrainingDetailOverlay: View {
 
             ScrollView {
                 VStack(spacing: 14) {
+                    // burned kcal, steps and lifted weight are all activity: one activity colour on their icons
                     HStack(spacing: 10) {
-                        trainingMetric(value: "\(Int(entry.caloriesBurned))", unit: "kcal", icon: "flame.fill", color: .neonGreen)
+                        trainingMetric(value: "\(Int(entry.caloriesBurned))", unit: "kcal", icon: "flame.fill", color: .dataSteps)
                         if let steps = entry.steps, steps > 0 {
-                            trainingMetric(value: "\(Int(steps))", unit: "steps", icon: "figure.walk", color: .neonCyan)
+                            trainingMetric(value: "\(Int(steps))", unit: "steps", icon: "figure.walk", color: .dataSteps)
                         }
                         if let tonnage = entry.tonnageKg, tonnage > 0 {
-                            trainingMetric(value: "\(Int(tonnage))", unit: "kg", icon: "dumbbell.fill", color: .fitPurple)
+                            trainingMetric(value: "\(Int(tonnage))", unit: "kg", icon: "dumbbell.fill", color: .dataSteps)
                         }
                     }
 
@@ -203,7 +212,7 @@ struct TrainingDetailOverlay: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Label("AI Summary", systemImage: "sparkles")
                                 .font(.system(size: 11, weight: .heavy))
-                                .foregroundColor(.neonCyan)
+                                .foregroundColor(.appMuted)
 
                             Text(summary)
                                 .font(.system(size: 13, weight: .semibold))
@@ -215,7 +224,7 @@ struct TrainingDetailOverlay: View {
                         .background(
                             RoundedRectangle(cornerRadius: 16)
                                 .fill(Color.appSurface)
-                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonCyan.opacity(0.12), lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
                         )
                     }
 
@@ -235,7 +244,7 @@ struct TrainingDetailOverlay: View {
         .background(
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.appElevated)
-                .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.neonCyan.opacity(0.14), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
         )
         .padding(.horizontal, 20)
         .frame(maxHeight: UIScreen.main.bounds.height * 0.7)
@@ -262,7 +271,7 @@ struct TrainingDetailOverlay: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color.appSurface)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(color.opacity(0.15), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
         )
     }
 }
@@ -287,7 +296,8 @@ struct HomeProcessingRow: View {
             : [("Analyzing image...", 0.35), ("Analyzing food...", 0.70), ("Calculating calories...", 0.95)]
     }
 
-    private var color: Color { item.isTraining ? .fitBlue : .neonGreen }
+    /// analysis progress is a status, not data: neutral in every theme
+    private var color: Color { .appText }
 
     var body: some View {
         HStack(spacing: 13) {
@@ -298,8 +308,8 @@ struct HomeProcessingRow: View {
         .padding(13)
         .background(
             RoundedRectangle(cornerRadius: 22)
-                .fill(color.opacity(0.10))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(color.opacity(0.24), lineWidth: 1))
+                .fill(Color.appSurface)
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.appBorder, lineWidth: 1))
         )
         .task(id: item.id) {
             await animateProgress()
@@ -324,7 +334,7 @@ struct HomeProcessingRow: View {
 
             if item.statusTitle == nil {
                 Circle()
-                    .stroke(color.opacity(0.25), lineWidth: 3.5)
+                    .stroke(color.opacity(0.18), lineWidth: 3.5)
                     .frame(width: 46, height: 46)
 
                 Circle()
@@ -336,7 +346,7 @@ struct HomeProcessingRow: View {
 
                 Text("\(Int(progress * 100))%")
                     .font(.system(size: 11, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(.appText)
             }
         }
         .frame(width: 56, height: 56)

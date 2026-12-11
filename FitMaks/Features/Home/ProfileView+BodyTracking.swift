@@ -13,12 +13,12 @@ extension ProfileView {
                 VStack(alignment: .leading, spacing: 5) {
                     Label("BODY TRACKER", systemImage: "chart.xyaxis.line")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(light ? .appAccentText.opacity(0.78) : .neonGreen)
+                        .foregroundColor(.appMuted)
                         .tracking(0.8)
 
                     Text(latestBodyMetric.map { "\(String(format: "%.1f", $0.weightKg)) kg" } ?? "Log your weight")
                         .font(.system(size: 30, weight: .black))
-                        .foregroundColor(selectedBodyChartMetric == .weight ? .neonGreen : .appText)
+                        .foregroundColor(.appText)
                         .onTapGesture {
                             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                                 selectedBodyChartMetric = .weight
@@ -38,10 +38,10 @@ extension ProfileView {
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 16, weight: .black))
-                            .foregroundColor(selectedBodyChartMetric.color)
+                            .foregroundColor(.appText)
                             .frame(width: 38, height: 38)
                             .background(Circle().fill(Color.appSurface))
-                            .overlay(Circle().stroke(selectedBodyChartMetric.color.opacity(0.18), lineWidth: 1))
+                            .overlay(Circle().stroke(Color.appBorder, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -65,7 +65,7 @@ extension ProfileView {
                         entries: chartMetrics,
                         metric: selectedBodyChartMetric,
                         range: selectedWeightRange,
-                        accentColor: selectedBodyChartMetric.color,
+                        accentColor: .appText,
                         selectedDate: $selectedBodyChartPointDate,
                         isInteracting: $isInteractingWithBodyChart,
                         onSelectionChanged: noteBodyChartSelection
@@ -81,12 +81,12 @@ extension ProfileView {
 
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
-                    bodyMetricActionButton(title: "Type", systemName: "keyboard.fill", color: .neonGreen) {
+                    bodyMetricActionButton(title: "Type", systemName: "keyboard.fill") {
                         prepareManualWeightSheet()
                         isShowingWeightInput = true
                     }
 
-                    bodyMetricActionButton(title: "Screenshot", systemName: "photo.on.rectangle.angled", color: .neonCyan) {
+                    bodyMetricActionButton(title: "Screenshot", systemName: "photo.on.rectangle.angled") {
                         bodyScanSourceType = .photoLibrary
                         isShowingBodyImagePicker = true
                     }
@@ -100,7 +100,7 @@ extension ProfileView {
             if isAnalyzingBodyScan || isImportingHealthMetrics {
                 HStack(spacing: 10) {
                     ProgressView()
-                        .tint(light ? selectedBodyChartMetric.color : .neonGreen)
+                        .tint(.appText)
 
                     Text(isImportingHealthMetrics ? "Importing Apple Health history..." : "Reading scale data...")
                         .font(.caption)
@@ -117,9 +117,9 @@ extension ProfileView {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 28)
-                .stroke(light ? Color.appBorder.opacity(0.75) : Color.neonGreen.opacity(0.18), lineWidth: 1)
+                .stroke(light ? Color.appBorder.opacity(0.75) : Color.appBorder, lineWidth: 1)
         )
-        .shadow(color: light ? Color.black.opacity(0.04) : Color.neonGreen.opacity(0.10), radius: 22, x: 0, y: 10)
+        .shadow(color: light ? Color.black.opacity(0.04) : themeShadowColor(), radius: 22, x: 0, y: 10)
     }
 
     var emptyWeightState: some View {
@@ -165,7 +165,7 @@ extension ProfileView {
                         Label("Back to today", systemImage: "arrow.uturn.backward")
                             .font(.caption2)
                             .fontWeight(.heavy)
-                            .foregroundColor(.neonGreen)
+                            .foregroundColor(.appText)
                     }
                     .buttonStyle(.plain)
                 }
@@ -192,16 +192,16 @@ extension ProfileView {
                     Text(range.title)
                         .font(forge ? .system(size: 10, weight: .heavy) : .caption)
                         .fontWeight(.heavy)
-                        .foregroundColor(selectedWeightRange == range ? .appAccentText : (forge ? .appMuted : .appText))
+                        .foregroundColor(selectedWeightRange == range ? .appText : .appMuted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, forge ? 6 : 10)
                         .background(
                             Capsule()
-                                .fill(selectedWeightRange == range ? AnyShapeStyle(forge ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(Color.neonGreen)) : AnyShapeStyle(Color.appSurface))
+                                .fill(selectedWeightRange == range ? Color.appText.opacity(0.12) : Color.appSurface)
                         )
                         .overlay(
                             Capsule()
-                                .stroke(selectedWeightRange == range ? Color.neonGreen.opacity(0.55) : Color.appBorder, lineWidth: 1)
+                                .stroke(selectedWeightRange == range ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
@@ -248,7 +248,7 @@ extension ProfileView {
             HStack(spacing: 8) {
                 Image(systemName: "brain.head.profile.fill")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.fitPurple)
+                    .foregroundColor(.appMuted)
                 Text("AI WEIGHT ANALYSIS")
                     .font(.system(size: 9, weight: .heavy))
                     .foregroundColor(.appMuted)
@@ -257,17 +257,17 @@ extension ProfileView {
                 if !isPro {
                     Text("PRO")
                         .font(.system(size: 9, weight: .black))
-                        .foregroundColor(.black)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(Color.appText.opacity(0.12)))
                 }
             }
 
             if isPro {
                 if aiWeightLoading {
                     HStack(spacing: 10) {
-                        ProgressView().tint(.fitPurple)
+                        ProgressView().tint(.appText)
                         Text("Analyzing trends...")
                             .font(.caption)
                             .fontWeight(.bold)
@@ -291,7 +291,7 @@ extension ProfileView {
                         }
                         .font(.caption)
                         .fontWeight(.bold)
-                        .foregroundColor(.fitPurple)
+                        .foregroundColor(.appText)
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -304,7 +304,7 @@ extension ProfileView {
                             Text("Analyze my weight trend")
                                 .font(.system(size: 13, weight: .bold))
                         }
-                        .foregroundColor(.fitPurple)
+                        .foregroundColor(.appText)
                     }
                     .buttonStyle(.plain)
                 }
@@ -325,10 +325,10 @@ extension ProfileView {
                             Text("Unlock AI Analysis")
                                 .font(.system(size: 12, weight: .black))
                         }
-                        .foregroundColor(.black)
+                        .foregroundColor(.appAccentText)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(themePrimaryButtonGradient()))
                     }
                     .buttonStyle(.plain)
                 }
@@ -340,7 +340,7 @@ extension ProfileView {
                 .fill(Color.appSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
-                        .stroke(isPro ? Color.fitPurple.opacity(0.18) : Color.appBorder, lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -455,7 +455,7 @@ extension ProfileView {
                     Button("Done") {
                         isShowingBodyMetricHistory = false
                     }
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.appText)
                     .bold()
                 }
             }
@@ -481,7 +481,7 @@ extension ProfileView {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("LOG BODY DATA")
                                 .font(.system(size: 11, weight: .heavy))
-                                .foregroundColor(.neonGreen)
+                                .foregroundColor(.appMuted)
                                 .tracking(1)
 
                             Text("Add what you know.")
@@ -529,7 +529,7 @@ extension ProfileView {
                     Button("Save") {
                         saveManualBodyMetric()
                     }
-                    .foregroundColor(.neonGreen)
+                    .foregroundColor(.dataKcal)
                     .bold()
                     .disabled(number(from: manualWeightText) == nil)
                 }
@@ -555,7 +555,7 @@ extension ProfileView {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("DATE NEEDED")
                             .font(.system(size: 11, weight: .heavy))
-                            .foregroundColor(.fitOrange)
+                            .foregroundColor(.appMuted)
                             .tracking(1)
 
                         Text("When was this measured?")
@@ -571,15 +571,15 @@ extension ProfileView {
 
                     if let pendingScannedBodyMetric {
                         HStack(spacing: 10) {
-                            bodyMetricReadoutCard(title: "Weight", value: "\(String(format: "%.1f", pendingScannedBodyMetric.weightKg))kg", color: .neonGreen)
-                            bodyMetricReadoutCard(title: "Fat", value: percentText(pendingScannedBodyMetric.bodyFatPercent), color: .fitOrange)
-                            bodyMetricReadoutCard(title: "Muscle", value: percentText(pendingScannedBodyMetric.musclePercent), color: .neonCyan)
+                            bodyMetricReadoutCard(title: "Weight", value: "\(String(format: "%.1f", pendingScannedBodyMetric.weightKg))kg")
+                            bodyMetricReadoutCard(title: "Fat", value: percentText(pendingScannedBodyMetric.bodyFatPercent))
+                            bodyMetricReadoutCard(title: "Muscle", value: percentText(pendingScannedBodyMetric.musclePercent))
                         }
                     }
 
                     DatePicker("Date", selection: $pendingBodyMetricDate, displayedComponents: .date)
                         .datePickerStyle(.graphical)
-                        .tint(.neonGreen)
+                        .tint(.dataKcal)
                         .padding(14)
                         .background(RoundedRectangle(cornerRadius: 24).fill(Color.appElevated))
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.appBorder, lineWidth: 1))
@@ -603,7 +603,7 @@ extension ProfileView {
                     Button("Save") {
                         savePendingScannedBodyMetric()
                     }
-                    .foregroundColor(.neonGreen)
+                    .foregroundColor(.dataKcal)
                     .bold()
                 }
             }
@@ -642,28 +642,26 @@ extension ProfileView {
     func trendPill(_ delta: Double) -> some View {
         let isDown = delta < -0.15
         let isUp = delta > 0.15
-        let color: Color = isDown ? .neonGreen : (isUp ? .fitOrange : .neonCyan)
         let symbol = isDown ? "arrow.down.right" : (isUp ? "arrow.up.right" : "equal")
         let text = abs(delta) < 0.15 ? "stable" : "\(delta > 0 ? "+" : "")\(String(format: "%.1f", delta)) kg"
 
         return Label(text, systemImage: symbol)
             .font(.caption)
             .fontWeight(.heavy)
-            .foregroundColor(color)
+            .foregroundColor(.appMuted)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(Capsule().fill(color.opacity(0.15)))
+            .background(Capsule().fill(Color.appText.opacity(0.08)))
     }
 
-    func bodyMetricActionButton(title: String, systemName: String, color: Color, action: @escaping () -> Void) -> some View {
+    func bodyMetricActionButton(title: String, systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: systemName)
                     .font(.system(size: 16, weight: .black))
-                    .foregroundColor(.appAccentText)
+                    .foregroundColor(.appText)
                     .frame(width: 38, height: 38)
-                    .background(Circle().fill(color))
-                    .shadow(color: color.opacity(0.30), radius: 8)
+                    .background(Circle().fill(Color.appText.opacity(0.10)))
 
                 Text(title)
                     .font(.caption)
@@ -687,10 +685,9 @@ extension ProfileView {
             HStack(spacing: 10) {
                 Image(systemName: "heart.text.square.fill")
                     .font(.system(size: 15, weight: .black))
-                    .foregroundColor(.appAccentText)
+                    .foregroundColor(.appText)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(neonPurple))
-                    .shadow(color: neonPurple.opacity(0.30), radius: 8)
+                    .background(Circle().fill(Color.appText.opacity(0.10)))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Upload from Apple Health")
@@ -711,12 +708,12 @@ extension ProfileView {
 
                 Image(systemName: "arrow.down.circle.fill")
                     .font(.system(size: 16, weight: .black))
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.appMuted)
             }
             .padding(12)
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 20).fill(Color.appSurface))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(neonPurple.opacity(0.18), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(isAnalyzingBodyScan || isImportingHealthMetrics)
@@ -741,22 +738,22 @@ extension ProfileView {
 
                 Text(value)
                     .font(.system(size: 18, weight: .black))
-                    .foregroundColor(value == "—" ? .appMuted : metric.color)
+                    .foregroundColor(value == "—" ? .appMuted : .appText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
             .padding(13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
+            .background(RoundedRectangle(cornerRadius: 18).fill(selectedBodyChartMetric == metric ? Color.appText.opacity(0.10) : Color.appSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(selectedBodyChartMetric == metric ? metric.color.opacity(0.75) : metric.color.opacity(0.16), lineWidth: selectedBodyChartMetric == metric ? 1.5 : 1)
+                    .stroke(selectedBodyChartMetric == metric ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: selectedBodyChartMetric == metric ? 1.5 : 1)
             )
         }
         .buttonStyle(.plain)
     }
 
-    func bodyMetricReadoutCard(title: String, value: String, color: Color) -> some View {
+    func bodyMetricReadoutCard(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title.uppercased())
                 .font(.system(size: 9, weight: .heavy))
@@ -765,14 +762,14 @@ extension ProfileView {
 
             Text(value)
                 .font(.system(size: 18, weight: .black))
-                .foregroundColor(value == "—" ? .appMuted : color)
+                .foregroundColor(value == "—" ? .appMuted : .appText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(color.opacity(0.16), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.appBorder, lineWidth: 1))
     }
 
     func bodyMetricHistoryRow(_ entry: BodyMetricEntry) -> some View {
@@ -819,9 +816,9 @@ extension ProfileView {
                 // Forge: a smaller button, still red
                 Image(systemName: "trash.fill")
                     .font(.system(size: AppTheme.current.isForge ? 12 : 13, weight: .black))
-                    .foregroundColor(.fitRed)
+                    .foregroundColor(.dataOver)
                     .frame(width: AppTheme.current.isForge ? 30 : 36, height: AppTheme.current.isForge ? 30 : 36)
-                    .background(Circle().fill(Color.fitRed.opacity(0.12)))
+                    .background(Circle().fill(Color.dataOver.opacity(0.12)))
             }
             .buttonStyle(.plain)
         }
@@ -841,7 +838,7 @@ extension ProfileView {
                 Text(required ? "Required" : "Optional")
                     .font(.caption2)
                     .fontWeight(.semibold)
-                    .foregroundColor(required ? .neonGreen : .appMuted)
+                    .foregroundColor(required ? .appText : .appMuted)
             }
 
             Spacer()

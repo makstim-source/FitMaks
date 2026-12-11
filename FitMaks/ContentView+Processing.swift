@@ -24,7 +24,7 @@ extension HomeViewModel {
         }
         guard canUseFreeAIScan else { isShowingPaywall = true; return }
 
-        let textImage = generatePlaceholderIcon(systemName: "brain", color: .neonGreen)
+        let textImage = generatePlaceholderIcon(systemName: "brain")
         let item = ProcessingItem(
             images: [textImage],
             textPrompt: manualText,
@@ -42,7 +42,7 @@ extension HomeViewModel {
             return
         }
 
-        let textImage = generatePlaceholderIcon(systemName: "figure.run", color: .fitWarm)
+        let textImage = generatePlaceholderIcon(systemName: "figure.run")
         let item = ProcessingItem(
             images: [textImage],
             textPrompt: manualText,

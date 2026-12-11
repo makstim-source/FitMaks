@@ -7,11 +7,6 @@ extension ProfileView {
         return useCustomGoals ? "CUSTOM" : goalBadgeText
     }
 
-    var previewBadgeColor: Color {
-        if isAdaptiveActive { return .neonGreen }
-        return useCustomGoals ? neonPurple : goalBadgeColor
-    }
-
     var previewExplanation: String {
         if isAdaptiveActive {
             return "Adaptive target: set from your diary and your weigh-ins, \(adjustmentText) for your goal. Training days add their workout bonus on top."
@@ -40,7 +35,7 @@ extension ProfileView {
                         .foregroundColor(.appMuted)
                 }
             }
-            .tint(neonPurple)
+            .tint(.dataKcal)
             .accessibilityIdentifier("adaptiveCaloriesToggle")
             .onChange(of: useAdaptiveCalories) { _, isOn in
                 if !isOn {
@@ -116,7 +111,7 @@ extension ProfileView {
         return HStack(spacing: 10) {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle.dashed")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundColor(isDone ? .neonGreen : .appMuted)
+                .foregroundColor(isDone ? .appText : .appMuted)
 
             Text(title)
                 .font(.subheadline)

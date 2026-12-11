@@ -608,10 +608,10 @@ struct ContentView: View {
 
                 Text("\(homePerfectStreak)/7")
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundColor(homePerfectStreak >= 7 ? .black : streak)
+                    .foregroundColor(homePerfectStreak >= 7 ? .appAccentText : streak)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(homePerfectStreak >= 7 ? streak : Color.black))
+                    .background(Capsule().fill(homePerfectStreak >= 7 ? streak : Color.appBackgroundStart))
                     .overlay(Capsule().stroke(streak.opacity(0.55), lineWidth: 1))
                     .offset(x: 7, y: 5)
             }
@@ -651,8 +651,8 @@ struct ContentView: View {
                             ? dailyProgress.effectiveSteps / max(targetSteps, 1)
                             : dailyProgress.countedSteps / max(targetSteps, 1),
                         bonusProgress: dailyProgress.stepWin ? 0 : dailyProgress.stepBonus / max(targetSteps, 1),
-                        bonusColor: .fitOrange,
-                        color: viewModel.getStepsColor(steps: dailyProgress.effectiveSteps, target: targetSteps),
+                        bonusColor: Color.dataSteps.opacity(0.55),
+                        color: .dataSteps,
                         systemName: "shoeprints.fill"
                     )
                     .onTapGesture { viewModel.openGoalBreakdown(.steps) }
@@ -664,7 +664,7 @@ struct ContentView: View {
                         value: caloriesAboveTarget ? "\(Int(dailyCaloriesConsumed - maxCalories))" : "\(Int(max(dailyCaloriesRemaining, 0)))",
                         subtitle: caloriesAboveTarget ? (caloriesOutsideGrace ? "over" : "grace") : "deficit",
                         progress: dailyCaloriesConsumed / max(maxCalories, 1),
-                        color: caloriesOutsideGrace ? .fitRed : .neonGreen,
+                        color: caloriesOutsideGrace ? .dataOver : .dataKcal,
                         systemName: caloriesOutsideGrace ? "exclamationmark.triangle.fill" : "flame.fill"
                     )
                     .onTapGesture { viewModel.openGoalBreakdown(.calories) }
@@ -674,7 +674,7 @@ struct ContentView: View {
                         value: "\(Int(dailyProtein))g",
                         subtitle: "of \(Int(targetProtein))g",
                         progress: dailyProtein / max(targetProtein, 1),
-                        color: .neonCyan,
+                        color: .dataProtein,
                         systemName: "drop.fill"
                     )
                     .onTapGesture { viewModel.openGoalBreakdown(.protein) }
@@ -701,7 +701,7 @@ struct ContentView: View {
         .padding(12)
         .background(HomeStatsPanelBackground(isPerfectPastDay: isPerfectPastDay))
         .overlay(HomeStatsPanelCelebrationOverlay(isPerfectPastDay: isPerfectPastDay))
-        .shadow(color: isPerfectPastDay ? Color.fitYellow.opacity(pastel ? 0.05 : 0.08) : themeShadowColor().opacity(pastel ? 0.20 : 0.55), radius: isPerfectPastDay ? (pastel ? 8 : 12) : (pastel ? 7 : 10), x: 0, y: pastel ? 4 : 8)
+        .shadow(color: themeShadowColor().opacity(pastel ? 0.20 : 0.55), radius: isPerfectPastDay ? (pastel ? 8 : 12) : (pastel ? 7 : 10), x: 0, y: pastel ? 4 : 8)
         .padding(.horizontal, 15)
     }
 
@@ -835,12 +835,13 @@ struct ContentView: View {
                     Button {
                         isShowingClearDayConfirm = true
                     } label: {
+                        // deleting the day is destructive: red
                         Text("Clear")
                             .font(.system(size: 8, weight: .heavy))
-                            .foregroundColor(.fitRed.opacity(0.85))
+                            .foregroundColor(.dataOver.opacity(0.85))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
-                            .background(Capsule().fill(Color.fitRed.opacity(0.1)))
+                            .background(Capsule().fill(Color.dataOver.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -902,7 +903,8 @@ struct ContentView: View {
     private var emptyDiaryCard: some View {
         let pastel = isPastelDayTheme()
         let glass = isIPhoneGlassTheme()
-        let accent = glass ? Color.neonGreen : (pastel ? Color.neonCyan : Color.neonGreen)
+        // an empty day is an invitation, not data: a neutral card; the "+" in the dock stays the one coloured button
+        let accent = Color.appText
         let isTomorrow = Calendar.current.isDateInTomorrow(viewModel.selectedDate)
         // Forge's hero is taller, so the diary panel is shorter: a compact card keeps "Copy from another day" in view
         let forge = AppTheme.current.isForge
@@ -912,12 +914,12 @@ struct ContentView: View {
                 VStack(spacing: forge ? 10 : 15) {
                     ZStack {
                         Circle()
-                            .fill(accent.opacity(0.12))
+                            .fill(accent.opacity(0.08))
                             .frame(width: forge ? 54 : 78, height: forge ? 54 : 78)
 
                         Image(systemName: "fork.knife.circle.fill")
                             .font(.system(size: forge ? 30 : 44))
-                            .foregroundColor(accent.opacity(0.85))
+                            .foregroundColor(accent.opacity(0.8))
                     }
 
                     VStack(spacing: 5) {
@@ -942,10 +944,10 @@ struct ContentView: View {
                         .fill(
                             LinearGradient(
                                 colors: glass
-                                    ? [Color.neonGreen.opacity(0.08), Color.appSurface, Color.appElevated]
+                                    ? [accent.opacity(0.04), Color.appSurface, Color.appElevated]
                                     : (pastel
                                         ? [Color.appElevated, Color.appSurface, Color.appElevated]
-                                        : [Color.neonGreen.opacity(0.10), Color.appSurface.opacity(0.84), Color.appElevated]),
+                                        : [accent.opacity(0.05), Color.appSurface.opacity(0.84), Color.appElevated]),
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -953,7 +955,7 @@ struct ContentView: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 24)
-                        .stroke(accent.opacity(glass ? 0.18 : (pastel ? 0.16 : 0.18)), lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
             }
             .buttonStyle(.plain)
@@ -990,13 +992,13 @@ struct ContentView: View {
 
         return HStack(spacing: 0) {
             HStack(spacing: 12) {
-                HomeDockButton(title: "Food", systemName: "takeoutbag.and.cup.and.straw.fill", color: .neonCyan) {
+                HomeDockButton(title: "Food", systemName: "takeoutbag.and.cup.and.straw.fill") {
                     viewModel.isSelectionModeForFridge = false
                     viewModel.initialMyFoodTab = 0
                     viewModel.isShowingMyFood = true
                 }
 
-                HomeDockButton(title: "Post", systemName: "camera.fill", color: .fitOrange) {
+                HomeDockButton(title: "Post", systemName: "camera.fill") {
                     viewModel.livePayload = todaySharePayload()
                 }
             }
@@ -1024,11 +1026,11 @@ struct ContentView: View {
             .padding(.horizontal, 10)
 
             HStack(spacing: 12) {
-                HomeDockButton(title: "Badges", systemName: "medal.fill", color: .fitYellow) {
+                HomeDockButton(title: "Badges", systemName: "medal.fill") {
                     viewModel.isShowingAchievements = true
                 }
 
-                HomeDockButton(title: "Profile", systemName: "person.crop.circle.badge.checkmark", color: .fitPurple) {
+                HomeDockButton(title: "Profile", systemName: "person.crop.circle.badge.checkmark") {
                     viewModel.isShowingProfile = true
                 }
             }

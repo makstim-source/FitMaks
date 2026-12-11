@@ -57,7 +57,7 @@ extension ProfileView {
                     Button("Save") {
                         isShowingGoalSettings = false
                     }
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.dataKcal)
                     .bold()
                 }
             }
@@ -87,7 +87,7 @@ extension ProfileView {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("LIVE TARGET")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.dataKcal)
                         .tracking(1)
 
                     Text("\(Int(selectedCalories)) kcal")
@@ -96,7 +96,7 @@ extension ProfileView {
 
                     Text("\(Int(selectedProtein))g protein")
                         .font(.system(size: 18, weight: .heavy))
-                        .foregroundColor(neonPurple)
+                        .foregroundColor(.dataProtein)
                 }
 
                 Spacer()
@@ -104,10 +104,10 @@ extension ProfileView {
                 Text(previewBadgeText)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(previewBadgeColor)
+                    .foregroundColor(.appText)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Capsule().fill(previewBadgeColor.opacity(0.14)))
+                    .background(Capsule().fill(Color.appText.opacity(0.12)))
             }
 
             HStack(spacing: 10) {
@@ -129,7 +129,7 @@ extension ProfileView {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 26)
-                .stroke(Color.neonGreen.opacity(0.18), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
     }
 
@@ -144,10 +144,10 @@ extension ProfileView {
             }
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
-                goalButton(title: "Cut", subtitle: "Lose fat", key: "Lose Weight", color: .neonGreen)
-                goalButton(title: "Recomp", subtitle: "Lean + muscle", key: "Recomp", color: .neonCyan)
-                goalButton(title: "Maintain", subtitle: "Hold shape", key: "Maintain", color: .fitPurple)
-                goalButton(title: "Build", subtitle: "Gain muscle", key: "Build Muscle", color: .fitWarm)
+                goalButton(title: "Cut", subtitle: "Lose fat", key: "Lose Weight")
+                goalButton(title: "Recomp", subtitle: "Lean + muscle", key: "Recomp")
+                goalButton(title: "Maintain", subtitle: "Hold shape", key: "Maintain")
+                goalButton(title: "Build", subtitle: "Gain muscle", key: "Build Muscle")
             }
 
             Divider()
@@ -193,11 +193,11 @@ extension ProfileView {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
-                                    .fill(activityLevel == option.key ? neonPurple : Color.appSurface)
+                                    .fill(activityLevel == option.key ? Color.appText.opacity(0.14) : Color.appSurface)
 
                                 Image(systemName: activityIcon(for: option.key))
                                     .font(.system(size: 14, weight: .heavy))
-                                    .foregroundColor(activityLevel == option.key ? .appAccentText : neonPurple)
+                                    .foregroundColor(activityLevel == option.key ? .appText : .appMuted)
                             }
                             .frame(width: 38, height: 38)
 
@@ -218,7 +218,7 @@ extension ProfileView {
                                 Text("x\(String(format: "%.3g", option.multiplier))")
                                     .font(.caption)
                                     .fontWeight(.bold)
-                                    .foregroundColor(activityLevel == option.key ? neonPurple : .appMuted)
+                                    .foregroundColor(activityLevel == option.key ? .appText : .appMuted)
 
                                 Text("\(Int(caloriesForActivity(option.key))) kcal")
                                     .font(.caption2)
@@ -229,11 +229,11 @@ extension ProfileView {
                         .padding(13)
                         .background(
                             RoundedRectangle(cornerRadius: 18)
-                                .fill(activityLevel == option.key ? neonPurple.opacity(0.16) : Color.appSurface)
+                                .fill(activityLevel == option.key ? Color.appText.opacity(0.10) : Color.appSurface)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 18)
-                                .stroke(activityLevel == option.key ? neonPurple.opacity(0.5) : Color.appBorder, lineWidth: 1)
+                                .stroke(activityLevel == option.key ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
                         )
                     }
                     .buttonStyle(.plain)
@@ -257,7 +257,7 @@ extension ProfileView {
             HStack {
                 Text("Hold +/- for faster changes")
                     .font(.caption2)
-                    .foregroundColor(.gray)
+                    .foregroundColor(.appMuted)
                 Spacer()
             }
 
@@ -273,8 +273,7 @@ extension ProfileView {
                 unit: "years",
                 range: 10...100,
                 step: 1,
-                decimals: 0,
-                accentColor: neonPurple
+                decimals: 0
             )
 
             MetricStepperCard(
@@ -289,8 +288,7 @@ extension ProfileView {
                 unit: "kg",
                 range: 40...150,
                 step: 0.5,
-                decimals: 1,
-                accentColor: neonPurple
+                decimals: 1
             )
 
             MetricStepperCard(
@@ -305,8 +303,7 @@ extension ProfileView {
                 unit: "cm",
                 range: 140...220,
                 step: 1,
-                decimals: 0,
-                accentColor: neonPurple
+                decimals: 0
             )
         }
         .padding(18)
@@ -329,7 +326,7 @@ extension ProfileView {
                         .foregroundColor(.appMuted)
                 }
             }
-            .tint(neonPurple)
+            .tint(.dataKcal)
             .onChange(of: useCustomGoals) { _, newValue in
                 if newValue {
                     if customCalories == 0 {
@@ -344,11 +341,11 @@ extension ProfileView {
             if useCustomGoals {
                 HStack(spacing: 12) {
                     if isAdaptiveActive {
-                        computedGoalField(title: "Calories · adaptive", value: adaptiveBaseCalories, unit: "kcal")
+                        computedGoalField(title: "Calories · adaptive", value: adaptiveBaseCalories, unit: "kcal", color: .dataKcal)
                     } else {
-                        editableGoalField(title: "Calories", value: $customCalories, unit: "kcal")
+                        editableGoalField(title: "Calories", value: $customCalories, unit: "kcal", color: .dataKcal)
                     }
-                    editableGoalField(title: "Protein", value: $customProtein, unit: "g")
+                    editableGoalField(title: "Protein", value: $customProtein, unit: "g", color: .dataProtein)
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
 
@@ -378,8 +375,8 @@ extension ProfileView {
 
                 if macroRestriction == "fat" {
                     HStack(spacing: 12) {
-                        editableGoalField(title: "Fat", value: $customFat, unit: "g")
-                        computedGoalField(title: "Carbs", value: autoCarbs, unit: "g")
+                        editableGoalField(title: "Fat", value: $customFat, unit: "g", color: .dataFat)
+                        computedGoalField(title: "Carbs", value: autoCarbs, unit: "g", color: .dataCarbs)
                     }
 
                     macroCalorieSummary(
@@ -390,8 +387,8 @@ extension ProfileView {
                     )
                 } else {
                     HStack(spacing: 12) {
-                        computedGoalField(title: "Fat", value: autoFat, unit: "g")
-                        editableGoalField(title: "Carbs", value: $customCarbs, unit: "g")
+                        computedGoalField(title: "Fat", value: autoFat, unit: "g", color: .dataFat)
+                        editableGoalField(title: "Carbs", value: $customCarbs, unit: "g", color: .dataCarbs)
                     }
 
                     macroCalorieSummary(
@@ -433,28 +430,28 @@ extension ProfileView {
         } label: {
             Text(title)
                 .font(.system(size: 12, weight: .heavy))
-                .foregroundColor(macroRestriction == value ? .appAccentText : .appMuted)
+                .foregroundColor(macroRestriction == value ? .appText : .appMuted)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
                 .background(
-                    Capsule().fill(macroRestriction == value ? neonPurple : Color.appElevated)
+                    Capsule().fill(macroRestriction == value ? Color.appText.opacity(0.12) : Color.appElevated)
                 )
-                .overlay(Capsule().stroke(macroRestriction == value ? Color.clear : Color.appBorder, lineWidth: 1))
+                .overlay(Capsule().stroke(macroRestriction == value ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
 
-    func computedGoalField(title: String, value: Double, unit: String) -> some View {
+    func computedGoalField(title: String, value: Double, unit: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(Int(value.rounded()))")
                     .font(.title3)
                     .fontWeight(.heavy)
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.appText)
 
                 Text(unit)
                     .font(.caption)
@@ -464,8 +461,8 @@ extension ProfileView {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(neonPurple.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(neonPurple.opacity(0.2), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.appSurface))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
     }
 
     func macroCalorieSummary(proteinCal: Double, fatCal: Double, carbsCal: Double, remaining: Double) -> some View {
@@ -473,9 +470,9 @@ extension ProfileView {
         let overflow = total > customCalories + 1
 
         return HStack(spacing: 0) {
-            macroBar(label: "P", cal: proteinCal, total: customCalories, color: .neonCyan)
-            macroBar(label: "F", cal: fatCal, total: customCalories, color: .fitYellow)
-            macroBar(label: "C", cal: carbsCal, total: customCalories, color: .fitOrange)
+            macroBar(label: "P", cal: proteinCal, total: customCalories, color: .dataProtein)
+            macroBar(label: "F", cal: fatCal, total: customCalories, color: .dataFat)
+            macroBar(label: "C", cal: carbsCal, total: customCalories, color: .dataCarbs)
         }
         .frame(height: 22)
         .clipShape(Capsule())
@@ -484,7 +481,7 @@ extension ProfileView {
                 Spacer()
                 Text(overflow ? "over budget" : "\(Int(customCalories)) kcal")
                     .font(.system(size: 9, weight: .black))
-                    .foregroundColor(overflow ? .fitRed : .appText.opacity(0.7))
+                    .foregroundColor(overflow ? .dataOver : .appText.opacity(0.7))
                     .padding(.trailing, 8)
             }
         )
@@ -499,7 +496,7 @@ extension ProfileView {
             .overlay(
                 Text(label)
                     .font(.system(size: 9, weight: .black))
-                    .foregroundColor(.white)
+                    .foregroundColor(.appText)
             )
             .layoutPriority(fraction)
     }
@@ -508,17 +505,18 @@ extension ProfileView {
         HStack(spacing: 6) {
             Image(systemName: "bolt.fill")
                 .font(.system(size: 10, weight: .black))
+                .foregroundColor(.dataKcal)
 
             Text("\(Int(selectedCalories)) kcal · \(Int(selectedProtein))g")
                 .font(.caption2)
                 .fontWeight(.heavy)
+                .foregroundColor(.appText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .foregroundColor(.neonGreen)
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
-        .background(Capsule().fill(Color.neonGreen.opacity(0.13)))
+        .background(Capsule().fill(Color.appText.opacity(0.08)))
     }
 
     func goalsPreviewMiniStat(title: String, value: String) -> some View {
@@ -557,7 +555,7 @@ extension ProfileView {
         }
     }
 
-    func goalButton(title: String, subtitle: String, key: String, color: Color) -> some View {
+    func goalButton(title: String, subtitle: String, key: String) -> some View {
         Button {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                 calculatorDidChange()
@@ -573,12 +571,16 @@ extension ProfileView {
                     .fontWeight(.bold)
                     .opacity(0.7)
             }
-            .foregroundColor(goal == key ? .appAccentText : .appText)
+            .foregroundColor(goal == key ? .appText : .appMuted)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(goal == key ? color : Color.appSurface)
+                    .fill(goal == key ? Color.appText.opacity(0.12) : Color.appSurface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(goal == key ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -594,22 +596,26 @@ extension ProfileView {
             Text(value)
                 .font(.headline)
                 .fontWeight(.heavy)
-                .foregroundColor(gender == value ? .appAccentText : .appText)
+                .foregroundColor(gender == value ? .appText : .appMuted)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(gender == value ? neonPurple : Color.appSurface)
+                        .fill(gender == value ? Color.appText.opacity(0.12) : Color.appSurface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(gender == value ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)
     }
 
-    func editableGoalField(title: String, value: Binding<Double>, unit: String) -> some View {
+    func editableGoalField(title: String, value: Binding<Double>, unit: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 TextField("0", value: value, format: .number)

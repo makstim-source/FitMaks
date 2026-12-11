@@ -59,7 +59,7 @@ struct AIResultReviewSheet: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("AI CHECKPOINT")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appMuted)
                         .tracking(1.4)
 
                     Text(review.title)
@@ -91,7 +91,7 @@ struct AIResultReviewSheet: View {
             } label: {
                 Image(systemName: item.wrappedValue.isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 23, weight: .black))
-                    .foregroundColor(item.wrappedValue.isSelected ? .neonGreen : .appMuted)
+                    .foregroundColor(item.wrappedValue.isSelected ? .appText : .appMuted)
             }
 
             Image(uiImage: item.wrappedValue.image)
@@ -108,13 +108,13 @@ struct AIResultReviewSheet: View {
                     .lineLimit(2)
 
                 HStack(spacing: 10) {
-                    metricField(title: "kcal", value: item.calories, color: .neonGreen)
-                    metricField(title: "protein", value: item.protein, color: .neonCyan)
+                    metricField(title: "kcal", value: item.calories, color: .dataKcal)
+                    metricField(title: "protein", value: item.protein, color: .dataProtein)
                 }
 
                 HStack(spacing: 10) {
-                    metricField(title: "carbs", value: item.carbs, color: .fitOrange)
-                    metricField(title: "fat", value: item.fat, color: .fitYellow)
+                    metricField(title: "carbs", value: item.carbs, color: .dataCarbs)
+                    metricField(title: "fat", value: item.fat, color: .dataFat)
                 }
             }
         }
@@ -125,21 +125,22 @@ struct AIResultReviewSheet: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 24)
-                .stroke(item.wrappedValue.isSelected ? Color.neonGreen.opacity(0.24) : Color.appBorder, lineWidth: 1)
+                .stroke(item.wrappedValue.isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
         )
     }
 
+    /// The number is in the text colour; the metric's colour goes to its small label.
     private func metricField(title: String, value: Binding<Double>, color: Color) -> some View {
         HStack(spacing: 4) {
             TextField("0", value: value, format: .number)
                 .keyboardType(.decimalPad)
                 .font(.system(size: 14, weight: .black))
-                .foregroundColor(color)
+                .foregroundColor(.appText)
                 .frame(width: 58)
 
             Text(title)
                 .font(.system(size: 11, weight: .bold))
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 7)
@@ -151,10 +152,10 @@ struct AIResultReviewSheet: View {
             Button(action: onRecalculate) {
                 Label("Recalculate fresh", systemImage: "arrow.clockwise")
                     .font(.system(size: 14, weight: .heavy))
-                    .foregroundColor(.neonCyan)
+                    .foregroundColor(.appText)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .background(Capsule().fill(Color.neonCyan.opacity(0.12)))
+                    .background(Capsule().fill(Color.appText.opacity(0.10)))
             }
 
             Button {
@@ -162,11 +163,11 @@ struct AIResultReviewSheet: View {
             } label: {
                 Text(selectedItems.isEmpty ? "Select at least one item" : review.actionTitle)
                     .font(.system(size: 16, weight: .black))
-                    .foregroundColor(.appAccentText)
+                    .foregroundColor(selectedItems.isEmpty ? .appMuted : .appAccentText)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
-                    .background(Capsule().fill(selectedItems.isEmpty ? Color.gray.opacity(0.35) : Color.neonGreen))
-                    .shadow(color: Color.neonGreen.opacity(selectedItems.isEmpty ? 0 : 0.35), radius: 18, x: 0, y: 8)
+                    .background(Capsule().fill(selectedItems.isEmpty ? AnyShapeStyle(Color.gray.opacity(0.35)) : AnyShapeStyle(themePrimaryButtonGradient())))
+                    .shadow(color: themeShadowColor().opacity(selectedItems.isEmpty ? 0 : 0.6), radius: 18, x: 0, y: 8)
             }
             .disabled(selectedItems.isEmpty)
         }

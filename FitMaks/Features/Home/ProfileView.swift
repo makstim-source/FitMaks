@@ -60,7 +60,6 @@ struct ProfileView: View {
     @State var aiWeightLoading = false
     @State var aiWeightError: String?
 
-    var neonPurple: Color { .fitPurple }
     let activityOptions: [ActivityOption] = [
         ActivityOption(key: "Sedentary", title: "Desk job", subtitle: "Mostly sitting"),
         ActivityOption(key: "Light", title: "On your feet", subtitle: "Retail, teaching, walks"),
@@ -165,15 +164,6 @@ struct ProfileView: View {
         }
     }
 
-    var goalBadgeColor: Color {
-        switch goal {
-        case "Lose Weight": return .neonGreen
-        case "Recomp": return .neonCyan
-        case "Build Muscle": return .fitWarm
-        default: return .fitPurple
-        }
-    }
-
     var adjustmentText: String {
         switch goal {
         case "Lose Weight": return "-500 kcal/day"
@@ -251,7 +241,7 @@ struct ProfileView: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.appText)
                     .bold()
                 }
             }
@@ -308,8 +298,8 @@ struct ProfileView: View {
 
     private var goalsHeader: some View {
         HStack(spacing: 14) {
-            goalStat(title: "DAILY CALORIES", value: "\(Int(selectedCalories))", unit: "kcal", color: .appText)
-            goalStat(title: "DAILY PROTEIN", value: "\(Int(selectedProtein))", unit: "g", color: neonPurple)
+            goalStat(title: "DAILY CALORIES", value: "\(Int(selectedCalories))", unit: "kcal", color: .dataKcal)
+            goalStat(title: "DAILY PROTEIN", value: "\(Int(selectedProtein))", unit: "g", color: .dataProtein)
         }
     }
 
@@ -319,7 +309,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Label("WHY THIS TARGET", systemImage: "function")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(neonPurple)
+                        .foregroundColor(.appMuted)
                         .tracking(0.8)
 
                     Text("\(Int(recommendedCalories)) kcal/day")
@@ -332,10 +322,10 @@ struct ProfileView: View {
                 Text(goalBadgeText)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(goalBadgeColor)
+                    .foregroundColor(.appText)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(goalBadgeColor.opacity(0.14)))
+                    .background(Capsule().fill(Color.appText.opacity(0.12)))
             }
 
             VStack(spacing: 10) {
@@ -352,9 +342,9 @@ struct ProfileView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 26)
-                .stroke(neonPurple.opacity(0.22), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
-        .shadow(color: neonPurple.opacity(0.12), radius: 18, x: 0, y: 8)
+        .shadow(color: themeShadowColor(), radius: 18, x: 0, y: 8)
     }
 
     private var changeGoalsButton: some View {
@@ -364,11 +354,11 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(neonPurple.opacity(0.18))
+                        .fill(Color.appText.opacity(0.10))
 
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 18, weight: .heavy))
-                        .foregroundColor(neonPurple)
+                        .foregroundColor(.appText)
                 }
                 .frame(width: 48, height: 48)
 
@@ -406,11 +396,11 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(neonPurple.opacity(0.18))
+                        .fill(Color.appText.opacity(0.10))
 
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 18, weight: .heavy))
-                        .foregroundColor(neonPurple)
+                        .foregroundColor(.appText)
                 }
                 .frame(width: 48, height: 48)
 
@@ -432,12 +422,12 @@ struct ProfileView: View {
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(sub.isPro ? "PRO" : "FREE")
                         .font(.system(size: 10, weight: .black))
-                        .foregroundColor(sub.isPro ? .appAccentText : .fitOrange)
+                        .foregroundColor(sub.isPro ? .appText : .appMuted)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(sub.isPro ? Color.neonGreen : Color.fitOrange.opacity(0.16))
+                                .fill(Color.appText.opacity(sub.isPro ? 0.14 : 0.08))
                         )
 
                     Text(AuthService.shared.isSignedIn ? "iCloud sync" : "Local only")
@@ -498,17 +488,17 @@ struct ProfileView: View {
             Text(title)
                 .font(.caption2)
                 .fontWeight(.heavy)
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(.system(size: 34, weight: .black))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
 
                 Text(unit)
                     .font(.caption)
                     .fontWeight(.bold)
-                    .foregroundColor(color.opacity(0.72))
+                    .foregroundColor(.appMuted)
             }
         }
         .padding(16)
@@ -519,7 +509,7 @@ struct ProfileView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 22)
-                .stroke(color.opacity(0.16), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
     }
 

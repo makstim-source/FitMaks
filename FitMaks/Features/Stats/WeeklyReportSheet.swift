@@ -76,13 +76,12 @@ struct WeeklyReportData: Identifiable {
         DateFormatter.yyyyMMdd.string(from: weekStart)
     }
 
+    /// A weak week (under 40%) is the only state worth a colour; any other score is plain text.
+    var isLowScore: Bool { weeklyScore < 40 }
+
+    /// The score is not a metric: plain text, red only for a weak week.
     var scoreColor: Color {
-        switch weeklyScore {
-        case 80...100: return .neonGreen
-        case 60..<80: return .neonCyan
-        case 40..<60: return .fitOrange
-        default: return .fitRed
-        }
+        isLowScore ? .dataOver : .appText
     }
 
     var scoreEmoji: String {
@@ -276,7 +275,7 @@ struct WeeklyReportBanner: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(report.scoreColor.opacity(0.18))
+                        .fill(Color.appText.opacity(0.08))
                     Text(report.scoreEmoji)
                         .font(.system(size: 20))
                 }
@@ -289,28 +288,22 @@ struct WeeklyReportBanner: View {
 
                     Text("\(report.dateRangeLabel) · \(report.weeklyScore)% score")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.appMuted)
+                        .foregroundColor(report.isLowScore ? .dataOver : .appMuted)
                 }
 
                 Spacer()
 
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
-                    .foregroundColor(report.scoreColor)
+                    .foregroundColor(.appMuted)
             }
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(
-                        LinearGradient(
-                            colors: [report.scoreColor.opacity(0.10), Color.appSurface],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(Color.appSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20)
-                            .stroke(report.scoreColor.opacity(0.22), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
             )
         }
@@ -365,7 +358,7 @@ struct WeeklyReportSheet: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .bold()
                 }
             }
@@ -385,7 +378,7 @@ struct WeeklyReportSheet: View {
         VStack(spacing: 14) {
             Text("LAST 7 DAYS")
                 .font(.system(size: 10, weight: .heavy))
-                .foregroundColor(report.scoreColor)
+                .foregroundColor(.appMuted)
                 .tracking(1.2)
 
             Text(report.dateRangeLabel)
@@ -411,10 +404,9 @@ struct WeeklyReportSheet: View {
                 .fill(Color.appElevated)
                 .overlay(
                     RoundedRectangle(cornerRadius: 28)
-                        .stroke(report.scoreColor.opacity(0.22), lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
-        .shadow(color: report.scoreColor.opacity(0.12), radius: 18, x: 0, y: 8)
     }
 
     // MARK: - Week Grid
@@ -452,19 +444,19 @@ struct WeeklyReportSheet: View {
                 .font(.system(size: 20))
 
             HStack(spacing: 3) {
-                Circle().fill(day.calorieWin ? Color.neonGreen : Color.appBorder).frame(width: 5, height: 5)
-                Circle().fill(day.proteinWin ? Color.neonCyan : Color.appBorder).frame(width: 5, height: 5)
-                Circle().fill(day.stepWin ? Color.fitOrange : Color.appBorder).frame(width: 5, height: 5)
+                Circle().fill(day.calorieWin ? Color.dataKcal : Color.appBorder).frame(width: 5, height: 5)
+                Circle().fill(day.proteinWin ? Color.dataProtein : Color.appBorder).frame(width: 5, height: 5)
+                Circle().fill(day.stepWin ? Color.dataSteps : Color.appBorder).frame(width: 5, height: 5)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(day.isPerfect ? Color.neonGreen.opacity(0.15) : Color.appElevated)
+                .fill(day.isPerfect ? Color.appText.opacity(0.10) : Color.appElevated)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(day.isPerfect ? Color.neonGreen.opacity(0.4) : Color.appBorder, lineWidth: 1)
+                        .stroke(day.isPerfect ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -479,7 +471,7 @@ struct WeeklyReportSheet: View {
                     value: "\(Int(report.avgCalories))",
                     target: "/ \(Int(baseCalories)) kcal",
                     detail: "\(report.calorieWins)/\(report.days.count) on target",
-                    color: .neonGreen
+                    color: .dataKcal
                 )
 
                 metricCard(
@@ -487,7 +479,7 @@ struct WeeklyReportSheet: View {
                     value: "\(Int(report.avgProtein))g",
                     target: "/ \(Int(baseProtein))g",
                     detail: "\(report.proteinWins)/\(report.days.count) on target",
-                    color: .neonCyan
+                    color: .dataProtein
                 )
             }
 
@@ -497,7 +489,7 @@ struct WeeklyReportSheet: View {
                     value: "\(Int(report.avgCarbs))g",
                     target: "",
                     detail: "\(report.totalMeals) meals logged",
-                    color: .fitOrange
+                    color: .dataCarbs
                 )
 
                 metricCard(
@@ -505,7 +497,7 @@ struct WeeklyReportSheet: View {
                     value: "\(Int(report.avgFat))g",
                     target: "",
                     detail: "per day avg",
-                    color: .fitPurple
+                    color: .dataFat
                 )
             }
 
@@ -515,7 +507,7 @@ struct WeeklyReportSheet: View {
                     value: Int(report.totalSteps).formatted(),
                     target: "",
                     detail: "\(report.stepWins)/\(report.days.count) hit target",
-                    color: .fitOrange
+                    color: .dataSteps
                 )
 
                 modeCard
@@ -527,13 +519,13 @@ struct WeeklyReportSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(size: 9, weight: .heavy))
-                .foregroundColor(.appMuted)
+                .foregroundColor(color)
                 .tracking(0.7)
 
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
                     .font(.system(size: 22, weight: .black))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
@@ -563,7 +555,7 @@ struct WeeklyReportSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("TRAINING MIX")
                 .font(.system(size: 9, weight: .heavy))
-                .foregroundColor(.appMuted)
+                .foregroundColor(.dataSteps)
                 .tracking(0.7)
 
             if report.modeBreakdown.isEmpty {
@@ -602,7 +594,7 @@ struct WeeklyReportSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: "brain.head.profile.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.fitPurple)
+                    .foregroundColor(.appText)
                 Text("AI ANALYSIS")
                     .font(.system(size: 10, weight: .heavy))
                     .foregroundColor(.appMuted)
@@ -611,17 +603,17 @@ struct WeeklyReportSheet: View {
                 if !isPro {
                     Text("PRO")
                         .font(.system(size: 9, weight: .black))
-                        .foregroundColor(.black)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(Color.appText.opacity(0.12)))
                 }
             }
 
             if isPro {
                 if aiLoading {
                     HStack(spacing: 10) {
-                        ProgressView().tint(.fitPurple)
+                        ProgressView().tint(.appMuted)
                         Text("Analyzing your week...")
                             .font(.caption)
                             .fontWeight(.bold)
@@ -639,7 +631,7 @@ struct WeeklyReportSheet: View {
                     Text(aiError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.fitRed.opacity(0.8))
+                        .foregroundColor(.dataOver.opacity(0.8))
                 }
             } else {
                 ZStack {
@@ -658,10 +650,11 @@ struct WeeklyReportSheet: View {
                             Text("Unlock AI Analysis")
                                 .font(.system(size: 13, weight: .black))
                         }
-                        .foregroundColor(.black)
+                        .foregroundColor(.appText)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(Color.appElevated))
+                        .overlay(Capsule().stroke(Color.appText.opacity(0.24), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -673,7 +666,7 @@ struct WeeklyReportSheet: View {
                 .fill(Color.appElevated)
                 .overlay(
                     RoundedRectangle(cornerRadius: 24)
-                        .stroke(isPro ? Color.fitPurple.opacity(0.22) : Color.appBorder, lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -719,11 +712,11 @@ struct WeeklyReportSheet: View {
                 Text("Share Report")
                     .font(.system(size: 14, weight: .black))
             }
-            .foregroundColor(.black)
+            .foregroundColor(.appAccentText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(
-                Capsule().fill(report.scoreColor)
+                Capsule().fill(themePrimaryButtonGradient())
             )
         }
         .buttonStyle(.plain)

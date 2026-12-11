@@ -7,7 +7,6 @@ struct MetricStepperCard: View {
     var range: ClosedRange<Double>
     var step: Double
     var decimals: Int
-    var accentColor: Color
 
     private var formattedValue: String {
         decimals == 0
@@ -59,9 +58,8 @@ struct MetricStepperCard: View {
                         .fill(Color.appText.opacity(0.08))
 
                     Capsule()
-                        .fill(accentColor)
+                        .fill(Color.appText.opacity(0.7))
                         .frame(width: proxy.size.width * CGFloat(progress))
-                        .shadow(color: accentColor.opacity(0.45), radius: 8)
                 }
             }
             .frame(height: 8)
@@ -75,10 +73,10 @@ struct MetricStepperCard: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 15, weight: .black))
-                .foregroundColor(.appAccentText)
+                .foregroundColor(.appText)
                 .frame(width: 42, height: 42)
-                .background(Circle().fill(accentColor))
-                .shadow(color: accentColor.opacity(0.35), radius: 8)
+                .background(Circle().fill(Color.appText.opacity(0.12)))
+                .overlay(Circle().stroke(Color.appBorder, lineWidth: 1))
         }
         .buttonRepeatBehavior(.enabled)
     }
@@ -174,7 +172,7 @@ struct WeightTrendChart: View {
         }
         .padding(15)
         .background(RoundedRectangle(cornerRadius: 22).fill(Color.appSurface))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(accentColor.opacity(0.16), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.appBorder, lineWidth: 1))
         .onChange(of: range) { _, _ in
             selectedDate = nil
             isInteracting = false
@@ -288,10 +286,9 @@ struct WeightTrendChart: View {
             }
         }
         .stroke(
-            LinearGradient(colors: [accentColor, .neonCyan], startPoint: .leading, endPoint: .trailing),
+            accentColor,
             style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
         )
-        .shadow(color: accentColor.opacity(0.35), radius: 10)
     }
 
     private func trendPoints(in size: CGSize) -> some View {
@@ -313,7 +310,6 @@ struct WeightTrendChart: View {
             .fill(accentColor)
             .frame(width: 13, height: 13)
             .position(chartPoint(for: entry, value: value, size: size))
-            .shadow(color: accentColor.opacity(0.5), radius: 10)
     }
 
     private func selectedMarker(entry: BodyMetricEntry, value: Double, point: CGPoint, chartSize: CGSize) -> some View {

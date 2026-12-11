@@ -130,6 +130,41 @@ func fillMissingMacros(_ items: [ParsedIng], totalCarbs: Double, totalFat: Doubl
     }
 }
 
+/// A macro value under "colour means data": the number stays in the text colour, the metric's own colour goes to
+/// its icon or its short label ("kcal", "P", "C"). Used by the food library, the meal builder and the recipe screens.
+struct FoodMacroFigure: View {
+    var value: String
+    var color: Color
+    var systemImage: String? = nil
+    var prefix: String? = nil
+    var suffix: String? = nil
+
+    var body: some View {
+        if let systemImage {
+            Label {
+                figure
+            } icon: {
+                Image(systemName: systemImage)
+                    .foregroundColor(color)
+            }
+        } else {
+            figure
+        }
+    }
+
+    private var figure: some View {
+        HStack(spacing: 3) {
+            if let prefix {
+                Text(prefix).foregroundColor(color)
+            }
+            Text(value).foregroundColor(.appText)
+            if let suffix {
+                Text(suffix).foregroundColor(color)
+            }
+        }
+    }
+}
+
 struct IngredientBreakdownCard: View {
     var title: String
     var ingredients: String
@@ -137,7 +172,8 @@ struct IngredientBreakdownCard: View {
     var protein: Double
     var carbs: Double = 0
     var fat: Double = 0
-    var accentColor: Color
+    /// kept so every caller still compiles; the card itself is a neutral surface, colour goes to the macros only
+    var accentColor: Color = .appBorder
 
     private var parsedItems: [ParsedIng] {
         fillMissingMacros(parseIngredientBreakdown(ingredients), totalCarbs: carbs, totalFat: fat)
@@ -156,10 +192,10 @@ struct IngredientBreakdownCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Spacer()
-                macroChip(text: "\(Int(calories)) kcal", color: .neonGreen)
-                macroChip(text: "\(Int(protein))g P", color: .neonCyan)
-                if carbs > 0 { macroChip(text: "\(Int(carbs))g C", color: .fitOrange) }
-                if fat > 0 { macroChip(text: "\(Int(fat))g F", color: .fitYellow) }
+                macroChip(value: "\(Int(calories))", label: "kcal", color: .dataKcal)
+                macroChip(value: "\(Int(protein))g", label: "P", color: .dataProtein)
+                if carbs > 0 { macroChip(value: "\(Int(carbs))g", label: "C", color: .dataCarbs) }
+                if fat > 0 { macroChip(value: "\(Int(fat))g", label: "F", color: .dataFat) }
             }
 
             HStack {
@@ -167,15 +203,20 @@ struct IngredientBreakdownCard: View {
                 if showWeight {
                     Text("Wt").frame(width: 48, alignment: .trailing)
                 }
+                // the column labels carry the macro colours; the numbers under them stay in the text colour
                 Text("Kcal").frame(width: 36, alignment: .trailing)
+                    .foregroundColor(.dataKcal)
                 Text("P").frame(width: 32, alignment: .trailing)
+                    .foregroundColor(.dataProtein)
                 if showCF {
                     Text("C").frame(width: 28, alignment: .trailing)
+                        .foregroundColor(.dataCarbs)
                     Text("F").frame(width: 32, alignment: .trailing)
+                        .foregroundColor(.dataFat)
                 }
             }
             .font(.system(size: 10, weight: .heavy))
-            .foregroundColor(.gray)
+            .foregroundColor(.appMuted)
             .padding(.horizontal, 10)
 
             ForEach(items) { item in
@@ -189,14 +230,10 @@ struct IngredientBreakdownCard: View {
                             .minimumScaleFactor(0.7)
                     }
                     Text(Self.roundedDisplay(item.kcal)).frame(width: 36, alignment: .trailing)
-                        .foregroundColor(.neonGreen)
                     Text(Self.roundedDisplay(item.prot)).frame(width: 32, alignment: .trailing)
-                        .foregroundColor(.neonCyan)
                     if showCF {
                         Text(Self.roundedDisplay(item.carbs)).frame(width: 28, alignment: .trailing)
-                            .foregroundColor(.fitOrange)
                         Text(Self.roundedDisplay(item.fat)).frame(width: 32, alignment: .trailing)
-                            .foregroundColor(.fitYellow)
                     }
                 }
                 .font(.system(size: 11, weight: .semibold))
@@ -214,17 +251,16 @@ struct IngredientBreakdownCard: View {
         .background(
             RoundedRectangle(cornerRadius: 20)
                 .fill(Color.appElevated)
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(accentColor.opacity(0.15), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
         )
         .drawingGroup()
     }
 
-    private func macroChip(text: String, color: Color) -> some View {
-        Text(text)
+    private func macroChip(value: String, label: String, color: Color) -> some View {
+        FoodMacroFigure(value: value, color: color, suffix: label)
             .font(.system(size: 10, weight: .black))
-            .foregroundColor(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .background(Capsule().fill(color.opacity(0.12)))
+            .background(Capsule().fill(Color.appSurface))
     }
 }

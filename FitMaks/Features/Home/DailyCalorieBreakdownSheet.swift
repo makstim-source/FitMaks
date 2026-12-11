@@ -108,7 +108,7 @@ struct DailyCalorieBreakdownSheet: View {
                     Button("Close") {
                         dismiss()
                     }
-                    .foregroundColor(.neonGreen)
+                    .foregroundColor(.appText)
                     .bold()
                 }
             }
@@ -125,7 +125,7 @@ struct DailyCalorieBreakdownSheet: View {
                 bonus: calorieBonus,
                 target: targetCalories,
                 consumed: consumedCalories,
-                accentColor: .neonGreen,
+                accentColor: .dataKcal,
                 isMinimumGoal: false,
                 minimum: calorieFloor
             )
@@ -164,7 +164,7 @@ struct DailyCalorieBreakdownSheet: View {
                 bonus: proteinBonus,
                 target: targetProtein,
                 consumed: consumedProtein,
-                accentColor: .neonCyan,
+                accentColor: .dataProtein,
                 isMinimumGoal: true
             )
 
@@ -182,7 +182,7 @@ struct DailyCalorieBreakdownSheet: View {
         let fuelBonus = max(targetCarbs - baseCarbs, 0)
         let burnZone = max(min(baseCarbs * 0.7, targetCarbs), 0)
         let isOver = consumedCarbs > targetCarbs
-        let statusColor: Color = isOver ? .fitRed : (consumedCarbs <= burnZone ? .neonGreen : (consumedCarbs <= baseCarbs ? .fitYellow : .neonCyan))
+        let valueColor: Color = isOver ? .dataOver : .appText
         let statusText: String = isOver ? "\(Int(consumedCarbs - targetCarbs)) g over cap" : "\(Int(max(targetCarbs - consumedCarbs, 0))) g room left"
 
         return VStack(spacing: 16) {
@@ -190,23 +190,23 @@ struct DailyCalorieBreakdownSheet: View {
                 HStack {
                     Text("CARBS")
                         .font(.caption.bold())
-                        .foregroundColor(statusColor)
+                        .foregroundColor(.dataCarbs)
 
                     Spacer()
 
                     Text(statusText)
                         .font(.caption.bold())
-                        .foregroundColor(statusColor)
+                        .foregroundColor(isOver ? .dataOver : .appMuted)
                 }
 
                 VStack(spacing: 10) {
                     goalRow("Rest-day base", value: baseCarbs, unit: "g", color: .appText)
-                    goalRow("Low-burn zone", value: burnZone, unit: "g", color: .neonGreen)
-                    goalRow("\(dayMode.rawValue) fuel room", value: fuelBonus, unit: "g", color: fuelBonus > 0 ? .neonCyan : .appMuted, prefix: fuelBonus > 0 ? "+" : "")
+                    goalRow("Low-burn zone", value: burnZone, unit: "g", color: .appText)
+                    goalRow("\(dayMode.rawValue) fuel room", value: fuelBonus, unit: "g", color: fuelBonus > 0 ? .appText : .appMuted, prefix: fuelBonus > 0 ? "+" : "")
                     Divider().background(Color.appBorder)
-                    goalRow("Today cap", value: targetCarbs, unit: "g", color: .fitOrange)
-                    goalRow("Logged", value: consumedCarbs, unit: "g", color: statusColor)
-                    goalRow(isOver ? "Over cap" : "Room left", value: abs(targetCarbs - consumedCarbs), unit: "g", color: statusColor)
+                    goalRow("Today cap", value: targetCarbs, unit: "g", color: .dataCarbs)
+                    goalRow("Logged", value: consumedCarbs, unit: "g", color: valueColor)
+                    goalRow(isOver ? "Over cap" : "Room left", value: abs(targetCarbs - consumedCarbs), unit: "g", color: valueColor)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -214,12 +214,12 @@ struct DailyCalorieBreakdownSheet: View {
                     Text("On chill days, staying closer to the base keeps the day lighter. On cardio days, the cap expands so training can use more carbs without making the whole day feel wrong.")
 
                     VStack(alignment: .leading, spacing: 8) {
-                        legendRow(title: "Low", detail: "lighter day", description: "Good for a rest day when you want to keep carbs very low.", color: .neonGreen)
-                        legendRow(title: "Base", detail: "inside base", description: "You are inside your normal carb range for a regular day.", color: .fitYellow, darkText: true)
+                        legendRow(title: "Low", detail: "lighter day", description: "Good for a rest day when you want to keep carbs very low.")
+                        legendRow(title: "Base", detail: "inside base", description: "You are inside your normal carb range for a regular day.")
                         if fuelBonus > 0 {
-                            legendRow(title: "Fuel", detail: "using bonus", description: "You are using extra carbs unlocked by training.", color: .neonCyan)
+                            legendRow(title: "Fuel", detail: "using bonus", description: "You are using extra carbs unlocked by training.")
                         }
-                        legendRow(title: "Over", detail: "past cap", description: "You went above today's carb limit.", color: .fitRed)
+                        legendRow(title: "Over", detail: "past cap", description: "You went above today's carb limit.", isOver: true)
                     }
                 }
                 .font(.caption)
@@ -227,10 +227,10 @@ struct DailyCalorieBreakdownSheet: View {
                 .lineSpacing(3)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.15)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(statusColor.opacity(0.35), lineWidth: 1)
+                    .stroke(isOver ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
             )
 
             foodEntriesSection(title: "Carb sources")
@@ -240,7 +240,8 @@ struct DailyCalorieBreakdownSheet: View {
     var fatSection: some View {
         let lowerBound = max(targetFat * 0.85, targetFat - 8)
         let upperBound = max(targetFat * 1.15, lowerBound + 6)
-        let statusColor: Color = consumedFat < lowerBound ? .fitOrange : (consumedFat > upperBound ? .fitPurple : .fitYellow)
+        let isAbove = consumedFat > upperBound
+        let valueColor: Color = isAbove ? .dataOver : .appText
         let statusText: String
         if consumedFat < lowerBound {
             statusText = "\(Int(lowerBound - consumedFat)) g below zone"
@@ -255,32 +256,32 @@ struct DailyCalorieBreakdownSheet: View {
                 HStack {
                     Text("FAT")
                         .font(.caption.bold())
-                        .foregroundColor(statusColor)
+                        .foregroundColor(.dataFat)
 
                     Spacer()
 
                     Text(statusText)
                         .font(.caption.bold())
-                        .foregroundColor(statusColor)
+                        .foregroundColor(isAbove ? .dataOver : .appMuted)
                 }
 
                 VStack(spacing: 10) {
-                    goalRow("Support floor", value: lowerBound, unit: "g", color: .fitOrange)
-                    goalRow("Comfort ceiling", value: upperBound, unit: "g", color: .fitPurple)
+                    goalRow("Support floor", value: lowerBound, unit: "g", color: .appText)
+                    goalRow("Comfort ceiling", value: upperBound, unit: "g", color: .appText)
                     Divider().background(Color.appBorder)
-                    goalRow("Center target", value: targetFat, unit: "g", color: .fitYellow)
-                    goalRow("Logged", value: consumedFat, unit: "g", color: statusColor)
-                    goalRow(consumedFat < lowerBound ? "Still needed" : (consumedFat > upperBound ? "Above zone" : "Buffer left"), value: consumedFat < lowerBound ? (lowerBound - consumedFat) : (consumedFat > upperBound ? (consumedFat - upperBound) : (upperBound - consumedFat)), unit: "g", color: statusColor)
+                    goalRow("Center target", value: targetFat, unit: "g", color: .dataFat)
+                    goalRow("Logged", value: consumedFat, unit: "g", color: valueColor)
+                    goalRow(consumedFat < lowerBound ? "Still needed" : (consumedFat > upperBound ? "Above zone" : "Buffer left"), value: consumedFat < lowerBound ? (lowerBound - consumedFat) : (consumedFat > upperBound ? (consumedFat - upperBound) : (upperBound - consumedFat)), unit: "g", color: valueColor)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Fat is shown as a comfort zone, not a race to max out.")
-                    Text("Too low means the day may be under-fueled. Too high usually means calories are getting dense fast. The sweet spot is the yellow support corridor.")
+                    Text("Too low means the day may be under-fueled. Too high usually means calories are getting dense fast. The sweet spot is the highlighted zone on the bar.")
 
                     VStack(alignment: .leading, spacing: 8) {
-                        legendRow(title: "Low", detail: "Below Floor", description: "Fat is a bit too low for a well-supported day.", color: .fitOrange)
-                        legendRow(title: "In range", detail: "Support Zone", description: "This is the sweet spot for a balanced day.", color: .fitYellow, darkText: true)
-                        legendRow(title: "High", detail: "Above Zone", description: "Fat is getting dense and can push calories up fast.", color: .fitPurple)
+                        legendRow(title: "Low", detail: "Below Floor", description: "Fat is a bit too low for a well-supported day.")
+                        legendRow(title: "In range", detail: "Support Zone", description: "This is the sweet spot for a balanced day.")
+                        legendRow(title: "High", detail: "Above Zone", description: "Fat is getting dense and can push calories up fast.", isOver: true)
                     }
                 }
                 .font(.caption)
@@ -288,10 +289,10 @@ struct DailyCalorieBreakdownSheet: View {
                 .lineSpacing(3)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.15)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(statusColor.opacity(0.35), lineWidth: 1)
+                    .stroke(isAbove ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
             )
 
             foodEntriesSection(title: "Fat sources")
@@ -300,40 +301,41 @@ struct DailyCalorieBreakdownSheet: View {
 
     func goalCard(title: String, unit: String, base: Double, bonus: Double, target: Double, consumed: Double, accentColor: Color, isMinimumGoal: Bool, minimum: Double = 0) -> some View {
         let remaining = target - consumed
-        let isOver = remaining < 0
-        let statusColor = !isMinimumGoal && isOver ? Color.fitRed : accentColor
+        // over a limit is the only state with a colour; a protein goal (a minimum) is never "over"
+        let isOverLimit = !isMinimumGoal && remaining < 0
+        let valueColor: Color = isOverLimit ? .dataOver : .appText
         let statusText = statusText(remaining: remaining, unit: unit, isMinimumGoal: isMinimumGoal)
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(title)
                     .font(.caption.bold())
-                    .foregroundColor(statusColor)
+                    .foregroundColor(accentColor)
 
                 Spacer()
 
                 Text(statusText)
                     .font(.caption.bold())
-                    .foregroundColor(statusColor)
+                    .foregroundColor(isOverLimit ? .dataOver : .appMuted)
             }
 
             VStack(spacing: 10) {
                 goalRow("Base goal", value: base, unit: unit, color: .appText)
-                goalRow("\(dayMode.rawValue) bonus", value: bonus, unit: unit, color: bonus > 0 ? accentColor : .appMuted, prefix: bonus > 0 ? "+" : "")
+                goalRow("\(dayMode.rawValue) bonus", value: bonus, unit: unit, color: bonus > 0 ? .appText : .appMuted, prefix: bonus > 0 ? "+" : "")
                 Divider().background(Color.appBorder)
                 goalRow("Today target", value: target, unit: unit, color: accentColor)
                 if minimum > 0 {
-                    goalRow("Minimum to count", value: minimum, unit: unit, color: consumed >= minimum ? .appMuted : .fitOrange)
+                    goalRow("Minimum to count", value: minimum, unit: unit, color: consumed >= minimum ? .appMuted : .appText)
                 }
-                goalRow("Logged", value: consumed, unit: unit, color: statusColor)
-                goalRow(statusRowTitle(remaining: remaining, isMinimumGoal: isMinimumGoal), value: abs(remaining), unit: unit, color: statusColor)
+                goalRow("Logged", value: consumed, unit: unit, color: valueColor)
+                goalRow(statusRowTitle(remaining: remaining, isMinimumGoal: isMinimumGoal), value: abs(remaining), unit: unit, color: valueColor)
             }
         }
         .padding()
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.15)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(statusColor.opacity(0.35), lineWidth: 1)
+                .stroke(isOverLimit ? Color.dataOver.opacity(0.35) : Color.appBorder, lineWidth: 1)
         )
     }
 
@@ -343,32 +345,31 @@ struct DailyCalorieBreakdownSheet: View {
         let minimumSteps = AppRules.completionMinimum(for: targetSteps)
         let missingSteps = max(minimumSteps - effectiveSteps, 0)
         let isClosed = missingSteps <= 0
-        let statusColor = isClosed ? Color.fitYellow : Color.fitOrange
         let statusText = isClosed ? "steps closed" : "\(Int(missingSteps)) steps short"
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("STEPS")
                     .font(.caption.bold())
-                    .foregroundColor(statusColor)
+                    .foregroundColor(.dataSteps)
 
                 Spacer()
 
                 Text(statusText)
                     .font(.caption.bold())
-                    .foregroundColor(statusColor)
+                    .foregroundColor(.appMuted)
             }
 
             VStack(spacing: 10) {
                 goalRow("Health steps", value: actualSteps, unit: "steps", color: .appText)
-                goalRow("Uploaded workout steps", value: uploadedSteps, unit: "steps", color: uploadedSteps > 0 ? .fitYellow : .appMuted)
-                goalRow("Best available base", value: countedBaseSteps, unit: "steps", color: countedBaseSteps >= actualSteps && uploadedSteps > actualSteps ? .fitYellow : .appText)
-                goalRow("\(dayMode.rawValue) credit", value: stepBonus, unit: "steps", color: stepBonus > 0 ? .fitOrange : .appMuted, prefix: stepBonus > 0 ? "+" : "")
+                goalRow("Uploaded workout steps", value: uploadedSteps, unit: "steps", color: uploadedSteps > 0 ? .appText : .appMuted)
+                goalRow("Best available base", value: countedBaseSteps, unit: "steps", color: .appText)
+                goalRow("\(dayMode.rawValue) credit", value: stepBonus, unit: "steps", color: stepBonus > 0 ? .appText : .appMuted, prefix: stepBonus > 0 ? "+" : "")
                 Divider().background(Color.appBorder)
-                goalRow("Counted steps", value: effectiveSteps, unit: "steps", color: statusColor)
-                goalRow("Daily target", value: targetSteps, unit: "steps", color: .fitYellow)
+                goalRow("Counted steps", value: effectiveSteps, unit: "steps", color: .appText)
+                goalRow("Daily target", value: targetSteps, unit: "steps", color: .dataSteps)
                 goalRow("3% grace minimum", value: minimumSteps, unit: "steps", color: .appMuted)
-                goalRow("Still needed", value: missingSteps, unit: "steps", color: missingSteps > 0 ? .fitOrange : .fitYellow)
+                goalRow("Still needed", value: missingSteps, unit: "steps", color: missingSteps > 0 ? .appText : .appMuted)
             }
 
             if stepBonus > 0 && dayMode == .cardio {
@@ -391,10 +392,10 @@ struct DailyCalorieBreakdownSheet: View {
             }
         }
         .padding()
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.15)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(statusColor.opacity(0.35), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
     }
 
@@ -417,7 +418,7 @@ struct DailyCalorieBreakdownSheet: View {
     func goalRow(_ title: String, value: Double, unit: String, color: Color, prefix: String = "") -> some View {
         HStack {
             Text(title)
-                .foregroundColor(.gray)
+                .foregroundColor(.appMuted)
 
             Spacer()
 
@@ -428,15 +429,16 @@ struct DailyCalorieBreakdownSheet: View {
         .font(.subheadline)
     }
 
-    func legendRow(title: String, detail: String, description: String, color: Color, darkText: Bool = false) -> some View {
+    /// zone legend: zones are neutral, only "over" is red
+    func legendRow(title: String, detail: String, description: String, isOver: Bool = false) -> some View {
         return HStack(alignment: .center, spacing: 12) {
             Text(title)
                 .font(.caption2)
                 .fontWeight(.black)
-                .foregroundColor(darkText ? .black : .appAccentText)
+                .foregroundColor(isOver ? .dataOver : .appText)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                .background(Capsule().fill(color))
+                .background(Capsule().fill(isOver ? Color.dataOver.opacity(0.14) : Color.appText.opacity(0.10)))
                 .lineLimit(1)
                 .frame(width: 90, alignment: .center)
 
@@ -461,7 +463,7 @@ struct DailyCalorieBreakdownSheet: View {
                 .fill(Color.appSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(color.opacity(0.18), lineWidth: 1)
+                        .stroke(isOver ? Color.dataOver.opacity(0.18) : Color.appBorder, lineWidth: 1)
                 )
         )
     }
@@ -470,7 +472,7 @@ struct DailyCalorieBreakdownSheet: View {
         VStack(spacing: 12) {
             Image(systemName: "fork.knife.circle")
                 .font(.system(size: 42))
-                .foregroundColor(.gray.opacity(0.5))
+                .foregroundColor(.appMuted.opacity(0.5))
 
             Text("No food entries for this day")
                 .font(.subheadline.bold())
@@ -478,7 +480,7 @@ struct DailyCalorieBreakdownSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.12)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
     }
 
     func foodEntriesSection(title: String) -> some View {
@@ -518,7 +520,7 @@ struct DailyCalorieBreakdownSheet: View {
 
                     Text("\(Int(entry.calories)) kcal • \(Int(entry.protein))g protein • \(Int(entry.carbs))g carbs • \(Int(entry.fat))g fat")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.appMuted)
                 }
 
                 Spacer()
@@ -546,24 +548,24 @@ struct DailyCalorieBreakdownSheet: View {
             }
         }
         .padding()
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.gray.opacity(0.15)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.appSurface))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(Color.gray.opacity(0.25), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
     }
 
     private func ingredientMacroLabel(_ ing: ParsedIng, showCF: Bool) -> some View {
         return HStack(spacing: 4) {
             Text("\(ing.kcal) kcal")
-                .foregroundColor(.neonGreen)
+                .foregroundColor(.dataKcal)
             Text("P \(ing.prot)g")
-                .foregroundColor(.neonCyan)
+                .foregroundColor(.dataProtein)
             if showCF {
                 Text("C \(ing.carbs)g")
-                    .foregroundColor(.fitOrange)
+                    .foregroundColor(.dataCarbs)
                 Text("F \(ing.fat)g")
-                    .foregroundColor(.fitYellow)
+                    .foregroundColor(.dataFat)
             }
         }
         .font(.system(size: 10, weight: .heavy))

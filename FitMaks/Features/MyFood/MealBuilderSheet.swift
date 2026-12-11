@@ -96,7 +96,7 @@ struct MealBuilderSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }.foregroundColor(.fitWarm)
+                    Button("Cancel") { dismiss() }.foregroundColor(.appText)
                 }
             }
         }
@@ -117,7 +117,7 @@ struct MealBuilderSheet: View {
                 .background(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(Color.appSurface)
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitWarm.opacity(0.2), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
                 )
         }
     }
@@ -153,8 +153,8 @@ struct MealBuilderSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 12).fill(Color.neonCyan.opacity(0.13))
-                        Image(systemName: "snowflake").font(.caption.bold()).foregroundColor(.neonCyan)
+                        RoundedRectangle(cornerRadius: 12).fill(Color.appText.opacity(0.07))
+                        Image(systemName: "snowflake").font(.caption.bold()).foregroundColor(.appMuted)
                     }.frame(width: 42, height: 42)
                 }
 
@@ -163,13 +163,14 @@ struct MealBuilderSheet: View {
                         .font(.system(size: 13, weight: .heavy))
                         .foregroundColor(.appText)
                         .lineLimit(1)
+                    // numbers in the text colour, the macro's short label in its data colour
                     HStack(spacing: 6) {
-                        Text("\(cal) kcal").foregroundColor(.neonGreen)
-                        Text("\(prot)g P").foregroundColor(.neonCyan)
+                        FoodMacroFigure(value: "\(cal)", color: .dataKcal, suffix: "kcal")
+                        FoodMacroFigure(value: "\(prot)g", color: .dataProtein, suffix: "P")
                     }.font(.system(size: 11, weight: .bold))
                     HStack(spacing: 6) {
-                        Text("C \(carbs)g").foregroundColor(.fitOrange)
-                        Text("F \(fat)g").foregroundColor(.fitYellow)
+                        FoodMacroFigure(value: "\(carbs)g", color: .dataCarbs, prefix: "C")
+                        FoodMacroFigure(value: "\(fat)g", color: .dataFat, prefix: "F")
                     }.font(.system(size: 10, weight: .heavy))
                 }
 
@@ -186,7 +187,7 @@ struct MealBuilderSheet: View {
         .background(
             RoundedRectangle(cornerRadius: 18)
                 .fill(Color.appSurface)
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.fitWarm.opacity(0.15), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.appBorder, lineWidth: 1))
         )
     }
 
@@ -278,9 +279,9 @@ struct MealBuilderSheet: View {
         } label: {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .black))
-                .foregroundColor(.fitWarm)
+                .foregroundColor(.appText)
                 .frame(width: 34, height: 30)
-                .background(Capsule().fill(Color.fitWarm.opacity(0.15)))
+                .background(Capsule().fill(Color.appText.opacity(0.10)))
         }
         .buttonStyle(.plain)
     }
@@ -291,10 +292,11 @@ struct MealBuilderSheet: View {
         } label: {
             Text(label)
                 .font(.system(size: 11, weight: .heavy))
-                .foregroundColor(isActive ? .black : .fitWarm)
+                .foregroundColor(isActive ? .appText : .appMuted)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(isActive ? Color.fitWarm : Color.fitWarm.opacity(0.15)))
+                .background(Capsule().fill(isActive ? Color.appText.opacity(0.14) : Color.appText.opacity(0.05)))
+                .overlay(Capsule().stroke(isActive ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -316,22 +318,18 @@ struct MealBuilderSheet: View {
                 .tracking(0.8)
             Spacer()
             HStack(spacing: 10) {
-                Label("\(Int(totalCalories)) kcal", systemImage: "flame.fill")
-                    .foregroundColor(.neonGreen)
-                Label("\(Int(totalProtein))g", systemImage: "drop.fill")
-                    .foregroundColor(.neonCyan)
-                Text("C \(Int(totalCarbs))g")
-                    .foregroundColor(.fitOrange)
-                Text("F \(Int(totalFat))g")
-                    .foregroundColor(.fitYellow)
+                FoodMacroFigure(value: "\(Int(totalCalories)) kcal", color: .dataKcal, systemImage: "flame.fill")
+                FoodMacroFigure(value: "\(Int(totalProtein))g", color: .dataProtein, systemImage: "drop.fill")
+                FoodMacroFigure(value: "\(Int(totalCarbs))g", color: .dataCarbs, prefix: "C")
+                FoodMacroFigure(value: "\(Int(totalFat))g", color: .dataFat, prefix: "F")
             }
             .font(.system(size: 14, weight: .black))
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.fitWarm.opacity(0.08))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitWarm.opacity(0.2), lineWidth: 1))
+                .fill(Color.appSurface)
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
         )
     }
 
@@ -347,7 +345,7 @@ struct MealBuilderSheet: View {
                 .foregroundColor(.appAccentText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Capsule().fill(Color.fitWarm))
+                .background(Capsule().fill(themePrimaryButtonGradient()))
         }
         .padding(.horizontal, 18)
         .padding(.bottom, 16)

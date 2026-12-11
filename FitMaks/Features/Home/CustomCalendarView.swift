@@ -30,9 +30,10 @@ struct CustomCalendarView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 18) {
                 HStack {
+                    // month arrows are navigation: white, grey when disabled
                     Button(action: { currentMonthOffset -= 1 }) {
                         Image(systemName: "chevron.left")
-                            .foregroundColor(.neonGreen)
+                            .foregroundColor(.appText)
                             .font(.title2)
                     }
 
@@ -47,7 +48,7 @@ struct CustomCalendarView: View {
 
                     Button(action: { currentMonthOffset += 1 }) {
                         Image(systemName: "chevron.right")
-                            .foregroundColor(currentMonthOffset < 0 ? .neonGreen : .appMuted)
+                            .foregroundColor(currentMonthOffset < 0 ? .appText : .appMuted)
                             .font(.title2)
                     }
                     .disabled(currentMonthOffset >= 0)
@@ -153,14 +154,14 @@ struct CustomCalendarView: View {
                     Text("W")
                         .font(.system(size: 8, weight: .black))
                 }
-                .foregroundColor(.neonGreen)
+                .foregroundColor(.appText)
                 .frame(width: 26, height: 38)
                 .background(
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.neonGreen.opacity(0.12))
+                        .fill(Color.appText.opacity(0.10))
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.neonGreen.opacity(0.22), lineWidth: 1)
+                                .stroke(Color.appText.opacity(0.22), lineWidth: 1)
                         )
                 )
             }
@@ -194,15 +195,16 @@ struct CustomCalendarView: View {
 
     private var calendarLegend: some View {
         HStack(spacing: 12) {
-            legendItem(color: .neonGreen, text: "Deficit")
-            legendItem(color: .neonCyan, text: "Protein")
-            legendItem(color: .fitYellow, text: "10k steps")
+            legendItem(color: .dataKcal, text: "Deficit")
+            legendItem(color: .dataProtein, text: "Protein")
+            legendItem(color: .dataSteps, text: "10k steps")
             HStack(spacing: 4) {
                 Image(systemName: "sparkles")
+                    .foregroundColor(.appText)
                 Text("Perfect")
             }
             .font(.system(size: 11, weight: .bold))
-            .foregroundColor(.fitYellow)
+            .foregroundColor(.appMuted)
         }
         .padding(.top, 4)
     }
@@ -222,16 +224,17 @@ struct CustomCalendarView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(.appMuted)
 
+                    // a weekly score is a summary, not one metric: text, no colour
                     Text("\(report.weeklyScore)% score · \(report.perfectDays)/\(report.days.count) perfect days")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(report.scoreColor)
+                        .foregroundColor(.appText)
                 }
 
                 Spacer(minLength: 10)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(report.scoreColor)
+                    .foregroundColor(.appMuted)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
@@ -240,7 +243,7 @@ struct CustomCalendarView: View {
                     .fill(
                         LinearGradient(
                             colors: [
-                                report.scoreColor.opacity(0.16),
+                                Color.appText.opacity(0.05),
                                 Color.appSurface,
                                 Color.appSurface.opacity(0.96)
                             ],
@@ -250,10 +253,10 @@ struct CustomCalendarView: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 22)
-                            .stroke(report.scoreColor.opacity(0.24), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
             )
-            .shadow(color: report.scoreColor.opacity(0.12), radius: 10, x: 0, y: 6)
+            .shadow(color: themeShadowColor().opacity(0.4), radius: 10, x: 0, y: 6)
         }
         .buttonStyle(.plain)
         .padding(.top, 4)
@@ -428,16 +431,17 @@ private struct CalendarDayCell: View {
                 if isPerfectDay {
                     Image(systemName: "sparkles")
                         .font(.system(size: 8, weight: .black))
-                        .foregroundColor(.fitYellow)
-                        .shadow(color: .fitYellow.opacity(0.9), radius: 5)
+                        .foregroundColor(.appText)
+                        .shadow(color: themeShadowColor().opacity(0.9), radius: 3)
                         .offset(x: 13, y: -14)
                 }
             }
             .frame(width: 40, height: 40)
             .scaleEffect(isPerfectDay ? 1.06 : 1)
             .overlay(
+                // the selected day: a white ring (dark in the light theme)
                 Circle()
-                    .stroke(lightTheme ? Color.appAccentText.opacity(0.74) : Color.white, lineWidth: isSelected ? 2 : 0)
+                    .stroke(Color.appText.opacity(lightTheme ? 0.74 : 1), lineWidth: isSelected ? 2 : 0)
                     .frame(width: 42, height: 42)
             )
             .shadow(color: perfectGlowColor, radius: isPerfectDay ? 10 : 0, x: 0, y: 0)
@@ -452,9 +456,9 @@ private struct CalendarDayCell: View {
                 Color.clear.frame(height: 3)
             } else {
                 HStack(spacing: 2) {
-                    statusPip(isMet: calorieGoalMet, color: .neonGreen)
-                    statusPip(isMet: proteinGoalMet, color: .neonCyan)
-                    statusPip(isMet: stepsGoalMet, color: .fitYellow)
+                    statusPip(isMet: calorieGoalMet, color: .dataKcal)
+                    statusPip(isMet: proteinGoalMet, color: .dataProtein)
+                    statusPip(isMet: stepsGoalMet, color: .dataSteps)
                 }
             }
 
@@ -468,43 +472,34 @@ private struct CalendarDayCell: View {
         }
     }
 
+    /// The day plan is a choice, not data (the same as the mode chips on Home): neutral steel badges with white symbols.
     @ViewBuilder
     private var modeBadge: some View {
         switch mode {
         case .chill:
             EmptyView()
         case .cardio:
-            modeBadgeIcon("figure.run", color: .neonGreen)
+            modeBadgeIcon("figure.run")
         case .gym:
-            modeBadgeIcon("figure.strengthtraining.traditional", color: .fitOrange)
+            modeBadgeIcon("figure.strengthtraining.traditional")
         case .cardioGym:
             HStack(spacing: -4) {
-                modeBadgeIcon("figure.run", color: .neonGreen)
+                modeBadgeIcon("figure.run")
                     .zIndex(2)
-                modeBadgeIcon("figure.strengthtraining.traditional", color: .fitOrange)
+                modeBadgeIcon("figure.strengthtraining.traditional")
             }
             .frame(height: 16)
         }
     }
 
-    private func modeBadgeIcon(_ symbol: String, color: Color, isText: Bool = false) -> some View {
+    private func modeBadgeIcon(_ symbol: String, isText: Bool = false) -> some View {
         ZStack {
             Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color.appText,
-                            color.opacity(0.98),
-                            color.opacity(0.72)
-                        ],
-                        center: .topLeading,
-                        startRadius: 1,
-                        endRadius: 17
-                    )
-                )
+                .fill(Color.appElevated)
+                .background(Circle().fill(Color.appBackgroundStart))
                 .frame(width: 18, height: 18)
                 .overlay(Circle().stroke(Color.appText.opacity(0.42), lineWidth: 1))
-                .shadow(color: color.opacity(isPerfectDay ? 0.95 : 0.72), radius: isPerfectDay ? 8 : 5, x: 0, y: 0)
+                .shadow(color: themeShadowColor().opacity(0.8), radius: 3, x: 0, y: 1)
 
             if isText {
                 Text(symbol)
@@ -514,8 +509,7 @@ private struct CalendarDayCell: View {
             } else {
                 Image(systemName: symbol)
                     .font(.system(size: 10, weight: .black))
-                    .foregroundColor(.black.opacity(0.88))
-                    .shadow(color: .white.opacity(0.24), radius: 1, x: 0, y: 1)
+                    .foregroundColor(.appText)
             }
         }
     }
@@ -528,19 +522,20 @@ private struct CalendarDayCell: View {
 
             if proteinGoalMet {
                 Circle()
-                    .stroke(Color.neonCyan, lineWidth: 1.5)
+                    .stroke(Color.dataProtein, lineWidth: 1.5)
                     .frame(width: 36, height: 36)
-                    .shadow(color: .neonCyan.opacity(0.5), radius: 3)
+                    .shadow(color: .dataProtein.opacity(0.5), radius: 3)
             }
 
             if stepsGoalMet {
                 Circle()
-                    .stroke(Color.fitYellow.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                    .stroke(Color.dataSteps.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                     .frame(width: 40, height: 40)
             }
         }
     }
 
+    /// A perfect day met all three goals: a white medal (dark in the light theme) ringed by the three metric colours.
     private var perfectMedal: some View {
         ZStack {
             Circle()
@@ -548,8 +543,7 @@ private struct CalendarDayCell: View {
                     RadialGradient(
                         colors: [
                             Color.appText,
-                            Color.neonGreen.opacity(0.95),
-                            Color.fitYellow.opacity(0.85)
+                            Color.appText.opacity(0.88)
                         ],
                         center: .topLeading,
                         startRadius: 2,
@@ -561,7 +555,7 @@ private struct CalendarDayCell: View {
             Circle()
                 .stroke(
                     AngularGradient(
-                        colors: [.fitYellow, .neonGreen, .neonCyan, .fitYellow],
+                        colors: [.dataKcal, .dataProtein, .dataSteps, .dataKcal],
                         center: .center
                     ),
                     lineWidth: 2.5
@@ -569,34 +563,37 @@ private struct CalendarDayCell: View {
                 .frame(width: 40, height: 40)
 
             Circle()
-                .stroke(Color.appText.opacity(0.9), lineWidth: 1)
+                .stroke(Color.appAccentText.opacity(0.35), lineWidth: 1)
                 .frame(width: 30, height: 30)
         }
     }
 
+    /// the day's calories: the kcal colour when the goal is met, red when it is not
     private var standardFillColor: Color {
         guard hasEntries else {
-            return Color.gray.opacity(0.15)
+            return Color.appMuted.opacity(0.15)
         }
 
-        return calorieGoalMet ? Color.neonGreen.opacity(0.82) : Color.fitRed.opacity(0.82)
+        return calorieGoalMet ? Color.dataKcal.opacity(0.82) : Color.dataOver.opacity(0.82)
     }
 
     private var dayTextColor: Color {
         if isPerfectDay {
-            return .black
+            // on the appText medal
+            return .appAccentText
         }
 
-        return hasEntries ? .black : .white
+        // on a filled data circle the number takes the CTA text colour; on an empty day it is plain text
+        return hasEntries ? .appAccentText : .appText
     }
 
     private var perfectGlowColor: Color {
-        isPerfectDay ? Color.fitYellow.opacity(0.65) : .clear
+        isPerfectDay ? Color.appText.opacity(0.25) : .clear
     }
 
     private func statusPip(isMet: Bool, color: Color) -> some View {
         Capsule()
-            .fill(isMet ? color : Color.gray.opacity(hasEntries ? 0.35 : 0.18))
+            .fill(isMet ? color : Color.appMuted.opacity(hasEntries ? 0.35 : 0.18))
             .frame(width: isMet ? 9 : 6, height: 4)
             .shadow(color: isMet ? color.opacity(0.6) : .clear, radius: 4)
     }

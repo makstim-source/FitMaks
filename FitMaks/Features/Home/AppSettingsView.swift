@@ -19,8 +19,6 @@ struct AppSettingsView: View {
     @State private var exportedFile: ExportedFile?
     @State private var exportError: String?
 
-    private var neonPurple: Color { .fitPurple }
-
     private var appVersionLabel: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "—"
@@ -67,7 +65,7 @@ struct AppSettingsView: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .foregroundColor(neonPurple)
+                    .foregroundColor(.appText)
                     .bold()
                 }
             }
@@ -112,7 +110,7 @@ struct AppSettingsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: sub.isPro ? "crown.fill" : "lock.fill")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(sub.isPro ? .neonGreen : .fitOrange)
+                            .foregroundColor(sub.isPro ? .appText : .appMuted)
 
                         Text(sub.isPro ? "ShapeForge Pro" : "Free Plan")
                             .font(.system(size: 16, weight: .black))
@@ -141,8 +139,8 @@ struct AppSettingsView: View {
                             .foregroundColor(.appAccentText)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 9)
-                            .background(Capsule().fill(Color.neonGreen))
-                            .shadow(color: .neonGreen.opacity(0.3), radius: 10, y: 5)
+                            .background(Capsule().fill(themePrimaryButtonGradient()))
+                            .shadow(color: themeShadowColor(), radius: 10, y: 5)
                     }
                     .buttonStyle(.plain)
                 }
@@ -185,10 +183,9 @@ struct AppSettingsView: View {
                 .fill(themeCardGradient())
                 .overlay(
                     RoundedRectangle(cornerRadius: 22)
-                        .stroke(sub.isPro ? Color.neonGreen.opacity(0.22) : Color.appBorder, lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
-        .shadow(color: sub.isPro ? .neonGreen.opacity(0.1) : .clear, radius: 14, y: 7)
     }
 
     private var themeCard: some View {
@@ -198,11 +195,11 @@ struct AppSettingsView: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(Color.neonGreen.opacity(0.18))
+                        .fill(Color.appText.opacity(0.10))
 
                     Image(systemName: "paintpalette.fill")
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                 }
                 .frame(width: 44, height: 44)
 
@@ -235,11 +232,11 @@ struct AppSettingsView: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(AuthService.shared.isSignedIn ? Color.neonGreen.opacity(0.18) : Color.appSurface)
+                        .fill(AuthService.shared.isSignedIn ? Color.appText.opacity(0.10) : Color.appSurface)
 
                     Image(systemName: AuthService.shared.isSignedIn ? "person.crop.circle.badge.checkmark" : "person.crop.circle.badge.xmark")
                         .font(.system(size: 20, weight: .bold))
-                        .foregroundColor(AuthService.shared.isSignedIn ? .neonGreen : .appMuted)
+                        .foregroundColor(AuthService.shared.isSignedIn ? .appText : .appMuted)
                 }
                 .frame(width: 48, height: 48)
 
@@ -299,11 +296,11 @@ struct AppSettingsView: View {
                             .font(.subheadline)
                             .fontWeight(.heavy)
                     }
-                    .foregroundColor(.fitRed)
+                    .foregroundColor(.dataOver)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.fitRed.opacity(0.08)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.fitRed.opacity(0.18), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.dataOver.opacity(0.08)))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.dataOver.opacity(0.18), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             } else {
@@ -319,14 +316,14 @@ struct AppSettingsView: View {
                     .foregroundColor(.appAccentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.white))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.appText))
                 }
                 .buttonStyle(.plain)
 
                 if let error = AuthService.shared.lastError {
                     Text(error)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.fitRed)
+                        .foregroundColor(.dataOver)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -340,7 +337,7 @@ struct AppSettingsView: View {
             HStack(spacing: 8) {
                 Image(systemName: "square.and.arrow.up.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.neonGreen)
+                    .foregroundColor(.appMuted)
 
                 Text("Your Data")
                     .font(.system(size: 16, weight: .black))
@@ -358,7 +355,7 @@ struct AppSettingsView: View {
                 HStack(spacing: 8) {
                     if isExporting {
                         ProgressView()
-                            .tint(.neonGreen)
+                            .tint(.appText)
                     } else {
                         Image(systemName: "doc.badge.arrow.up")
                             .font(.system(size: 14, weight: .bold))
@@ -367,11 +364,11 @@ struct AppSettingsView: View {
                         .font(.subheadline)
                         .fontWeight(.heavy)
                 }
-                .foregroundColor(.neonGreen)
+                .foregroundColor(.appText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.neonGreen.opacity(0.12)))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonGreen.opacity(0.35), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.appSurface))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .disabled(isExporting)
@@ -380,7 +377,7 @@ struct AppSettingsView: View {
             if let exportError {
                 Text(exportError)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.fitRed)
+                    .foregroundColor(.dataOver)
             }
         }
         .padding(18)
@@ -405,7 +402,7 @@ struct AppSettingsView: View {
             HStack(spacing: 8) {
                 Image(systemName: "info.circle.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.neonCyan)
+                    .foregroundColor(.appMuted)
 
                 Text("Support & Legal")
                     .font(.system(size: 16, weight: .black))

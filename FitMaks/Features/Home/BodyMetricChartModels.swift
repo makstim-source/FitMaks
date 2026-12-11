@@ -89,6 +89,8 @@ enum BodyChartMetric: CaseIterable, Identifiable {
         }
     }
 
+    /// Only the share posters still read this (and a unit test wants the three to differ). Body metrics are not diet
+    /// data, so the profile screen draws them neutral (appText) and does not use this colour.
     var color: Color {
         let light = isLightAppTheme()
 

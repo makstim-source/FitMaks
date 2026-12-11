@@ -20,7 +20,7 @@ struct NewEntrySheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("NEW ENTRY")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appMuted)
                         .tracking(1)
                     Text("Log something")
                         .font(.system(size: 22, weight: .black))
@@ -37,27 +37,28 @@ struct NewEntrySheet: View {
                 .buttonStyle(.plain)
             }
 
-            newEntrySection("YOUR STUFF", color: .neonGreen) {
+            // the choices are actions, not data: neutral tiles; Camera, the main one, is the only coloured (CTA) tile
+            newEntrySection("YOUR STUFF") {
                 HStack(spacing: 10) {
-                    newEntryButton("From Fridge", icon: "refrigerator.fill", color: .neonCyan, action: onFromFridge)
-                    newEntryButton("From Meals", icon: "fork.knife", color: .fitOrange, action: onFromMeals)
-                    newEntryButton("Build Meal", icon: "link", color: .neonGreen, action: onBuildMeal)
+                    newEntryButton("From Fridge", icon: "refrigerator.fill", action: onFromFridge)
+                    newEntryButton("From Meals", icon: "fork.knife", action: onFromMeals)
+                    newEntryButton("Build Meal", icon: "link", action: onBuildMeal)
                 }
             }
 
-            newEntrySection("CAPTURE FOOD", color: .fitOrange) {
+            newEntrySection("CAPTURE FOOD") {
                 HStack(spacing: 10) {
-                    newEntryButton("Camera", icon: "camera.fill", color: .neonGreen, hot: true, action: onCamera)
-                    newEntryButton("Library", icon: "photo.on.rectangle", color: .fitOrange, action: onLibrary)
-                    newEntryButton("Type Food", icon: "pencil", color: .fitPurple, action: onTypeText)
+                    newEntryButton("Camera", icon: "camera.fill", hot: true, action: onCamera)
+                    newEntryButton("Library", icon: "photo.on.rectangle", action: onLibrary)
+                    newEntryButton("Type Food", icon: "pencil", action: onTypeText)
                 }
             }
 
-            newEntrySection("TRAINING & HELP", color: .neonCyan) {
+            newEntrySection("TRAINING & HELP") {
                 HStack(spacing: 10) {
-                    newEntryButton("Training Screenshot", icon: "dumbbell.fill", color: .neonCyan, action: onTraining)
-                    newEntryButton("Type Training", icon: "pencil.line", color: .fitOrange, action: onTypeTraining)
-                    newEntryButton("F.A.Q.", icon: "questionmark.circle.fill", color: .fitPurple, action: onFAQ)
+                    newEntryButton("Training Screenshot", icon: "dumbbell.fill", action: onTraining)
+                    newEntryButton("Type Training", icon: "pencil.line", action: onTypeTraining)
+                    newEntryButton("F.A.Q.", icon: "questionmark.circle.fill", action: onFAQ)
                 }
             }
 
@@ -105,7 +106,7 @@ struct NewEntrySheet: View {
         .shadow(color: themeShadowColor().opacity(0.9), radius: 22, x: 0, y: 14)
     }
 
-    private func newEntrySection<Content: View>(_ title: String, color: Color, @ViewBuilder content: () -> Content) -> some View {
+    private func newEntrySection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text(title)
@@ -113,10 +114,10 @@ struct NewEntrySheet: View {
                     .foregroundColor(.appMuted)
                     .tracking(1.4)
 
+                // a section rule, not data: a neutral hairline
                 Capsule()
-                    .fill(color.opacity(0.82))
+                    .fill(Color.appText.opacity(0.18))
                     .frame(width: 58, height: 2)
-                    .shadow(color: color.opacity(AppTheme.current.isForge ? 0.6 : 0.35), radius: 6)
             }
             .padding(.bottom, 1)
 
@@ -124,21 +125,20 @@ struct NewEntrySheet: View {
         }
     }
 
-    /// Forge: every tile keeps its own colour, a little hotter than in other themes;
-    /// the most used one (`hot`, Camera) is filled with glowing metal.
-    private func newEntryButton(_ title: String, icon: String, color: Color, hot: Bool = false, action: @escaping () -> Void) -> some View {
-        let forge = AppTheme.current.isForge
-        let iconColor = forge && hot ? Color.appAccentText : color
+    /// Every theme: neutral steel tiles with white icons; the most used one (`hot`, Camera) is the sheet's one
+    /// coloured action, filled with the CTA gradient.
+    private func newEntryButton(_ title: String, icon: String, hot: Bool = false, action: @escaping () -> Void) -> some View {
+        let light = isLightAppTheme()
         return Button(action: action) {
             VStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(
-                        forge && hot
+                        hot
                             ? themePrimaryButtonGradient()
                             : LinearGradient(
                                 colors: [
-                                    color.opacity(isLightAppTheme() ? 0.18 : (forge ? 0.30 : 0.24)),
-                                    Color.appSurface.opacity(isLightAppTheme() ? 0.95 : 0.58)
+                                    Color.appText.opacity(light ? 0.06 : 0.09),
+                                    Color.appSurface.opacity(light ? 0.95 : 0.58)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -148,13 +148,13 @@ struct NewEntrySheet: View {
                     .overlay(
                         Image(systemName: icon)
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(iconColor)
+                            .foregroundColor(hot ? .appAccentText : .appText)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(color.opacity(isLightAppTheme() ? 0.24 : (forge ? 0.50 : 0.34)), lineWidth: 1)
+                            .stroke(hot ? Color.clear : Color.appBorder, lineWidth: 1)
                     )
-                    .shadow(color: color.opacity(isLightAppTheme() ? 0.10 : (forge ? (hot ? 0.5 : 0.32) : 0.22)), radius: 9, x: 0, y: 5)
+                    .shadow(color: themeShadowColor().opacity(light ? 0.35 : (hot ? 0.8 : 0.5)), radius: 9, x: 0, y: 5)
 
                 Text(title)
                     .font(.system(size: 10, weight: .heavy))
@@ -169,9 +169,9 @@ struct NewEntrySheet: View {
                     .fill(
                         LinearGradient(
                             colors: [
-                                color.opacity(isLightAppTheme() ? 0.055 : 0.075),
-                                Color.appSurface.opacity(isLightAppTheme() ? 0.92 : 0.76),
-                                Color.appElevated.opacity(isLightAppTheme() ? 0.98 : 0.88)
+                                Color.appText.opacity(light ? 0.03 : 0.04),
+                                Color.appSurface.opacity(light ? 0.92 : 0.76),
+                                Color.appElevated.opacity(light ? 0.98 : 0.88)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -184,7 +184,7 @@ struct NewEntrySheet: View {
             )
             .overlay(alignment: .top) {
                 Capsule()
-                    .fill(color.opacity(forge ? 0.85 : 0.55))
+                    .fill(hot ? Color.dataKcal.opacity(0.85) : Color.appText.opacity(0.16))
                     .frame(width: 28, height: 2)
                     .offset(y: 1)
             }
@@ -199,26 +199,26 @@ struct NewEntrySheet: View {
 struct FAQSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let items: [(icon: String, color: Color, q: String, a: String)] = [
-        ("camera.fill", .neonGreen, "How do I log food?",
+    private let items: [(icon: String, q: String, a: String)] = [
+        ("camera.fill", "How do I log food?",
          "Tap the + button and choose Camera or Library. Take a photo of your meal — AI will recognize the food, estimate weight, and calculate calories, protein, carbs, and fat automatically."),
-        ("pencil", .fitPurple, "Can I log food without a photo?",
+        ("pencil", "Can I log food without a photo?",
          "Yes! Use Type Text and describe what you ate, e.g. \"200g chicken breast and rice\". AI will analyze it the same way."),
-        ("refrigerator.fill", .neonCyan, "What is the Fridge?",
+        ("refrigerator.fill", "What is the Fridge?",
          "The Fridge stores your favorite foods. When you save a food to the Fridge, you can quickly add it again later without taking a new photo."),
-        ("fork.knife", .fitOrange, "What are Meals?",
+        ("fork.knife", "What are Meals?",
          "Meals are saved recipes — full dishes you eat regularly. Save any analyzed food as a Meal to reuse it with one tap."),
-        ("link", .fitYellow, "How does Build Meal work?",
+        ("link", "How does Build Meal work?",
          "Build Meal lets you combine items from your Fridge into a custom meal. Select ingredients and adjust portions by grams to create a precise nutritional breakdown."),
-        ("dumbbell.fill", .neonCyan, "How do I log training?",
+        ("dumbbell.fill", "How do I log training?",
          "You can upload a screenshot from your fitness app (Apple Watch, Strava, etc.) or type a description like \"Padel 2 hours\" or \"Gym: bench press 4x10 80kg\"."),
-        ("flame.fill", .neonGreen, "How are calories calculated?",
+        ("flame.fill", "How are calories calculated?",
          "AI analyzes your food photos using visual recognition. It identifies each ingredient, estimates portions, and calculates macros. You can chat with AI to correct any mistakes."),
-        ("leaf.fill", .fitOrange, "What are Carbs and Fat targets?",
+        ("leaf.fill", "What are Carbs and Fat targets?",
          "Carbs behave like fuel: rest days keep the cap tighter, while cardio days expand it. Fat is shown as a comfort zone instead of a race to 100%, so you can stay inside a more useful daily range."),
-        ("trophy.fill", .fitYellow, "How do achievements work?",
+        ("trophy.fill", "How do achievements work?",
          "You earn badges for streaks, consistency, and milestones — like hitting your goals 7 days in a row. Check the Badges section to see your progress."),
-        ("camera.fill", .fitOrange, "How does Post work?",
+        ("camera.fill", "How does Post work?",
          "Tap Post to create a share card of your daily progress, meals, workouts, or achievements. Pick a background, customize the look, and share it to Instagram Stories, friends, or save it.")
     ]
 
@@ -228,7 +228,7 @@ struct FAQSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("F.A.Q.")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(.fitYellow)
+                        .foregroundColor(.appMuted)
                         .tracking(1)
                     Text("How to use ShapeForge")
                         .font(.system(size: 22, weight: .black))
@@ -249,7 +249,7 @@ struct FAQSheet: View {
             ScrollView {
                 VStack(spacing: 12) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                        faqRow(icon: item.icon, color: item.color, question: item.q, answer: item.a)
+                        faqRow(icon: item.icon, question: item.q, answer: item.a)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -267,35 +267,22 @@ struct FAQSheet: View {
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
-            .overlay(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.fitYellow.opacity(0.08))
-                    .frame(width: 220, height: 220)
-                    .blur(radius: 54)
-                    .offset(x: 72, y: -70)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Circle()
-                    .fill(Color.neonGreen.opacity(0.07))
-                    .frame(width: 260, height: 260)
-                    .blur(radius: 72)
-                    .offset(x: -90, y: 90)
-            }
         )
     }
 
-    private func faqRow(icon: String, color: Color, question: String, answer: String) -> some View {
+    /// an info card: neutral icon tile, no colour
+    private func faqRow(icon: String, question: String, answer: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(color)
+                    .foregroundColor(.appText)
                     .frame(width: 32, height: 32)
                     .background(
                         RoundedRectangle(cornerRadius: 10)
                             .fill(
                                 LinearGradient(
-                                    colors: [color.opacity(0.20), color.opacity(0.09)],
+                                    colors: [Color.appText.opacity(0.10), Color.appText.opacity(0.04)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -303,7 +290,7 @@ struct FAQSheet: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 10)
-                            .stroke(color.opacity(0.22), lineWidth: 1)
+                            .stroke(Color.appBorder, lineWidth: 1)
                     )
                 Text(question)
                     .font(.system(size: 14, weight: .heavy))
@@ -331,7 +318,7 @@ struct FAQSheet: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 18)
-                        .stroke(color.opacity(0.14), lineWidth: 1)
+                        .stroke(Color.appBorder, lineWidth: 1)
                 )
         )
         .shadow(color: Color.appElevated, radius: 10, x: 0, y: 6)

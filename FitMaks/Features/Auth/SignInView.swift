@@ -14,20 +14,6 @@ struct SignInView: View {
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
-            .overlay(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.neonCyan.opacity(0.15))
-                    .frame(width: 240, height: 240)
-                    .blur(radius: 50)
-                    .offset(x: 90, y: -100)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Circle()
-                    .fill(Color.neonGreen.opacity(0.10))
-                    .frame(width: 280, height: 280)
-                    .blur(radius: 60)
-                    .offset(x: -120, y: 80)
-                }
 
             VStack(spacing: 20) {
                 Spacer()
@@ -37,8 +23,8 @@ struct SignInView: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color.neonGreen.opacity(0.23),
-                                    Color.neonCyan.opacity(0.12),
+                                    Color.appText.opacity(0.14),
+                                    Color.appText.opacity(0.06),
                                     Color.appSurface
                                 ],
                                 startPoint: .topLeading,
@@ -47,13 +33,12 @@ struct SignInView: View {
                         )
                         .frame(width: 110, height: 110)
                         .rotationEffect(.degrees(animatePulse ? -3 : 3))
-                        .shadow(color: .neonGreen.opacity(0.3), radius: 24)
+                        .shadow(color: themeShadowColor(), radius: 24)
 
                     Image(systemName: "sparkles")
                         .font(.system(size: 42, weight: .black))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .scaleEffect(animatePulse ? 1.06 : 0.96)
-                        .shadow(color: .neonGreen.opacity(0.7), radius: 18)
                 }
 
                 VStack(spacing: 8) {
@@ -70,9 +55,9 @@ struct SignInView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    featureRow(icon: "icloud.fill", color: .neonCyan, text: "Sync food, workouts & metrics via iCloud")
-                    featureRow(icon: "arrow.clockwise", color: .neonGreen, text: "Restore everything after reinstall")
-                    featureRow(icon: "lock.shield.fill", color: .fitPurple, text: "Private & secure with Apple ID")
+                    featureRow(icon: "icloud.fill", text: "Sync food, workouts & metrics via iCloud")
+                    featureRow(icon: "arrow.clockwise", text: "Restore everything after reinstall")
+                    featureRow(icon: "lock.shield.fill", text: "Private & secure with Apple ID")
                 }
                 .padding(16)
                 .background(
@@ -99,13 +84,13 @@ struct SignInView: View {
                         .foregroundColor(.appAccentText)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(Capsule().fill(.white))
+                        .background(Capsule().fill(Color.appText))
                     }
 
                     if let error = AuthService.shared.lastError {
                         Text(error)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.fitRed)
+                            .foregroundColor(.dataOver)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 8)
                     }
@@ -127,13 +112,13 @@ struct SignInView: View {
         }
     }
 
-    private func featureRow(icon: String, color: Color, text: String) -> some View {
+    private func featureRow(icon: String, text: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundColor(color)
+                .foregroundColor(.appText)
                 .frame(width: 32, height: 32)
-                .background(Circle().fill(color.opacity(0.12)))
+                .background(Circle().fill(Color.appText.opacity(0.10)))
 
             Text(text)
                 .font(.system(size: 13, weight: .semibold))

@@ -13,9 +13,10 @@ struct EditEntryView: View {
                     .foregroundColor(.appText)
                 Spacer()
                 Button(action: onSave) {
+                    // the sheet's one action: the flat CTA colour
                     Text("Done")
                         .fontWeight(.bold)
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.dataKcal)
                 }
             }
             .padding(.bottom, 10)
@@ -25,7 +26,7 @@ struct EditEntryView: View {
                     Text("FOOD NAME")
                         .font(.caption2)
                         .fontWeight(.bold)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.appMuted)
 
                     TextField("Enter name", text: $entry.name, axis: .vertical)
                         .lineLimit(1...3)
@@ -36,14 +37,15 @@ struct EditEntryView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 5) {
+                    // the metric's colour on its small label; the number is text
                     Text("CALORIES (KCAL)")
                         .font(.caption2)
                         .fontWeight(.bold)
-                        .foregroundColor(.appText)
+                        .foregroundColor(.dataKcal)
 
                     TextField("0", value: $entry.calories, format: .number)
                         .keyboardType(.decimalPad)
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .padding(10)
                         .background(Color.appElevated)
                         .cornerRadius(8)
@@ -53,11 +55,11 @@ struct EditEntryView: View {
                     Text("PROTEIN (G)")
                         .font(.caption2)
                         .fontWeight(.bold)
-                        .foregroundColor(.appText)
+                        .foregroundColor(.dataProtein)
 
                     TextField("0", value: $entry.protein, format: .number)
                         .keyboardType(.decimalPad)
-                        .foregroundColor(.neonCyan)
+                        .foregroundColor(.appText)
                         .padding(10)
                         .background(Color.appElevated)
                         .cornerRadius(8)
@@ -65,11 +67,11 @@ struct EditEntryView: View {
             }
         }
         .padding(25)
-        .background(Color(red: 30/255, green: 30/255, blue: 35/255))
+        .background(Color.appBackgroundMid)
         .cornerRadius(20)
         .overlay(
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                .stroke(Color.appBorder, lineWidth: 1)
         )
         .padding(.horizontal, 30)
     }

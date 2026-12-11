@@ -71,7 +71,7 @@ struct FavoriteAmountSheet: View {
                         .foregroundColor(.appMuted)
                     Text(favorite.basisDisplayText)
                         .font(.system(size: 12, weight: .heavy))
-                        .foregroundColor(.neonCyan)
+                        .foregroundColor(.appMuted)
                 }
 
                 HStack(spacing: 10) {
@@ -82,13 +82,14 @@ struct FavoriteAmountSheet: View {
                         } label: {
                             Text(preset.label)
                                 .font(.system(size: 13, weight: .black))
-                                .foregroundColor(isDefault ? .black : .white)
+                                .foregroundColor(.appText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(
+                                    // quick amounts are choices, not data: the current one is lit in the text colour
                                     RoundedRectangle(cornerRadius: 16)
-                                        .fill(isDefault ? Color.neonCyan : Color.appSurface)
-                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isDefault ? Color.neonCyan.opacity(0.5) : Color.neonCyan.opacity(0.18), lineWidth: 1))
+                                        .fill(isDefault ? Color.appText.opacity(0.12) : Color.appSurface)
+                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isDefault ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
                                 )
                         }
                         .buttonStyle(.plain)
@@ -104,21 +105,17 @@ struct FavoriteAmountSheet: View {
                         Spacer()
                         Text(FavoritePortionRules.amountLabel(for: favorite, amount: customAmount))
                             .font(.system(size: 13, weight: .black))
-                            .foregroundColor(.neonGreen)
+                            .foregroundColor(.appText)
                     }
 
                     Slider(value: $customAmount, in: manualRange, step: manualStep)
-                        .tint(.neonCyan)
+                        .tint(.dataKcal)
 
                     HStack(spacing: 10) {
-                        Label("\(Int((favorite.calories * previewMultiplier).rounded()))", systemImage: "flame.fill")
-                            .foregroundColor(.neonGreen)
-                        Label("\(Int((favorite.protein * previewMultiplier).rounded()))g", systemImage: "drop.fill")
-                            .foregroundColor(.neonCyan)
-                        Label("\(Int((favorite.carbs * previewMultiplier).rounded()))g", systemImage: "leaf.fill")
-                            .foregroundColor(.fitOrange)
-                        Label("\(Int((favorite.fat * previewMultiplier).rounded()))g", systemImage: "circle.inset.filled")
-                            .foregroundColor(.fitYellow)
+                        FoodMacroFigure(value: "\(Int((favorite.calories * previewMultiplier).rounded()))", color: .dataKcal, systemImage: "flame.fill")
+                        FoodMacroFigure(value: "\(Int((favorite.protein * previewMultiplier).rounded()))g", color: .dataProtein, systemImage: "drop.fill")
+                        FoodMacroFigure(value: "\(Int((favorite.carbs * previewMultiplier).rounded()))g", color: .dataCarbs, systemImage: "leaf.fill")
+                        FoodMacroFigure(value: "\(Int((favorite.fat * previewMultiplier).rounded()))g", color: .dataFat, systemImage: "circle.inset.filled")
                     }
                     .font(.system(size: 10, weight: .heavy))
                     .lineLimit(1)
@@ -128,7 +125,7 @@ struct FavoriteAmountSheet: View {
                 .background(
                     RoundedRectangle(cornerRadius: 20)
                         .fill(Color.appSurface)
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.neonCyan.opacity(0.14), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.appBorder, lineWidth: 1))
                 )
 
                 Spacer()
@@ -141,7 +138,7 @@ struct FavoriteAmountSheet: View {
                         .foregroundColor(.appAccentText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(themePrimaryButtonGradient()))
                 }
                 .buttonStyle(.plain)
             }
@@ -159,7 +156,7 @@ struct FavoriteAmountSheet: View {
                     Button("Close") {
                         dismiss()
                     }
-                    .foregroundColor(.neonCyan)
+                    .foregroundColor(.appText)
                 }
             }
         }
@@ -206,13 +203,13 @@ struct FavoritePortionSettingsSheet: View {
                                 Spacer()
                                 Image(systemName: selectedBasis == basis ? "checkmark.circle.fill" : "circle")
                                     .font(.title3.bold())
-                                    .foregroundColor(selectedBasis == basis ? .neonGreen : .white.opacity(0.4))
+                                    .foregroundColor(selectedBasis == basis ? .appText : .appMuted)
                             }
                             .padding(14)
                             .background(
                                 RoundedRectangle(cornerRadius: 18)
                                     .fill(Color.appSurface)
-                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(selectedBasis == basis ? Color.neonGreen.opacity(0.22) : Color.appBorder, lineWidth: 1))
+                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(selectedBasis == basis ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
                             )
                         }
                         .buttonStyle(.plain)
@@ -230,7 +227,7 @@ struct FavoritePortionSettingsSheet: View {
                         .foregroundColor(.appAccentText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
-                        .background(Capsule().fill(Color.neonGreen))
+                        .background(Capsule().fill(themePrimaryButtonGradient()))
                 }
                 .buttonStyle(.plain)
             }
@@ -248,7 +245,7 @@ struct FavoritePortionSettingsSheet: View {
                     Button("Close") {
                         dismiss()
                     }
-                    .foregroundColor(.neonCyan)
+                    .foregroundColor(.appText)
                 }
             }
         }

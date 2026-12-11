@@ -75,19 +75,18 @@ struct PaywallView: View {
                 RoundedRectangle(cornerRadius: 36)
                     .fill(
                         LinearGradient(
-                            colors: [Color.neonGreen.opacity(0.22), Color.appSurface],
+                            colors: [Color.appText.opacity(0.14), Color.appSurface],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
                     .frame(width: 120, height: 120)
                     .rotationEffect(.degrees(-5))
-                    .shadow(color: .neonGreen.opacity(0.25), radius: 24, y: 12)
+                    .shadow(color: themeShadowColor(), radius: 24, y: 12)
 
                 Image(systemName: "crown.fill")
                     .font(.system(size: 48, weight: .black))
-                    .foregroundColor(.neonGreen)
-                    .shadow(color: .neonGreen.opacity(0.65), radius: 16)
+                    .foregroundColor(.appText)
             }
 
             Text("Unlock everything.")
@@ -124,7 +123,7 @@ struct PaywallView: View {
                 HStack(spacing: 10) {
                     Image(systemName: feature.icon)
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appMuted)
                         .frame(width: 20)
 
                     Text(feature.title)
@@ -139,7 +138,7 @@ struct PaywallView: View {
 
                     Text(feature.pro)
                         .font(.system(size: 12, weight: .black))
-                        .foregroundColor(.neonGreen)
+                        .foregroundColor(.appText)
                         .frame(width: 80)
                 }
                 .padding(.horizontal, 14)
@@ -188,10 +187,11 @@ struct PaywallView: View {
                     } label: {
                         Text("Retry")
                             .font(.system(size: 12, weight: .black))
-                            .foregroundColor(.appAccentText)
+                            .foregroundColor(.appText)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 9)
-                            .background(Capsule().fill(Color.neonGreen))
+                            .background(Capsule().fill(Color.appText.opacity(0.12)))
+                            .overlay(Capsule().stroke(Color.appBorder, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -220,8 +220,8 @@ struct PaywallView: View {
                 .frame(height: 54)
                 .background(
                     Capsule()
-                        .fill(selectedProduct == nil || isPurchasing ? Color.gray.opacity(0.45) : Color.neonGreen)
-                        .shadow(color: .neonGreen.opacity(0.35), radius: 18, y: 8)
+                        .fill(selectedProduct == nil || isPurchasing ? AnyShapeStyle(Color.appMuted.opacity(0.45)) : AnyShapeStyle(themePrimaryButtonGradient()))
+                        .shadow(color: themeShadowColor(), radius: 18, y: 8)
                 )
             }
             .buttonStyle(.plain)
@@ -230,7 +230,7 @@ struct PaywallView: View {
             if let error = subscription.purchaseError, subscription.products.isEmpty == false {
                 Text(error)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.fitOrange)
+                    .foregroundColor(.dataOver)
                     .multilineTextAlignment(.center)
             }
         }
@@ -265,10 +265,10 @@ struct PaywallView: View {
                 if isYearly, let pct = yearlySavingsPercent {
                     Text("SAVE \(pct)% — \(yearlyPerMonth(product))/mo instead of \(subscription.monthlyProduct?.displayPrice ?? "")/mo")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.appAccentText)
+                        .foregroundColor(.appText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.fitOrange)
+                        .background(Color.appText.opacity(0.12))
                 }
 
                 HStack {
@@ -281,7 +281,7 @@ struct PaywallView: View {
                              ? "\(yearlyPerMonth(product))/mo"
                              : product.description)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(isYearly ? .neonGreen : .appMuted)
+                            .foregroundColor(isYearly ? .appText : .appMuted)
                     }
 
                     Spacer()
@@ -289,7 +289,7 @@ struct PaywallView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(product.displayPrice)
                             .font(.system(size: 20, weight: .black))
-                            .foregroundColor(isSelected ? .neonGreen : .appText)
+                            .foregroundColor(.appText)
 
                         Text(isYearly ? "/year" : "/month")
                             .font(.system(size: 10, weight: .bold))
@@ -300,14 +300,13 @@ struct PaywallView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.appSurface)
+                    .fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20)
-                            .stroke(isSelected ? Color.neonGreen : Color.appBorder, lineWidth: isSelected ? 2 : 1)
+                            .stroke(isSelected ? Color.appText.opacity(0.3) : Color.appBorder, lineWidth: isSelected ? 2 : 1)
                     )
             )
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: isSelected ? .neonGreen.opacity(0.15) : .clear, radius: 12, y: 6)
         }
         .buttonStyle(.plain)
     }

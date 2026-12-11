@@ -169,7 +169,7 @@ struct ForgeHeatBar: View {
                 Text(title)
                     .font(.system(size: 8, weight: .heavy))
                     .tracking(0.9)
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(tint)
                 Spacer(minLength: 4)
                 Text("\(Int((p * 100).rounded()))%")
                     .font(.system(size: 9, weight: .heavy))
@@ -202,18 +202,33 @@ struct ForgeHeatBar: View {
                         .mask(alignment: .leading) {
                             Capsule().frame(width: max(width * p, p > 0 ? 9 : 0))
                         }
-                        .shadow(color: tint.opacity(0.45), radius: 6)
+                        .shadow(color: tint.opacity(0.7), radius: 8)
                 }
             }
             .frame(height: 9)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
-        )
+        .background(ForgeMetricPlate(tint: tint))
+    }
+}
+
+/// The plate under one metric: steel washed with that metric's own colour from the top corner, edged in it.
+struct ForgeMetricPlate: View {
+    var tint: Color
+    var cornerRadius: CGFloat = 16
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(LinearGradient(colors: [tint.opacity(0.20), tint.opacity(0.05), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+            )
     }
 }
 

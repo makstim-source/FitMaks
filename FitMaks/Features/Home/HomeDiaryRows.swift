@@ -485,7 +485,7 @@ extension HomeFoodRow {
 
             Spacer(minLength: 6)
 
-            ForgeRowFigure(value: "\(Int(entry.calories))", color: .appText)
+            ForgeRowFigure(value: "\(Int(entry.calories))", color: .dataKcal)
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 4)
@@ -513,9 +513,10 @@ extension HomeTrainingRow {
                 } else {
                     ZStack {
                         Color.appSurface
+                        Color.dataSteps.opacity(0.14)
                         Image(systemName: "figure.run")
                             .font(.system(size: 17, weight: .bold))
-                            .foregroundColor(.appMuted)
+                            .foregroundColor(.dataSteps)
                     }
                 }
             }
@@ -537,7 +538,7 @@ extension HomeTrainingRow {
 
             Spacer(minLength: 6)
 
-            ForgeRowFigure(value: "\u{2212}\(Int(entry.caloriesBurned))", color: .appText)
+            ForgeRowFigure(value: "\u{2212}\(Int(entry.caloriesBurned))", color: .dataSteps)
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 4)

@@ -777,7 +777,7 @@ private struct ForgeMacroPlate<Bar: View>: View {
                 Text(title)
                     .font(.system(size: 8, weight: .heavy))
                     .tracking(0.9)
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(iconColor)
                 Spacer(minLength: 4)
                 // status is a word, not a colour: muted, red only when over
                 Text(status.uppercased())
@@ -809,11 +809,7 @@ private struct ForgeMacroPlate<Bar: View>: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .top, endPoint: .bottom))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
-        )
+        .background(ForgeMetricPlate(tint: iconColor))
     }
 }
 

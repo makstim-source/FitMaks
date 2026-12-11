@@ -9,6 +9,7 @@ enum ICloudSettingsSync {
         "userGoal", "userActivity", "useCustomGoals",
         "customCalories", "customProtein",
         "macroRestriction", "customFat", "customCarbs",
+        "useAdaptiveCalories", "adaptiveBaseCalories", "adaptiveWeekID",
         "hasCompletedOnboarding",
         "lastKnownBaseCaloriesGoal", "lastKnownBaseProteinGoal",
         "appleUserName", "appleUserEmail"
@@ -67,9 +68,11 @@ enum ICloudSettingsSync {
             return (value as? String) == "Moderate"
         case "hasCompletedOnboarding":
             return (value as? Bool) == false
-        case "useCustomGoals":
+        case "useCustomGoals", "useAdaptiveCalories":
             return (value as? Bool) == false
-        case "customCalories", "customProtein", "customFat", "customCarbs":
+        case "adaptiveWeekID":
+            return (value as? String) == ""
+        case "customCalories", "customProtein", "customFat", "customCarbs", "adaptiveBaseCalories":
             return (value as? Double) == 0.0
         case "macroRestriction":
             return (value as? String) == "none"

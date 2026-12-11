@@ -4,6 +4,28 @@ enum AppRules {
     static let caloriePerfectToleranceRatio: Double = 0.03
     static let completionToleranceRatio: Double = 0.03
     static let weeklyStreakTarget: Double = 7
+    /// a day only counts as "on target" when at least this share of the base calories was logged
+    static let calorieFloorRatio: Double = 0.7
+
+    /// Day rules changed on 12.12.2026 (version 1.5). Days before it keep the old rules, so past results and streaks
+    /// do not change: an estimated workout bonus counted in full, no calorie floor, no step credit for cardio.
+    static let rulesRevisionDate: Date = {
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 12
+        components.day = 12
+        return Calendar.current.date(from: components) ?? .distantPast
+    }()
+
+    /// `nil` means "today's rules", for targets that are not tied to a day.
+    static func usesRevisedRules(on date: Date?, calendar: Calendar = .current) -> Bool {
+        guard let date else { return true }
+        return calendar.startOfDay(for: date) >= rulesRevisionDate
+    }
+
+    static func calorieFloor(forBase baseCalories: Double) -> Double {
+        max(baseCalories * calorieFloorRatio, 0)
+    }
 
     static var calorieGraceLabel: String { "+3% calorie grace" }
     static var completionGraceLabel: String { "3% grace" }
@@ -28,6 +50,8 @@ struct DayTargets: Equatable {
     let proteinBonus: Double
     let stepBonus: Double
     let steps: Double
+    /// fewer logged calories than this do not count as a calorie win (0 under the old rules)
+    var calorieFloor: Double = 0
 
     var calories: Double { baseCalories + calorieBonus }
     var protein: Double { baseProtein + proteinBonus }
@@ -45,6 +69,7 @@ struct DayProgress: Equatable, Identifiable {
     let stepBonus: Double
     let stepTarget: Double
     let hasFood: Bool
+    var calorieFloor: Double = 0
 
     var id: Date { date }
     var countedSteps: Double { max(steps, uploadedSteps) }
@@ -63,7 +88,7 @@ struct DayProgress: Equatable, Identifiable {
     }
 
     var calorieWin: Bool {
-        hasFood && consumed > 0 && consumed <= calorieGraceLimit
+        hasFood && consumed > 0 && consumed >= calorieFloor && consumed <= calorieGraceLimit
     }
 
     var proteinWin: Bool {
@@ -90,19 +115,28 @@ struct DayProgress: Equatable, Identifiable {
 enum DayProgressEngine {
     static let defaultStepTarget: Double = 10_000
     static let gymStepBonus: Double = 5_000
+    /// cardio that leaves no steps behind (cycling, swimming, rowing) gets the same movement credit as the gym
+    static let cardioStepBonus: Double = 5_000
 
+    /// `date` picks the rules (see AppRules.rulesRevisionDate); `uploadedSteps` are steps read from the day's workout
+    /// screenshots, which decide whether cardio needs a step credit.
     static func targets(
         baseCalories: Double,
         baseProtein: Double,
         mode: DayMode,
         trainingCalories: Double = 0,
+        uploadedSteps: Double = 0,
         activityLevel: String = "Moderate",
-        stepTarget: Double = defaultStepTarget
+        stepTarget: Double = defaultStepTarget,
+        date: Date? = nil
     ) -> DayTargets {
+        let revised = AppRules.usesRevisedRules(on: date)
         let bonuses = bonuses(
             for: mode,
             trainingCalories: trainingCalories,
-            baseProtein: baseProtein
+            uploadedSteps: uploadedSteps,
+            baseProtein: baseProtein,
+            revised: revised
         )
 
         return DayTargets(
@@ -111,7 +145,8 @@ enum DayProgressEngine {
             calorieBonus: bonuses.calories,
             proteinBonus: bonuses.protein,
             stepBonus: bonuses.steps,
-            steps: stepTarget
+            steps: stepTarget,
+            calorieFloor: revised ? AppRules.calorieFloor(forBase: baseCalories) : 0
         )
     }
 
@@ -165,8 +200,10 @@ enum DayProgressEngine {
             baseProtein: baseProtein,
             mode: mode,
             trainingCalories: trainingCalories,
+            uploadedSteps: uploadedSteps,
             activityLevel: activityLevel,
-            stepTarget: stepTarget
+            stepTarget: stepTarget,
+            date: date
         )
 
         return DayProgress(
@@ -180,7 +217,8 @@ enum DayProgressEngine {
             uploadedSteps: uploadedSteps,
             stepBonus: targets.stepBonus,
             stepTarget: targets.steps,
-            hasFood: hasFood
+            hasFood: hasFood,
+            calorieFloor: targets.calorieFloor
         )
     }
 
@@ -233,26 +271,43 @@ enum DayProgressEngine {
 
     static let workoutCalorieCreditRatio: Double = 0.7
 
+    /// what a workout that was not logged is assumed to burn
+    static func estimatedWorkoutBurn(for mode: DayMode) -> Double {
+        switch mode {
+        case .chill: return 0
+        case .cardio: return 500
+        case .gym: return 300
+        case .cardioGym: return 600
+        }
+    }
+
     private static func bonuses(
         for mode: DayMode,
         trainingCalories: Double = 0,
-        baseProtein: Double = 0
+        uploadedSteps: Double = 0,
+        baseProtein: Double = 0,
+        revised: Bool = true
     ) -> (calories: Double, protein: Double, steps: Double) {
-        let creditedTrainingCalories = trainingCalories > 0
-            ? trainingCalories * workoutCalorieCreditRatio
-            : 0
+        guard mode != .chill else { return (0, 0, 0) }
+
+        // A logged workout is credited at 70% of its burn. Since 1.5 an estimated one is credited the same way,
+        // so not logging a workout never earns more than logging it.
+        let calorieBonus: Double
+        if trainingCalories > 0 {
+            calorieBonus = trainingCalories * workoutCalorieCreditRatio
+        } else {
+            calorieBonus = estimatedWorkoutBurn(for: mode) * (revised ? workoutCalorieCreditRatio : 1)
+        }
 
         switch mode {
         case .chill:
             return (0, 0, 0)
         case .cardio:
-            let calorieBonus = trainingCalories > 0 ? creditedTrainingCalories : 500.0
-            return (calorieBonus, baseProtein * 0.05, 0)
+            let stepCredit = revised && uploadedSteps <= 0 ? cardioStepBonus : 0
+            return (calorieBonus, baseProtein * 0.05, stepCredit)
         case .gym:
-            let calorieBonus = trainingCalories > 0 ? creditedTrainingCalories : 300.0
             return (calorieBonus, baseProtein * 0.10, gymStepBonus)
         case .cardioGym:
-            let calorieBonus = trainingCalories > 0 ? creditedTrainingCalories : 600.0
             return (calorieBonus, baseProtein * 0.12, gymStepBonus)
         }
     }

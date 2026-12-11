@@ -34,4 +34,7 @@ struct GoalSnapshot {
     let macroRestriction: String
     let customFat: Double
     let customCarbs: Double
+    let useAdaptiveCalories: Bool
+    let adaptiveBaseCalories: Double
+    let adaptiveWeekID: String
 }

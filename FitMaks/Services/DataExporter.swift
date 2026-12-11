@@ -35,6 +35,8 @@ enum DataExporter {
         let macroRestriction: String
         let customFat: Double
         let customCarbs: Double
+        let useAdaptiveCalories: Bool
+        let adaptiveBaseCalories: Double
         let theme: String
     }
 
@@ -54,6 +56,7 @@ enum DataExporter {
         let calorieBonus: Double
         let proteinBonus: Double
         let targetCalories: Double
+        let calorieFloor: Double
         let targetProtein: Double
         let targetCarbs: Double
         let targetFat: Double
@@ -144,7 +147,9 @@ enum DataExporter {
             maintenanceCalories: maintenance,
             recommendedCalories: recommendedCalories,
             recommendedProtein: recommendedProtein,
-            baseCalories: settings.useCustomGoals ? settings.customCalories : recommendedCalories,
+            baseCalories: settings.useAdaptiveCalories && settings.adaptiveBaseCalories > 0
+                ? settings.adaptiveBaseCalories
+                : (settings.useCustomGoals ? settings.customCalories : recommendedCalories),
             baseProtein: settings.useCustomGoals ? settings.customProtein : recommendedProtein
         )
 
@@ -167,7 +172,8 @@ enum DataExporter {
             let trainingSteps = dayTraining.reduce(0) { $0 + max($1.steps ?? 0, 0) }
             let targets = DayProgressEngine.targets(
                 baseCalories: baseCalories, baseProtein: baseProtein, mode: mode,
-                trainingCalories: trainingCalories, activityLevel: settings.activityLevel
+                trainingCalories: trainingCalories, uploadedSteps: trainingSteps,
+                activityLevel: settings.activityLevel, date: date
             )
             let progress = DayProgressEngine.progress(
                 date: date, foodEntries: dayFood, trainingCalories: trainingCalories, mode: mode,
@@ -175,13 +181,17 @@ enum DataExporter {
                 steps: steps[id] ?? 0, uploadedSteps: trainingSteps, activityLevel: settings.activityLevel
             )
             // the same split the home screen uses for its carb and fat bars
-            let nonProtein = max(targets.calories - targets.protein * 4, 0)
+            let macros = NutritionCalculator.macroTargets(
+                calories: targets.calories, protein: targets.protein,
+                restriction: settings.useCustomGoals ? settings.macroRestriction : "none",
+                customFat: settings.customFat, customCarbs: settings.customCarbs
+            )
             days.append(Day(
                 day: id, mode: mode.rawValue,
                 baseCalories: baseCalories, baseProtein: baseProtein,
                 calorieBonus: targets.calorieBonus, proteinBonus: targets.proteinBonus,
-                targetCalories: targets.calories, targetProtein: targets.protein,
-                targetCarbs: nonProtein * 0.55 / 4, targetFat: nonProtein * 0.45 / 9,
+                targetCalories: targets.calories, calorieFloor: targets.calorieFloor, targetProtein: targets.protein,
+                targetCarbs: macros.carbs, targetFat: macros.fat,
                 calories: progress.consumed, protein: progress.protein,
                 carbs: dayFood.reduce(0) { $0 + $1.carbs }, fat: dayFood.reduce(0) { $0 + $1.fat },
                 foodEntries: dayFood.count, trainingCalories: trainingCalories,
@@ -247,6 +257,8 @@ enum DataExporter {
             macroRestriction: defaults.string(forKey: "macroRestriction") ?? "none",
             customFat: double("customFat", 0),
             customCarbs: double("customCarbs", 0),
+            useAdaptiveCalories: defaults.bool(forKey: AdaptiveSettingsKeys.enabled),
+            adaptiveBaseCalories: double(AdaptiveSettingsKeys.baseCalories, 0),
             theme: defaults.string(forKey: AppTheme.storageKey) ?? AppTheme.defaultID
         )
     }

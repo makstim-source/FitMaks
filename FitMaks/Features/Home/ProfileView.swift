@@ -20,9 +20,13 @@ struct ProfileView: View {
     @Binding var macroRestriction: String
     @Binding var customFat: Double
     @Binding var customCarbs: Double
+    @Binding var useAdaptiveCalories: Bool
+    @Binding var adaptiveBaseCalories: Double
+    @Binding var adaptiveWeekID: String
 
     var calculatedCalories: Double
     var calculatedProtein: Double
+    var adaptiveEstimate: AdaptiveCalories.Estimate?
     var postOptions: [FitMaksPostOption] = []
 
     @State var isShowingGoalSettings = false
@@ -100,8 +104,17 @@ struct ProfileView: View {
         abs(goalAdjustment) * 7 / 7700
     }
 
-    var selectedCalories: Double {
+    /// the adaptive target has taken its first step and now sets the base calories
+    var isAdaptiveActive: Bool {
+        useAdaptiveCalories && adaptiveBaseCalories > 0
+    }
+
+    var manualCalories: Double {
         useCustomGoals ? customCalories : recommendedCalories
+    }
+
+    var selectedCalories: Double {
+        isAdaptiveActive ? adaptiveBaseCalories : manualCalories
     }
 
     var selectedProtein: Double {

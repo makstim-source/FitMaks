@@ -16,6 +16,7 @@ extension ProfileView {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 18) {
                         goalsPreviewCard
+                        adaptiveCaloriesCard
                         goalAndGenderCard
                         activityCard
                         bodyMetricsCard
@@ -43,6 +44,9 @@ extension ProfileView {
                             macroRestriction = snap.macroRestriction
                             customFat = snap.customFat
                             customCarbs = snap.customCarbs
+                            useAdaptiveCalories = snap.useAdaptiveCalories
+                            adaptiveBaseCalories = snap.adaptiveBaseCalories
+                            adaptiveWeekID = snap.adaptiveWeekID
                         }
                         isShowingGoalSettings = false
                     }
@@ -64,7 +68,10 @@ extension ProfileView {
                     useCustomGoals: useCustomGoals,
                     customCalories: customCalories, customProtein: customProtein,
                     macroRestriction: macroRestriction,
-                    customFat: customFat, customCarbs: customCarbs
+                    customFat: customFat, customCarbs: customCarbs,
+                    useAdaptiveCalories: useAdaptiveCalories,
+                    adaptiveBaseCalories: adaptiveBaseCalories,
+                    adaptiveWeekID: adaptiveWeekID
                 )
             }
         }
@@ -94,13 +101,13 @@ extension ProfileView {
 
                 Spacer()
 
-                Text(useCustomGoals ? "CUSTOM" : goalBadgeText)
+                Text(previewBadgeText)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(useCustomGoals ? neonPurple : goalBadgeColor)
+                    .foregroundColor(previewBadgeColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Capsule().fill((useCustomGoals ? neonPurple : goalBadgeColor).opacity(0.14)))
+                    .background(Capsule().fill(previewBadgeColor.opacity(0.14)))
             }
 
             HStack(spacing: 10) {
@@ -109,7 +116,7 @@ extension ProfileView {
                 goalsPreviewMiniStat(title: "Week", value: "x\(String(format: "%.3g", selectedActivity.multiplier))")
             }
 
-            Text(useCustomGoals ? "Custom goals are on, so ShapeForge will use your manual calorie and protein targets." : "\(selectedActivity.title) · \(adjustmentText) · \(proteinDetail)")
+            Text(previewExplanation)
                 .font(.caption)
                 .fontWeight(.semibold)
                 .foregroundColor(.appMuted)
@@ -169,7 +176,9 @@ extension ProfileView {
                 liveTargetBadge
             }
 
-            Text("Pick your normal week, not your best week. Calories update instantly.")
+            Text(isAdaptiveActive
+                 ? "The adaptive target sets your calories now, from your diary and the scale. This only counts again if you turn it off."
+                 : "Pick your normal week, not your best week. Calories update instantly.")
                 .font(.caption2)
                 .foregroundColor(.appMuted)
 
@@ -334,7 +343,11 @@ extension ProfileView {
 
             if useCustomGoals {
                 HStack(spacing: 12) {
-                    editableGoalField(title: "Calories", value: $customCalories, unit: "kcal")
+                    if isAdaptiveActive {
+                        computedGoalField(title: "Calories · adaptive", value: adaptiveBaseCalories, unit: "kcal")
+                    } else {
+                        editableGoalField(title: "Calories", value: $customCalories, unit: "kcal")
+                    }
                     editableGoalField(title: "Protein", value: $customProtein, unit: "g")
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
@@ -361,7 +374,7 @@ extension ProfileView {
 
             if macroRestriction != "none" {
                 let proteinCal = customProtein * 4
-                let remainingCal = max(0, customCalories - proteinCal)
+                let remainingCal = max(0, macroCalories - proteinCal)
 
                 if macroRestriction == "fat" {
                     HStack(spacing: 12) {
@@ -393,14 +406,17 @@ extension ProfileView {
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
+    /// the calories the macro split works from: the adaptive base when it is on, the custom calories otherwise
+    var macroCalories: Double {
+        isAdaptiveActive ? adaptiveBaseCalories : customCalories
+    }
+
     var autoCarbs: Double {
-        let remaining = customCalories - (customProtein * 4) - (customFat * 9)
-        return max(0, remaining / 4)
+        NutritionCalculator.macroTargets(calories: macroCalories, protein: customProtein, restriction: "fat", customFat: customFat).carbs
     }
 
     var autoFat: Double {
-        let remaining = customCalories - (customProtein * 4) - (customCarbs * 4)
-        return max(0, remaining / 9)
+        NutritionCalculator.macroTargets(calories: macroCalories, protein: customProtein, restriction: "carbs", customCarbs: customCarbs).fat
     }
 
     // MARK: - Goal Settings Components
@@ -408,6 +424,10 @@ extension ProfileView {
     func restrictionButton(title: String, value: String) -> some View {
         Button {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                // start a fixed macro from today's automatic split, so the home bars never jump to zero
+                let auto = NutritionCalculator.macroTargets(calories: macroCalories, protein: customProtein)
+                if value == "fat" && customFat <= 0 { customFat = auto.fat.rounded() }
+                if value == "carbs" && customCarbs <= 0 { customCarbs = auto.carbs.rounded() }
                 macroRestriction = value
             }
         } label: {

@@ -11,6 +11,8 @@ final class DailyReminderManager: NSObject, UNUserNotificationCenterDelegate {
     private let breakfastMinute = 0
     private let eveningHour = 19
     private let eveningMinute = 30
+    private let weighInHour = 8
+    private let weighInMinute = 0
 
     private override init() {
         super.init()
@@ -31,10 +33,29 @@ final class DailyReminderManager: NSObject, UNUserNotificationCenterDelegate {
         completionHandler()
     }
 
-    func syncDailyReminders(progressToday: DayProgress, hasFoodToday: Bool, now: Date = Date()) {
+    /// `weighInReminder` is the last weigh-in date while the adaptive target is on (distantPast with none yet),
+    /// nil while it is off.
+    func syncDailyReminders(progressToday: DayProgress, hasFoodToday: Bool, weighInReminder: Date? = nil, now: Date = Date()) {
         requestAuthorizationIfNeeded { [weak self] isAllowed in
             guard let self, isAllowed else { return }
-            self.scheduleDailyReminders(progressToday: progressToday, hasFoodToday: hasFoodToday, now: now)
+            self.scheduleDailyReminders(progressToday: progressToday, hasFoodToday: hasFoodToday, lastWeighIn: weighInReminder, now: now)
+        }
+    }
+
+    /// Days on which to remind to weigh in: a morning once the last weigh-in is `weighInReminderGapDays` old,
+    /// then every other morning until a new one arrives. Nothing while the adaptive target is off.
+    static func weighInReminderDays(lastWeighIn: Date?, now: Date, scheduleDays: Int, calendar: Calendar = .current) -> [Date] {
+        guard let lastWeighIn else { return [] }
+        let todayStart = calendar.startOfDay(for: now)
+        let gapDays = AdaptiveCalories.weighInReminderGapDays
+        return (0..<scheduleDays).compactMap { offset -> Date? in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: todayStart) else { return nil }
+            if lastWeighIn == .distantPast {
+                return offset % 2 == 0 ? day : nil
+            }
+            let gap = calendar.dateComponents([.day], from: calendar.startOfDay(for: lastWeighIn), to: day).day ?? 0
+            guard gap >= gapDays, (gap - gapDays) % 2 == 0 else { return nil }
+            return day
         }
     }
 
@@ -55,12 +76,24 @@ final class DailyReminderManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private func scheduleDailyReminders(progressToday: DayProgress, hasFoodToday: Bool, now: Date) {
+    private func scheduleDailyReminders(progressToday: DayProgress, hasFoodToday: Bool, lastWeighIn: Date?, now: Date) {
         let identifiers = reminderIdentifiers(startingAt: now)
         notificationCenter.removePendingNotificationRequests(withIdentifiers: identifiers)
 
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: now)
+
+        for day in Self.weighInReminderDays(lastWeighIn: lastWeighIn, now: now, scheduleDays: scheduleDays) {
+            scheduleReminder(
+                identifier: weighInIdentifier(for: day),
+                title: "Morning weigh-in",
+                body: "Step on the scale before breakfast. Your adaptive target learns from every weigh-in.",
+                hour: weighInHour,
+                minute: weighInMinute,
+                day: day,
+                now: now
+            )
+        }
 
         for dayOffset in 0..<scheduleDays {
             guard let day = calendar.date(byAdding: .day, value: dayOffset, to: todayStart) else {
@@ -175,7 +208,7 @@ final class DailyReminderManager: NSObject, UNUserNotificationCenterDelegate {
                 return []
             }
 
-            var ids = [breakfastIdentifier(for: day), eveningIdentifier(for: day)]
+            var ids = [breakfastIdentifier(for: day), eveningIdentifier(for: day), weighInIdentifier(for: day)]
             if calendar.component(.weekday, from: day) == 2 {
                 ids.append(weeklyReportIdentifier(for: day))
             }
@@ -189,6 +222,10 @@ final class DailyReminderManager: NSObject, UNUserNotificationCenterDelegate {
 
     private func eveningIdentifier(for date: Date) -> String {
         "fitmaks.evening.\(DateFormatter.yyyyMMdd.string(from: date))"
+    }
+
+    private func weighInIdentifier(for date: Date) -> String {
+        "fitmaks.weighin.\(DateFormatter.yyyyMMdd.string(from: date))"
     }
 
     private func weeklyReportIdentifier(for date: Date) -> String {

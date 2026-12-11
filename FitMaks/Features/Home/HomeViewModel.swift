@@ -13,8 +13,18 @@ struct UserSettings {
     var useCustomGoals: Bool = false
     var customCalories: Double = 0.0
     var customProtein: Double = 0.0
+    var macroRestriction: String = "none"
     var customFat: Double = 0.0
     var customCarbs: Double = 0.0
+    var useAdaptiveCalories: Bool = false
+    var adaptiveBaseCalories: Double = 0.0
+    var adaptiveWeekID: String = ""
+}
+
+enum AdaptiveSettingsKeys {
+    static let enabled = "useAdaptiveCalories"
+    static let baseCalories = "adaptiveBaseCalories"
+    static let weekID = "adaptiveWeekID"
 }
 
 @Observable
@@ -89,6 +99,11 @@ final class HomeViewModel {
     var cachedLoggedPastDaysSignature: String = ""
     var cachedCopyablePlanDates: [Date] = []
     var cachedPreviousWeekReport: WeeklyReportData?
+    var cachedAdaptiveEstimate: AdaptiveCalories.Estimate?
+    /// workouts that look like ones already logged wait here for "Add anyway" or "Skip"
+    var duplicateTrainingPrompts: [DuplicateTrainingPrompt] = []
+    /// workouts inserted moments ago, before the stored list catches up, so a batch can't add one screenshot twice
+    var recentlyInsertedTrainings: [TrainingEntry] = []
 
     private var foodByDate: [String: [FoodEntry]] = [:]
     private var trainingByDate: [String: [TrainingEntry]] = [:]
@@ -106,7 +121,10 @@ final class HomeViewModel {
         )
     }
 
-    var baseCaloriesGoal: Double { settings.useCustomGoals ? settings.customCalories : calculatedCalories }
+    /// the base from the formula or from custom goals, before the adaptive target
+    var manualBaseCaloriesGoal: Double { settings.useCustomGoals ? settings.customCalories : calculatedCalories }
+    var isAdaptiveCaloriesActive: Bool { settings.useAdaptiveCalories && settings.adaptiveBaseCalories > 0 }
+    var baseCaloriesGoal: Double { isAdaptiveCaloriesActive ? settings.adaptiveBaseCalories : manualBaseCaloriesGoal }
     var baseProteinGoal: Double { settings.useCustomGoals ? settings.customProtein : calculatedProtein }
 
     var currentDayMode: DayMode { dayMode(for: selectedDate) }
@@ -127,7 +145,9 @@ final class HomeViewModel {
             baseProtein: selectedBaseProteinGoal(for: selectedDate),
             mode: currentDayMode,
             trainingCalories: cachedDailyTrainingCalories,
-            activityLevel: settings.activityLevel
+            uploadedSteps: cachedDailyUploadedSteps,
+            activityLevel: settings.activityLevel,
+            date: selectedDate
         )
     }
 
@@ -137,14 +157,24 @@ final class HomeViewModel {
     var maxCalories: Double { dailyTargets.calories }
     let targetSteps: Double = DayProgressEngine.defaultStepTarget
 
+    func macroTargets(calories: Double, protein: Double) -> (carbs: Double, fat: Double) {
+        NutritionCalculator.macroTargets(
+            calories: calories,
+            protein: protein,
+            restriction: settings.useCustomGoals ? settings.macroRestriction : "none",
+            customFat: settings.customFat,
+            customCarbs: settings.customCarbs
+        )
+    }
+
     var baseTargetCarbs: Double {
-        max(selectedBaseCaloriesGoal(for: selectedDate) - selectedBaseProteinGoal(for: selectedDate) * 4, 0) * 0.55 / 4
+        macroTargets(calories: selectedBaseCaloriesGoal(for: selectedDate), protein: selectedBaseProteinGoal(for: selectedDate)).carbs
     }
     var baseTargetFat: Double {
-        max(selectedBaseCaloriesGoal(for: selectedDate) - selectedBaseProteinGoal(for: selectedDate) * 4, 0) * 0.45 / 9
+        macroTargets(calories: selectedBaseCaloriesGoal(for: selectedDate), protein: selectedBaseProteinGoal(for: selectedDate)).fat
     }
-    var targetCarbs: Double { max(maxCalories - targetProtein * 4, 0) * 0.55 / 4 }
-    var targetFat: Double { max(maxCalories - targetProtein * 4, 0) * 0.45 / 9 }
+    var targetCarbs: Double { macroTargets(calories: maxCalories, protein: targetProtein).carbs }
+    var targetFat: Double { macroTargets(calories: maxCalories, protein: targetProtein).fat }
     var dailyCaloriesRemaining: Double { maxCalories - cachedDailyCalories }
 
     var dailyProgress: DayProgress {
@@ -207,7 +237,8 @@ final class HomeViewModel {
     var dailyReminderSignature: String {
         let foodSig = cachedTodayFood.map { "\($0.id.uuidString):\(Int($0.calories)):\(Int($0.protein))" }.joined(separator: "|")
         let trainSig = cachedTodayTraining.map { "\($0.id.uuidString):\(Int($0.caloriesBurned)):\(Int($0.steps ?? 0))" }.joined(separator: "|")
-        return "\(DateFormatter.yyyyMMdd.string(from: Date()))#\(foodSig)#\(trainSig)#\(Int(todayStepsForNotifications))#\(todayMode.rawValue)#\(Int(baseProteinGoal))"
+        let weighInSig = settings.useAdaptiveCalories ? lastWeighInDate.map { DateFormatter.yyyyMMdd.string(from: $0) } ?? "none" : "off"
+        return "\(DateFormatter.yyyyMMdd.string(from: Date()))#\(foodSig)#\(trainSig)#\(Int(todayStepsForNotifications))#\(todayMode.rawValue)#\(Int(baseProteinGoal))#\(weighInSig)"
     }
 
     var canClearSelectedDay: Bool {
@@ -257,6 +288,10 @@ final class HomeViewModel {
         self.allFoodEntries = allFoodEntries
         self.allTrainingEntries = allTrainingEntries
         self.allBodyMetrics = allBodyMetrics
+        let storedTrainingIDs = Set(allTrainingEntries.map(\.id))
+        recentlyInsertedTrainings.removeAll { entry in
+            storedTrainingIDs.contains(entry.id) || Date().timeIntervalSince(entry.createdAt ?? .distantPast) > 120
+        }
         if self.modelContext == nil {
             self.modelContext = modelContext
         }
@@ -267,6 +302,8 @@ final class HomeViewModel {
         if includeStats {
             rebuildCachedStats(activityLevel: settings.activityLevel)
         }
+        rebuildAdaptiveEstimate()
+        applyAdaptiveCaloriesIfNeeded()
     }
 
     func rebuildDailyCache() {
@@ -559,8 +596,13 @@ final class HomeViewModel {
     func syncDailyReminders() {
         DailyReminderManager.shared.syncDailyReminders(
             progressToday: todayProgressForNotifications,
-            hasFoodToday: !cachedTodayFood.isEmpty
+            hasFoodToday: !cachedTodayFood.isEmpty,
+            weighInReminder: settings.useAdaptiveCalories ? lastWeighInDate ?? .distantPast : nil
         )
+    }
+
+    var lastWeighInDate: Date? {
+        allBodyMetrics.lazy.filter { $0.weightKg > 0 }.map(\.date).max()
     }
 
     // MARK: - Day Management
@@ -666,46 +708,133 @@ final class HomeViewModel {
     }
 }
 
+// MARK: - Adaptive Calories
+extension HomeViewModel {
+    /// The four weeks before today as the adaptive engine reads them: what was logged, each day's base and the
+    /// workout bonus the day target gave.
+    func adaptiveDayInputs(today: Date = Date()) -> [AdaptiveCalories.DayInput] {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: today)
+        return (1...AdaptiveCalories.windowDays).compactMap { back in
+            guard let date = calendar.date(byAdding: .day, value: -back, to: todayStart) else { return nil }
+            let dateID = DateFormatter.yyyyMMdd.string(from: date)
+            let setup = setupIndex[dateID]
+            let dayTraining = trainingByDate[dateID] ?? []
+            let base = setup?.resolvedBaseCalories(for: date, fallback: baseCaloriesGoal) ?? baseCaloriesGoal
+            let protein = setup?.resolvedBaseProtein(for: date, fallback: baseProteinGoal) ?? baseProteinGoal
+            let targets = DayProgressEngine.targets(
+                baseCalories: base,
+                baseProtein: protein,
+                mode: DayMode.fromStoredValue(setup?.mode),
+                trainingCalories: dayTraining.reduce(0) { $0 + $1.caloriesBurned },
+                uploadedSteps: dayTraining.reduce(0) { $0 + max($1.steps ?? 0, 0) },
+                activityLevel: settings.activityLevel,
+                date: date
+            )
+            return AdaptiveCalories.DayInput(
+                date: date,
+                intake: (foodByDate[dateID] ?? []).reduce(0) { $0 + $1.calories },
+                baseCalories: base,
+                calorieBonus: targets.calorieBonus
+            )
+        }
+    }
+
+    func rebuildAdaptiveEstimate(today: Date = Date()) {
+        let weighIns = allBodyMetrics
+            .filter { $0.weightKg > 0 }
+            .map { AdaptiveCalories.WeighIn(date: $0.date, kg: $0.weightKg) }
+        cachedAdaptiveEstimate = AdaptiveCalories.estimate(
+            days: adaptiveDayInputs(today: today),
+            weighIns: weighIns,
+            goal: settings.goal,
+            gender: settings.gender,
+            today: today
+        )
+    }
+
+    /// Once a week, and as soon as there is enough data after the switch is turned on, the base target takes one
+    /// step (at most 200 kcal) toward what the diary and the scale suggest.
+    func applyAdaptiveCaloriesIfNeeded(today: Date = Date()) {
+        guard settings.useAdaptiveCalories, let estimate = cachedAdaptiveEstimate, estimate.isReady else { return }
+        let weekID = AdaptiveCalories.weekID(for: today)
+        guard settings.adaptiveWeekID != weekID else { return }
+        let current = settings.adaptiveBaseCalories > 0 ? settings.adaptiveBaseCalories : manualBaseCaloriesGoal
+        let next = AdaptiveCalories.nextBase(current: current, suggested: estimate.suggestedBase)
+        settings.adaptiveBaseCalories = next
+        settings.adaptiveWeekID = weekID
+        UserDefaults.standard.set(next, forKey: AdaptiveSettingsKeys.baseCalories)
+        UserDefaults.standard.set(weekID, forKey: AdaptiveSettingsKeys.weekID)
+        ICloudSettingsSync.pushToICloud()
+    }
+}
+
 // MARK: - HealthKit & Weight
 extension HomeViewModel {
+    /// Every 6 hours: brings in each day's weigh-in from Apple Health since the last sync (up to 60 days back the
+    /// first time), not just the latest one, so the adaptive target sees the whole trend.
     func syncWeightFromHealthKit() {
         guard let modelContext else { return }
         let metrics = self.allBodyMetrics
         let now = Date()
         let lastSync = UserDefaults.standard.object(forKey: "lastHealthWeightSyncDate") as? Date ?? .distantPast
         guard now.timeIntervalSince(lastSync) > 6 * 3600 else { return }
+        let calendar = Calendar.current
+        let earliest = calendar.date(byAdding: .day, value: -Self.healthWeightImportDays, to: now) ?? now
+        let start = max(lastSync, earliest)
 
-        HealthKitManager.shared.fetchLatestBodyMetrics { [weak self] snapshot in
-            guard let self, let snapshot else { return }
-            let calendar = Calendar.current
-            guard !metrics.contains(where: { calendar.isDate($0.date, inSameDayAs: snapshot.date) }),
-                  snapshot.date > lastSync else {
-                UserDefaults.standard.set(now, forKey: "lastHealthWeightSyncDate")
-                return
+        HealthKitManager.shared.fetchBodyMetrics(from: start, to: now) { [weak self] snapshots in
+            guard let self else { return }
+            let newSnapshots = Self.healthWeightsToImport(snapshots, existingDates: metrics.map(\.date), after: lastSync, calendar: calendar)
+            UserDefaults.standard.set(now, forKey: "lastHealthWeightSyncDate")
+            guard let latest = newSnapshots.last else { return }
+
+            for snapshot in newSnapshots {
+                modelContext.insert(BodyMetricEntry(
+                    date: snapshot.date, weightKg: snapshot.weightKg,
+                    bodyFatPercent: snapshot.bodyFatPercent, musclePercent: snapshot.musclePercent,
+                    source: "Apple Health"
+                ))
             }
 
-            modelContext.insert(BodyMetricEntry(
-                date: snapshot.date, weightKg: snapshot.weightKg,
-                bodyFatPercent: snapshot.bodyFatPercent, musclePercent: snapshot.musclePercent,
-                source: "Apple Health"
-            ))
-
+            let currentLatest = metrics.map(\.date).max()
             if BodyMetricProfileSync.shouldPromoteProfileWeight(
-                candidateDate: snapshot.date, currentLatestDate: metrics.first?.date
-            ) { self.onWeightChanged?(snapshot.weightKg) }
+                candidateDate: latest.date, currentLatestDate: currentLatest
+            ) { self.onWeightChanged?(latest.weightKg) }
 
-            UserDefaults.standard.set(now, forKey: "lastHealthWeightSyncDate")
-            self.sendWeightSyncNotification(snapshot: snapshot)
+            self.sendWeightSyncNotification(snapshot: latest, count: newSnapshots.count)
         }
     }
 
-    private func sendWeightSyncNotification(snapshot: HealthBodyMetricSnapshot) {
+    static let healthWeightImportDays = 60
+
+    /// One weigh-in per day that the diary does not have yet, newer than the last sync, oldest first.
+    nonisolated static func healthWeightsToImport(
+        _ snapshots: [HealthBodyMetricSnapshot],
+        existingDates: [Date],
+        after lastSync: Date,
+        calendar: Calendar = .current
+    ) -> [HealthBodyMetricSnapshot] {
+        var knownDays = Set(existingDates.map { calendar.startOfDay(for: $0) })
+        var result: [HealthBodyMetricSnapshot] = []
+        for snapshot in snapshots.sorted(by: { $0.date < $1.date }) where snapshot.date > lastSync && snapshot.weightKg > 0 {
+            let day = calendar.startOfDay(for: snapshot.date)
+            guard !knownDays.contains(day) else { continue }
+            knownDays.insert(day)
+            result.append(snapshot)
+        }
+        return result
+    }
+
+    private func sendWeightSyncNotification(snapshot: HealthBodyMetricSnapshot, count: Int = 1) {
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized else { return }
             let content = UNMutableNotificationContent()
             content.title = "ShapeForge"
-            content.body = "Synced from Apple Health: \(String(format: "%.1f", snapshot.weightKg)) kg"
+            content.body = count > 1
+                ? "Synced \(count) weigh-ins from Apple Health, latest \(String(format: "%.1f", snapshot.weightKg)) kg"
+                : "Synced from Apple Health: \(String(format: "%.1f", snapshot.weightKg)) kg"
             content.sound = .default
             center.add(UNNotificationRequest(identifier: "fitmaks.weight.sync.\(Date().timeIntervalSince1970)", content: content, trigger: nil))
         }

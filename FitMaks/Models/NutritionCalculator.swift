@@ -60,6 +60,29 @@ enum NutritionCalculator {
         }
     }
 
+    /// Carbs and fat for a calorie and protein target. By default whatever protein leaves is split 55% carbs / 45% fat
+    /// by calories. With a fixed fat ("fat") or carb ("carbs") amount from custom goals, that macro stays put and the
+    /// other one takes the rest, workout bonus calories included.
+    static func macroTargets(
+        calories: Double,
+        protein: Double,
+        restriction: String = "none",
+        customFat: Double = 0,
+        customCarbs: Double = 0
+    ) -> (carbs: Double, fat: Double) {
+        let remaining = max(calories - protein * 4, 0)
+        switch restriction {
+        case "fat" where customFat > 0:
+            let fat = min(customFat, remaining / 9)
+            return ((remaining - fat * 9) / 4, fat)
+        case "carbs" where customCarbs > 0:
+            let carbs = min(customCarbs, remaining / 4)
+            return (carbs, (remaining - carbs * 4) / 9)
+        default:
+            return (remaining * 0.55 / 4, remaining * 0.45 / 9)
+        }
+    }
+
     static func recommendedProtein(weight: Double, goal: String) -> Double {
         weight * proteinMultiplier(for: goal)
     }

@@ -38,6 +38,9 @@ struct ContentView: View {
     @AppStorage("macroRestriction") fileprivate var macroRestriction: String = "none"
     @AppStorage("customFat") fileprivate var customFat: Double = 0.0
     @AppStorage("customCarbs") fileprivate var customCarbs: Double = 0.0
+    @AppStorage(AdaptiveSettingsKeys.enabled) fileprivate var useAdaptiveCalories: Bool = false
+    @AppStorage(AdaptiveSettingsKeys.baseCalories) fileprivate var adaptiveBaseCalories: Double = 0.0
+    @AppStorage(AdaptiveSettingsKeys.weekID) fileprivate var adaptiveWeekID: String = ""
     @AppStorage(AppTheme.storageKey) private var selectedThemeID = AppTheme.defaultID
 
     @State var viewModel = HomeViewModel()
@@ -54,12 +57,16 @@ struct ContentView: View {
             goal: goal, activityLevel: activityLevel,
             useCustomGoals: useCustomGoals,
             customCalories: customCalories, customProtein: customProtein,
-            customFat: customFat, customCarbs: customCarbs
+            macroRestriction: macroRestriction,
+            customFat: customFat, customCarbs: customCarbs,
+            useAdaptiveCalories: useAdaptiveCalories,
+            adaptiveBaseCalories: adaptiveBaseCalories,
+            adaptiveWeekID: adaptiveWeekID
         )
     }
 
     var settingsSignature: String {
-        "\(gender)|\(age)|\(weight)|\(height)|\(goal)|\(activityLevel)|\(useCustomGoals)|\(customCalories)|\(customProtein)|\(customFat)|\(customCarbs)"
+        "\(gender)|\(age)|\(weight)|\(height)|\(goal)|\(activityLevel)|\(useCustomGoals)|\(customCalories)|\(customProtein)|\(macroRestriction)|\(customFat)|\(customCarbs)|\(useAdaptiveCalories)|\(adaptiveBaseCalories)|\(adaptiveWeekID)"
     }
 
     // MARK: - Thin Wrappers (body readability)
@@ -221,7 +228,11 @@ struct ContentView: View {
                 customCalories: $customCalories, customProtein: $customProtein,
                 macroRestriction: $macroRestriction,
                 customFat: $customFat, customCarbs: $customCarbs,
+                useAdaptiveCalories: $useAdaptiveCalories,
+                adaptiveBaseCalories: $adaptiveBaseCalories,
+                adaptiveWeekID: $adaptiveWeekID,
                 calculatedCalories: calculatedCalories, calculatedProtein: calculatedProtein,
+                adaptiveEstimate: viewModel.cachedAdaptiveEstimate,
                 postOptions: universalPostOptions()
             )
         }
@@ -342,7 +353,8 @@ struct ContentView: View {
                 actualSteps: viewModel.dailySteps,
                 uploadedSteps: dailyUploadedTrainingSteps,
                 stepBonus: dailyProgress.stepBonus,
-                targetSteps: targetSteps
+                targetSteps: targetSteps,
+                calorieFloor: dailyProgress.calorieFloor
             )
             .presentationDetents([.medium, .large])
         }
@@ -366,6 +378,19 @@ struct ContentView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(viewModel.aiErrorMessage ?? "The AI request failed.")
+        }
+        .alert(
+            "Already logged?",
+            isPresented: Binding(
+                get: { viewModel.aiErrorMessage == nil && !viewModel.duplicateTrainingPrompts.isEmpty },
+                set: { _ in }
+            ),
+            presenting: viewModel.duplicateTrainingPrompts.first
+        ) { _ in
+            Button("Skip", role: .cancel) { viewModel.resolveDuplicateTraining(addAnyway: false) }
+            Button("Add anyway") { viewModel.resolveDuplicateTraining(addAnyway: true) }
+        } message: { prompt in
+            Text(viewModel.duplicateTrainingMessage(for: prompt))
         }
         .sheet(item: Binding<AIResultReview?>(
             get: { viewModel.isShowingMyFood ? nil : viewModel.pendingAIReview },

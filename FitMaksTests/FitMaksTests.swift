@@ -164,16 +164,20 @@ struct FitMaksTests {
     }
 
     @Test func trainingModeAddsCaloriesAndProteinBudget() async throws {
+        // days before the 1.5 rules keep the full estimated workout bonus
+        let legacyDay = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 4, day: 21)))
         let cardioTargets = DayProgressEngine.targets(
             baseCalories: 2_000,
             baseProtein: 180,
-            mode: .cardio
+            mode: .cardio,
+            date: legacyDay
         )
 
         let gymTargets = DayProgressEngine.targets(
             baseCalories: 2_000,
             baseProtein: 180,
-            mode: .gym
+            mode: .gym,
+            date: legacyDay
         )
 
         #expect(cardioTargets.calories == 2_500)

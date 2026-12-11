@@ -166,8 +166,9 @@ extension HomeViewModel {
                         let entryDate = item.targetDate ?? selectedDate
 
                         if let trainingResult {
-                            addTrainingResult(trainingResult, image: originalImage, date: entryDate)
-                            showAddingStatus("Workout added to \(shortDayLabel(entryDate))", image: originalImage, usesFridgeQueue: false)
+                            if addTrainingResult(trainingResult, image: originalImage, date: entryDate) {
+                                showAddingStatus("Workout added to \(shortDayLabel(entryDate))", image: originalImage, usesFridgeQueue: false)
+                            }
                             return
                         }
 
@@ -212,23 +213,7 @@ extension HomeViewModel {
                             return
                         }
 
-                        let resolvedCalories = resolvedTrainingCalories(from: result)
-                        let entry = TrainingEntry(
-                            image: processedImage,
-                            name: result.activity_name,
-                            caloriesBurned: resolvedCalories,
-                            steps: result.steps,
-                            tonnageKg: result.tonnage_kg,
-                            duration: result.duration,
-                            date: entryDate,
-                            aiSummary: result.ai_summary
-                        )
-
-                        withAnimation(.spring()) {
-                            snapshotPastGoalsIfNeeded(for: entryDate)
-                            modelContext?.insert(entry)
-                            applyTrainingModeSuggestion(from: result, for: entryDate)
-                        }
+                        addTrainingResult(result, image: processedImage, date: entryDate)
                     }
                 }
             }
@@ -317,7 +302,10 @@ extension HomeViewModel {
         return max(estimatedCalories.rounded(), 120)
     }
 
-    func addTrainingResult(_ result: TrainingResult, image: UIImage, date: Date) {
+    /// Adds the workout, or holds it for a question when the same workout is already logged within two weeks.
+    /// Returns false when it is held.
+    @discardableResult
+    func addTrainingResult(_ result: TrainingResult, image: UIImage, date: Date) -> Bool {
         let entry = TrainingEntry(
             image: image,
             name: result.activity_name,
@@ -329,10 +317,45 @@ extension HomeViewModel {
             aiSummary: result.ai_summary
         )
 
+        let known = (allTrainingEntries + recentlyInsertedTrainings).map(\.duplicateCheckWorkout)
+        if let existing = TrainingDuplicateDetector.firstMatch(for: entry.duplicateCheckWorkout, among: known) {
+            duplicateTrainingPrompts.append(DuplicateTrainingPrompt(entry: entry, result: result, date: date, existing: existing))
+            return false
+        }
+
+        insertTraining(entry, result: result, date: date)
+        return true
+    }
+
+    func insertTraining(_ entry: TrainingEntry, result: TrainingResult, date: Date) {
         withAnimation(.spring()) {
             snapshotPastGoalsIfNeeded(for: date)
             modelContext?.insert(entry)
+            recentlyInsertedTrainings.append(entry)
             applyTrainingModeSuggestion(from: result, for: date)
+        }
+    }
+
+    func duplicateTrainingMessage(for prompt: DuplicateTrainingPrompt) -> String {
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        let existing = prompt.existing
+        let duration = existing.duration.trimmingCharacters(in: .whitespaces)
+        let details = [existing.name, duration, "\(Int(existing.calories.rounded())) kcal"]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+        let sameDay = Calendar.current.isDate(existing.date, inSameDayAs: prompt.date)
+        let when = sameDay ? "on this day" : "on \(formatter.string(from: existing.date))"
+        return "\(details) is already in your diary \(when). If it's the same screenshot, adding it again would count the workout twice."
+    }
+
+    /// The answer to the duplicate question: add the held workout anyway, or drop it.
+    func resolveDuplicateTraining(addAnyway: Bool) {
+        guard !duplicateTrainingPrompts.isEmpty else { return }
+        let prompt = duplicateTrainingPrompts.removeFirst()
+        if addAnyway {
+            insertTraining(prompt.entry, result: prompt.result, date: prompt.date)
+            showAddingStatus("Workout added to \(shortDayLabel(prompt.date))", image: prompt.entry.uiImage ?? UIImage(), usesFridgeQueue: false)
         }
     }
 

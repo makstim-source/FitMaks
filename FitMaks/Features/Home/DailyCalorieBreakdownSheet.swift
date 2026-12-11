@@ -46,8 +46,23 @@ struct DailyCalorieBreakdownSheet: View {
     var uploadedSteps: Double
     var stepBonus: Double
     var targetSteps: Double
+    /// fewer logged calories than this don't count as on target (0 for days under the rules before 1.5)
+    var calorieFloor: Double = 0
 
     @Environment(\.dismiss) private var dismiss
+
+    private var usesRevisedRules: Bool { AppRules.usesRevisedRules(on: selectedDate) }
+
+    private var estimatedBurn: Double { DayProgressEngine.estimatedWorkoutBurn(for: dayMode) }
+
+    private var modeName: String {
+        switch dayMode {
+        case .cardio: return "cardio"
+        case .gym: return "strength"
+        case .cardioGym: return "cardio + strength"
+        case .chill: return "rest"
+        }
+    }
 
     var body: some View {
         NavigationView {
@@ -111,32 +126,30 @@ struct DailyCalorieBreakdownSheet: View {
                 target: targetCalories,
                 consumed: consumedCalories,
                 accentColor: .neonGreen,
-                isMinimumGoal: false
+                isMinimumGoal: false,
+                minimum: calorieFloor
             )
 
-            if dayMode != .chill {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 6) {
+                if dayMode != .chill {
                     if trainingCalories > 0 {
-                        Text("Workout burned \(Int(trainingCalories)) kcal. ShapeForge first credits 70% of that burn, then trims the day bonus if your profile is already set to a higher weekly activity level, so the same training is not counted twice.")
+                        Text("Workout burned \(Int(trainingCalories)) kcal. ShapeForge counts 70% of it (+\(Int(calorieBonus.rounded())) kcal): watches tend to overestimate burn, and part of that time would have burned calories anyway.")
+                    } else if usesRevisedRules {
+                        Text("No workout logged for this day, so ShapeForge assumes a typical \(modeName) session of \(Int(estimatedBurn)) kcal and counts 70% of it, the same as a logged one. Add the workout screenshot to count the real burn.")
                     } else {
-                        switch dayMode {
-                        case .cardio:
-                            Text("Cardio starts from a 500 kcal estimate, but that bonus is scaled down when your profile already says you train a lot.")
-                        case .gym:
-                            Text("Strength starts from a 300 kcal estimate, but that bonus is scaled down when your profile already says you train a lot.")
-                        case .cardioGym:
-                            Text("Mixed training uses one blended estimate instead of stacking cardio and strength in full, then scales it down if your weekly activity level is already high.")
-                        case .chill:
-                            EmptyView()
-                        }
+                        Text("No workout was logged for this day, so it used a typical \(modeName) session of \(Int(estimatedBurn)) kcal in full, as the rules before 12 Dec 2026 did.")
                     }
                 }
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(.appMuted)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
+
+                if calorieFloor > 0 {
+                    Text("The day counts as on target from \(Int(calorieFloor.rounded())) kcal logged, 70% of your base, so a half-logged day is not a win.")
+                }
             }
+            .font(.caption)
+            .fontWeight(.semibold)
+            .foregroundColor(.appMuted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
 
             foodEntriesSection(title: "Food calories")
         }
@@ -285,7 +298,7 @@ struct DailyCalorieBreakdownSheet: View {
         }
     }
 
-    func goalCard(title: String, unit: String, base: Double, bonus: Double, target: Double, consumed: Double, accentColor: Color, isMinimumGoal: Bool) -> some View {
+    func goalCard(title: String, unit: String, base: Double, bonus: Double, target: Double, consumed: Double, accentColor: Color, isMinimumGoal: Bool, minimum: Double = 0) -> some View {
         let remaining = target - consumed
         let isOver = remaining < 0
         let statusColor = !isMinimumGoal && isOver ? Color.fitRed : accentColor
@@ -309,6 +322,9 @@ struct DailyCalorieBreakdownSheet: View {
                 goalRow("\(dayMode.rawValue) bonus", value: bonus, unit: unit, color: bonus > 0 ? accentColor : .appMuted, prefix: bonus > 0 ? "+" : "")
                 Divider().background(Color.appBorder)
                 goalRow("Today target", value: target, unit: unit, color: accentColor)
+                if minimum > 0 {
+                    goalRow("Minimum to count", value: minimum, unit: unit, color: consumed >= minimum ? .appMuted : .fitOrange)
+                }
                 goalRow("Logged", value: consumed, unit: unit, color: statusColor)
                 goalRow(statusRowTitle(remaining: remaining, isMinimumGoal: isMinimumGoal), value: abs(remaining), unit: unit, color: statusColor)
             }
@@ -355,7 +371,12 @@ struct DailyCalorieBreakdownSheet: View {
                 goalRow("Still needed", value: missingSteps, unit: "steps", color: missingSteps > 0 ? .fitOrange : .fitYellow)
             }
 
-            if stepBonus > 0 {
+            if stepBonus > 0 && dayMode == .cardio {
+                Text("Cardio whose screenshot shows no steps (bike, swim, row, court sports without a step count) adds a 5k step credit, the same as the gym.")
+                    .font(.caption)
+                    .foregroundColor(.appMuted)
+                    .lineSpacing(3)
+            } else if stepBonus > 0 {
                 Text("Gym adds a 5k step credit, so a strength day can still close the 10k movement goal without pretending you walked more.")
                     .font(.caption)
                     .foregroundColor(.appMuted)

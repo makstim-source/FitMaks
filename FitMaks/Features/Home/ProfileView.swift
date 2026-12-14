@@ -312,41 +312,36 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Label("WHY THIS TARGET", systemImage: "function")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.appMuted)
+                        .foregroundColor(.dataKcal)
                         .tracking(0.8)
 
                     Text("\(Int(recommendedCalories)) kcal/day")
                         .font(.system(size: 30, weight: .black))
-                        .foregroundColor(.appText)
+                        .foregroundColor(.dataKcal)
                 }
 
                 Spacer()
 
+                // the chosen goal reads as a chosen chip
                 Text(goalBadgeText)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(.appText)
+                    .foregroundColor(.appOnSelected)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(Color.appText.opacity(0.12)))
+                    .selectionFill(true, in: Capsule())
             }
 
             VStack(spacing: 10) {
                 explanationRow(title: "BMR", value: "\(Int(bmr)) kcal", detail: "Your base burn at rest")
                 explanationRow(title: "Maintenance", value: "\(Int(maintenanceCalories)) kcal", detail: "\(selectedActivity.title) x\(String(format: "%.3g", selectedActivity.multiplier))")
                 explanationRow(title: "Adjustment", value: adjustmentText, detail: adjustmentDetail)
-                explanationRow(title: "Protein", value: "\(Int(recommendedProtein))g", detail: proteinDetail)
+                explanationRow(title: "Protein", value: "\(Int(recommendedProtein))g", detail: proteinDetail, accent: .dataProtein)
             }
         }
         .padding(18)
-        .background(
-            RoundedRectangle(cornerRadius: 26)
-                .fill(Color.appElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 26)
-                .stroke(Color.appBorder, lineWidth: 1)
-        )
+        // the calorie target explained: the card is washed and edged in the calorie colour
+        .background(ForgeMetricPlate(tint: .dataKcal, cornerRadius: 26))
         .shadow(color: themeShadowColor(), radius: 18, x: 0, y: 8)
     }
 
@@ -510,13 +505,13 @@ struct ProfileView: View {
         .background(ForgeMetricPlate(tint: color, cornerRadius: 22))
     }
 
-    func explanationRow(title: String, value: String, detail: String) -> some View {
+    func explanationRow(title: String, value: String, detail: String, accent: Color = .appText) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(.appText)
+                    .foregroundColor(accent)
 
                 Text(detail)
                     .font(.caption2)
@@ -528,7 +523,7 @@ struct ProfileView: View {
             Text(value)
                 .font(.subheadline)
                 .fontWeight(.heavy)
-                .foregroundColor(.appText)
+                .foregroundColor(accent)
                 .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 3)

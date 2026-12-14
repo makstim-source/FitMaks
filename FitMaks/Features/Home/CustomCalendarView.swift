@@ -408,10 +408,6 @@ private struct CalendarDayCell: View {
     var mode: DayMode
     var onTap: () -> Void
 
-    private var lightTheme: Bool {
-        isLightAppTheme()
-    }
-
     private var dayNumber: Int {
         Calendar.current.component(.day, from: date)
     }
@@ -440,10 +436,11 @@ private struct CalendarDayCell: View {
             .frame(width: 40, height: 40)
             .scaleEffect(isPerfectDay ? 1.06 : 1)
             .overlay(
-                // the selected day: a white ring (dark in the light theme)
+                // the selected day: a ring in the selection colour with its glow (the day's own fill keeps its data colour)
                 Circle()
-                    .stroke(Color.appText.opacity(lightTheme ? 0.74 : 1), lineWidth: isSelected ? 2 : 0)
-                    .frame(width: 42, height: 42)
+                    .stroke(Color.appSelected, lineWidth: isSelected ? 2.5 : 0)
+                    .frame(width: 43, height: 43)
+                    .shadow(color: isSelected ? Color.appSelected.opacity(0.7) : .clear, radius: 6)
             )
             .shadow(color: perfectGlowColor, radius: isPerfectDay ? 10 : 0, x: 0, y: 0)
             .opacity(isFuture ? 0.35 : 1)

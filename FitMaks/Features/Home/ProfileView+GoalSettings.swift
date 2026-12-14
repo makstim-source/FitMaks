@@ -115,10 +115,10 @@ extension ProfileView {
                 Text(previewBadgeText)
                     .font(.caption)
                     .fontWeight(.heavy)
-                    .foregroundColor(.appText)
+                    .foregroundColor(.appOnSelected)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Capsule().fill(Color.appText.opacity(0.12)))
+                    .selectionFill(true, in: Capsule())
             }
 
             HStack(spacing: 10) {
@@ -195,6 +195,7 @@ extension ProfileView {
 
             VStack(spacing: 10) {
                 ForEach(activityOptions) { option in
+                    let isChosen = activityLevel == option.key
                     Button {
                         withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                             calculatorDidChange()
@@ -204,11 +205,11 @@ extension ProfileView {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
-                                    .fill(activityLevel == option.key ? Color.appText.opacity(0.14) : Color.appSurface)
+                                    .fill(isChosen ? Color.appOnSelected.opacity(0.14) : Color.appSurface)
 
                                 Image(systemName: activityIcon(for: option.key))
                                     .font(.system(size: 14, weight: .heavy))
-                                    .foregroundColor(activityLevel == option.key ? .appText : .appMuted)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                             }
                             .frame(width: 38, height: 38)
 
@@ -216,11 +217,11 @@ extension ProfileView {
                                 Text(option.title)
                                     .font(.subheadline)
                                     .fontWeight(.heavy)
-                                    .foregroundColor(.appText)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appText)
 
                                 Text(option.subtitle)
                                     .font(.caption)
-                                    .foregroundColor(.appMuted)
+                                    .foregroundColor(isChosen ? Color.appOnSelected.opacity(0.75) : .appMuted)
                             }
 
                             Spacer()
@@ -229,23 +230,16 @@ extension ProfileView {
                                 Text("x\(String(format: "%.3g", option.multiplier))")
                                     .font(.caption)
                                     .fontWeight(.bold)
-                                    .foregroundColor(activityLevel == option.key ? .appText : .appMuted)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appMuted)
 
                                 Text("\(Int(caloriesForActivity(option.key))) kcal")
                                     .font(.caption2)
                                     .fontWeight(.heavy)
-                                    .foregroundColor(activityLevel == option.key ? .appText : .appMuted)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                             }
                         }
                         .padding(13)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18)
-                                .fill(activityLevel == option.key ? Color.appText.opacity(0.10) : Color.appSurface)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18)
-                                .stroke(activityLevel == option.key ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
-                        )
+                        .selectionFill(isChosen, cornerRadius: 18)
                     }
                     .buttonStyle(.plain)
                 }
@@ -439,15 +433,13 @@ extension ProfileView {
                 macroRestriction = value
             }
         } label: {
+            let isChosen = macroRestriction == value
             Text(title)
                 .font(.system(size: 12, weight: .heavy))
-                .foregroundColor(macroRestriction == value ? .appText : .appMuted)
+                .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
-                .background(
-                    Capsule().fill(macroRestriction == value ? Color.appText.opacity(0.12) : Color.appElevated)
-                )
-                .overlay(Capsule().stroke(macroRestriction == value ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
+                .selectionFill(isChosen, in: Capsule(), idle: .appElevated)
         }
         .buttonStyle(.plain)
     }
@@ -598,17 +590,10 @@ extension ProfileView {
                     .fontWeight(.bold)
                     .opacity(0.7)
             }
-            .foregroundColor(goal == key ? .appText : .appMuted)
+            .foregroundColor(goal == key ? .appOnSelected : .appMuted)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(goal == key ? Color.appText.opacity(0.12) : Color.appSurface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(goal == key ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
-            )
+            .selectionFill(goal == key, cornerRadius: 16)
         }
         .buttonStyle(.plain)
     }
@@ -623,17 +608,10 @@ extension ProfileView {
             Text(value)
                 .font(.headline)
                 .fontWeight(.heavy)
-                .foregroundColor(gender == value ? .appText : .appMuted)
+                .foregroundColor(gender == value ? .appOnSelected : .appMuted)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(gender == value ? Color.appText.opacity(0.12) : Color.appSurface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(gender == value ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
-                )
+                .selectionFill(gender == value, cornerRadius: 16)
         }
         .buttonStyle(.plain)
     }

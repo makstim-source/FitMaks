@@ -364,7 +364,7 @@ struct DailyCalorieBreakdownSheet: View {
             }
 
             if stepBonus > 0 && dayMode == .cardio {
-                Text("Cardio whose screenshot shows no steps (bike, swim, row, court sports without a step count) adds a 5k step credit, the same as the gym.")
+                Text("A logged cardio workout whose screenshot shows no steps (bike, swim, row, court sports without a step count) adds a 5k step credit, the same as the gym. Picking Cardio alone adds no steps.")
                     .font(.caption)
                     .foregroundColor(.appMuted)
                     .lineSpacing(3)

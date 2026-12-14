@@ -37,27 +37,28 @@ struct NewEntrySheet: View {
                 .buttonStyle(.plain)
             }
 
-            // the choices are actions, not data: neutral tiles; Camera, the main one, is the only coloured (CTA) tile
-            newEntrySection("YOUR STUFF") {
+            // tiles are coloured by meaning: food in the calories colour, training in the steps colour, help neutral;
+            // Camera, the main one, is the CTA tile filled with the main gradient
+            newEntrySection("YOUR STUFF", tint: .dataKcal) {
                 HStack(spacing: 10) {
-                    newEntryButton("From Fridge", icon: "refrigerator.fill", action: onFromFridge)
-                    newEntryButton("From Meals", icon: "fork.knife", action: onFromMeals)
-                    newEntryButton("Build Meal", icon: "link", action: onBuildMeal)
+                    newEntryButton("From Fridge", icon: "refrigerator.fill", tint: .dataKcal, action: onFromFridge)
+                    newEntryButton("From Meals", icon: "fork.knife", tint: .dataKcal, action: onFromMeals)
+                    newEntryButton("Build Meal", icon: "link", tint: .dataKcal, action: onBuildMeal)
                 }
             }
 
-            newEntrySection("CAPTURE FOOD") {
+            newEntrySection("CAPTURE FOOD", tint: .dataKcal) {
                 HStack(spacing: 10) {
                     newEntryButton("Camera", icon: "camera.fill", hot: true, action: onCamera)
-                    newEntryButton("Library", icon: "photo.on.rectangle", action: onLibrary)
-                    newEntryButton("Type Food", icon: "pencil", action: onTypeText)
+                    newEntryButton("Library", icon: "photo.on.rectangle", tint: .dataKcal, action: onLibrary)
+                    newEntryButton("Type Food", icon: "pencil", tint: .dataKcal, action: onTypeText)
                 }
             }
 
-            newEntrySection("TRAINING & HELP") {
+            newEntrySection("TRAINING & HELP", tint: .dataSteps) {
                 HStack(spacing: 10) {
-                    newEntryButton("Training Screenshot", icon: "dumbbell.fill", action: onTraining)
-                    newEntryButton("Type Training", icon: "pencil.line", action: onTypeTraining)
+                    newEntryButton("Training Screenshot", icon: "dumbbell.fill", tint: .dataSteps, action: onTraining)
+                    newEntryButton("Type Training", icon: "pencil.line", tint: .dataSteps, action: onTypeTraining)
                     newEntryButton("F.A.Q.", icon: "questionmark.circle.fill", action: onFAQ)
                 }
             }
@@ -106,17 +107,20 @@ struct NewEntrySheet: View {
         .shadow(color: themeShadowColor().opacity(0.9), radius: 22, x: 0, y: 14)
     }
 
-    private func newEntrySection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    /// `tint`: the data colour of the group (food = calories, training = steps); nil keeps the header neutral.
+    private func newEntrySection<Content: View>(_ title: String, tint: Color? = nil, @ViewBuilder content: () -> Content) -> some View {
+        let titleColor: Color = tint ?? .appMuted
+        let ruleColor: Color = tint?.opacity(0.55) ?? Color.appText.opacity(0.18)
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text(title)
                     .font(.system(size: 9, weight: .heavy))
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(titleColor)
                     .tracking(1.4)
 
-                // a section rule, not data: a neutral hairline
+                // the section rule, in the group's colour
                 Capsule()
-                    .fill(Color.appText.opacity(0.18))
+                    .fill(ruleColor)
                     .frame(width: 58, height: 2)
             }
             .padding(.bottom, 1)
@@ -125,36 +129,49 @@ struct NewEntrySheet: View {
         }
     }
 
-    /// Every theme: neutral steel tiles with white icons; the most used one (`hot`, Camera) is the sheet's one
-    /// coloured action, filled with the CTA gradient.
-    private func newEntryButton(_ title: String, icon: String, hot: Bool = false, action: @escaping () -> Void) -> some View {
+    /// Tiles are coloured by meaning: `tint` (food = calories, training = steps) colours the icon and washes the
+    /// tile; without a tint (help) the tile stays neutral steel. The most used one (`hot`, Camera) is the sheet's
+    /// CTA, filled with the main gradient.
+    private func newEntryButton(_ title: String, icon: String, hot: Bool = false, tint: Color? = nil, action: @escaping () -> Void) -> some View {
         let light = isLightAppTheme()
+        let iconWash: Color = tint?.opacity(light ? 0.16 : 0.22) ?? Color.appText.opacity(light ? 0.06 : 0.09)
+        let iconPlate: LinearGradient = hot
+            ? themePrimaryButtonGradient()
+            : LinearGradient(
+                colors: [iconWash, Color.appSurface.opacity(light ? 0.95 : 0.58)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        let iconColor: Color = hot ? .appAccentText : (tint ?? .appText)
+        let iconEdge: Color = hot ? Color.clear : (tint?.opacity(0.45) ?? Color.appBorder)
+        let iconShadowOpacity: Double = light ? 0.35 : (hot ? 0.8 : 0.5)
+        let tileWash: Color = tint?.opacity(light ? 0.08 : 0.12) ?? Color.appText.opacity(light ? 0.03 : 0.04)
+        let tileFill = LinearGradient(
+            colors: [
+                tileWash,
+                Color.appSurface.opacity(light ? 0.92 : 0.76),
+                Color.appElevated.opacity(light ? 0.98 : 0.88)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        let tileEdge: Color = tint?.opacity(0.35) ?? Color.appBorder.opacity(0.85)
+        let topMark: Color = hot ? Color.dataKcal.opacity(0.85) : (tint?.opacity(0.85) ?? Color.appText.opacity(0.16))
         return Button(action: action) {
             VStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(
-                        hot
-                            ? themePrimaryButtonGradient()
-                            : LinearGradient(
-                                colors: [
-                                    Color.appText.opacity(light ? 0.06 : 0.09),
-                                    Color.appSurface.opacity(light ? 0.95 : 0.58)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                    )
+                    .fill(iconPlate)
                     .frame(width: 48, height: 48)
                     .overlay(
                         Image(systemName: icon)
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(hot ? .appAccentText : .appText)
+                            .foregroundColor(iconColor)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(hot ? Color.clear : Color.appBorder, lineWidth: 1)
+                            .stroke(iconEdge, lineWidth: 1)
                     )
-                    .shadow(color: themeShadowColor().opacity(light ? 0.35 : (hot ? 0.8 : 0.5)), radius: 9, x: 0, y: 5)
+                    .shadow(color: themeShadowColor().opacity(iconShadowOpacity), radius: 9, x: 0, y: 5)
 
                 Text(title)
                     .font(.system(size: 10, weight: .heavy))
@@ -166,25 +183,15 @@ struct NewEntrySheet: View {
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: 18)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color.appText.opacity(light ? 0.03 : 0.04),
-                                Color.appSurface.opacity(light ? 0.92 : 0.76),
-                                Color.appElevated.opacity(light ? 0.98 : 0.88)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(tileFill)
                     .overlay(
                         RoundedRectangle(cornerRadius: 18)
-                            .stroke(Color.appBorder.opacity(0.85), lineWidth: 1)
+                            .stroke(tileEdge, lineWidth: 1)
                     )
             )
             .overlay(alignment: .top) {
                 Capsule()
-                    .fill(hot ? Color.dataKcal.opacity(0.85) : Color.appText.opacity(0.16))
+                    .fill(topMark)
                     .frame(width: 28, height: 2)
                     .offset(y: 1)
             }

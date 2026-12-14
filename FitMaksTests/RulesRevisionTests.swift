@@ -37,6 +37,15 @@ struct RulesRevisionTests {
         #expect(cardio.protein == 180 + 180 * 0.05)
     }
 
+    @Test func cardioModeAloneNeverAddsSteps() throws {
+        let date = try day(2026, 12, 12)
+        let modeOnly = DayProgressEngine.targets(baseCalories: 2_000, baseProtein: 180, mode: .cardio, date: date)
+        let logged = DayProgressEngine.targets(baseCalories: 2_000, baseProtein: 180, mode: .cardio, trainingCalories: 500, date: date)
+
+        #expect(modeOnly.stepBonus == 0)
+        #expect(logged.stepBonus == DayProgressEngine.cardioStepBonus)
+    }
+
     @Test func loggedWorkoutNeverEarnsLessThanAnEstimate() throws {
         let date = try day(2026, 12, 12)
         let estimated = DayProgressEngine.targets(baseCalories: 2_000, baseProtein: 180, mode: .cardio, date: date)

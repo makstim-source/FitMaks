@@ -734,32 +734,24 @@ struct ContentView: View {
                         if AppTheme.current.isForge {
                             ForgeModeLabel(systemName: forgeModeSymbol(mode), title: viewModel.modeLabel(mode), accent: accentColor, isSelected: isSelected)
                         } else {
+                        // chosen: the theme gradient (selectionFill); the rest keep the neutral steel plate
+                        let idlePlate: LinearGradient = pastel
+                            ? LinearGradient(colors: [Color.appElevated, Color.appSurface], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            : LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .topLeading, endPoint: .bottomTrailing)
                         HStack(spacing: 5) {
                             Text(mode.emoji)
                                 .font(.system(size: 14))
                             Text(viewModel.modeLabel(mode))
                                 .font(.system(size: 10, weight: .heavy))
                         }
-                        .foregroundColor(isSelected ? .appText : .appMuted)
+                        .foregroundColor(isSelected ? .appOnSelected : .appMuted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, pastel ? 6 : 5)
+                        .selectionFill(isSelected, cornerRadius: 13, idle: .clear)
                         .background(
                             RoundedRectangle(cornerRadius: 13)
-                                .fill(
-                                    isSelected
-                                        ? LinearGradient(
-                                            colors: [accentColor.opacity(0.22), accentColor.opacity(0.08), Color.appSurface],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                        : (pastel
-                                            ? LinearGradient(colors: [Color.appElevated, Color.appSurface], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                            : LinearGradient(colors: [Color.appSurface, Color.appElevated], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                )
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 13)
-                                .stroke(isSelected ? accentColor.opacity(0.35) : Color.appBorder, lineWidth: 1)
+                                .fill(idlePlate)
+                                .opacity(isSelected ? 0 : 1)
                         )
                         }
                     }
@@ -815,7 +807,7 @@ struct ContentView: View {
     }
 
     private func modeAccentColor(_ mode: DayMode, iphoneGlass: Bool) -> Color {
-        // a day plan is a choice, not data - chosen is white, the rest grey
+        // a day plan is a choice, not data: the chosen one is lit by selectionFill, the rest grey
         .appText
     }
 

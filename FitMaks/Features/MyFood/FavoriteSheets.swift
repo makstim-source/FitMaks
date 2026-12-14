@@ -80,17 +80,13 @@ struct FavoriteAmountSheet: View {
                         Button {
                             onAdd(preset.amount)
                         } label: {
+                            // quick amounts are choices: the current one is filled with the theme gradient
                             Text(preset.label)
                                 .font(.system(size: 13, weight: .black))
-                                .foregroundColor(.appText)
+                                .foregroundColor(isDefault ? .appOnSelected : .appText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(
-                                    // quick amounts are choices, not data: the current one is lit in the text colour
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .fill(isDefault ? Color.appText.opacity(0.12) : Color.appSurface)
-                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isDefault ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
-                                )
+                                .selectionFill(isDefault, cornerRadius: 16)
                         }
                         .buttonStyle(.plain)
                     }
@@ -188,6 +184,8 @@ struct FavoritePortionSettingsSheet: View {
 
                 VStack(spacing: 10) {
                     ForEach(FavoritePortionBasis.allCases, id: \.rawValue) { basis in
+                        let isChosen = selectedBasis == basis
+                        let detailColor: Color = isChosen ? Color.appOnSelected.opacity(0.75) : .appMuted
                         Button {
                             selectedBasis = basis
                         } label: {
@@ -195,22 +193,18 @@ struct FavoritePortionSettingsSheet: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(basis.title)
                                         .font(.system(size: 15, weight: .black))
-                                        .foregroundColor(.appText)
+                                        .foregroundColor(isChosen ? .appOnSelected : .appText)
                                     Text(basisDescription(for: basis))
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(.appMuted)
+                                        .foregroundColor(detailColor)
                                 }
                                 Spacer()
-                                Image(systemName: selectedBasis == basis ? "checkmark.circle.fill" : "circle")
+                                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                                     .font(.title3.bold())
-                                    .foregroundColor(selectedBasis == basis ? .appText : .appMuted)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                             }
                             .padding(14)
-                            .background(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .fill(Color.appSurface)
-                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(selectedBasis == basis ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
-                            )
+                            .selectionFill(isChosen, cornerRadius: 18)
                         }
                         .buttonStyle(.plain)
                     }

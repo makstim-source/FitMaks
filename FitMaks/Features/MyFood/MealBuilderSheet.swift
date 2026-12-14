@@ -292,11 +292,10 @@ struct MealBuilderSheet: View {
         } label: {
             Text(label)
                 .font(.system(size: 11, weight: .heavy))
-                .foregroundColor(isActive ? .appText : .appMuted)
+                .foregroundColor(isActive ? .appOnSelected : .appMuted)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(isActive ? Color.appText.opacity(0.14) : Color.appText.opacity(0.05)))
-                .overlay(Capsule().stroke(isActive ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
+                .selectionFill(isActive, in: Capsule(), idle: Color.appText.opacity(0.05))
         }
         .buttonStyle(.plain)
     }

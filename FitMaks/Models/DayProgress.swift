@@ -115,7 +115,7 @@ struct DayProgress: Equatable, Identifiable {
 enum DayProgressEngine {
     static let defaultStepTarget: Double = 10_000
     static let gymStepBonus: Double = 5_000
-    /// cardio that leaves no steps behind (cycling, swimming, rowing) gets the same movement credit as the gym
+    /// a logged cardio workout that leaves no steps behind (cycling, swimming, rowing) gets the same movement credit as the gym
     static let cardioStepBonus: Double = 5_000
 
     /// `date` picks the rules (see AppRules.rulesRevisionDate); `uploadedSteps` are steps read from the day's workout
@@ -303,7 +303,9 @@ enum DayProgressEngine {
         case .chill:
             return (0, 0, 0)
         case .cardio:
-            let stepCredit = revised && uploadedSteps <= 0 ? cardioStepBonus : 0
+            // Only a cardio workout that was actually logged and left no steps (bike, padel, swimming) earns the
+            // movement credit. Picking the Cardio mode alone never adds steps.
+            let stepCredit = revised && trainingCalories > 0 && uploadedSteps <= 0 ? cardioStepBonus : 0
             return (calorieBonus, baseProtein * 0.05, stepCredit)
         case .gym:
             return (calorieBonus, baseProtein * 0.10, gymStepBonus)

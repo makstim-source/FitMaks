@@ -257,6 +257,10 @@ struct PaywallView: View {
 
     private func productCard(_ product: Product, isYearly: Bool) -> some View {
         let isSelected = selectedProduct?.id == product.id
+        // the chosen plan is filled with the theme gradient, its text turns to the dark accent text
+        let primaryText: Color = isSelected ? .appOnSelected : .appText
+        let secondaryText: Color = isSelected ? Color.appOnSelected.opacity(0.75) : .appMuted
+        let bannerFill: Color = isSelected ? Color.appOnSelected.opacity(0.14) : Color.appText.opacity(0.12)
 
         return Button {
             withAnimation(.spring(response: 0.25)) { selectedProduct = product }
@@ -265,23 +269,23 @@ struct PaywallView: View {
                 if isYearly, let pct = yearlySavingsPercent {
                     Text("SAVE \(pct)% — \(yearlyPerMonth(product))/mo instead of \(subscription.monthlyProduct?.displayPrice ?? "")/mo")
                         .font(.system(size: 11, weight: .heavy))
-                        .foregroundColor(.appText)
+                        .foregroundColor(primaryText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.appText.opacity(0.12))
+                        .background(bannerFill)
                 }
 
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(product.displayName)
                             .font(.system(size: 16, weight: .black))
-                            .foregroundColor(.appText)
+                            .foregroundColor(primaryText)
 
                         Text(isYearly
                              ? "\(yearlyPerMonth(product))/mo"
                              : product.description)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(isYearly ? .appText : .appMuted)
+                            .foregroundColor(isYearly ? primaryText : secondaryText)
                     }
 
                     Spacer()
@@ -289,24 +293,17 @@ struct PaywallView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(product.displayPrice)
                             .font(.system(size: 20, weight: .black))
-                            .foregroundColor(.appText)
+                            .foregroundColor(primaryText)
 
                         Text(isYearly ? "/year" : "/month")
                             .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(.appMuted)
+                            .foregroundColor(secondaryText)
                     }
                 }
                 .padding(16)
             }
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20)
-                            .stroke(isSelected ? Color.appText.opacity(0.3) : Color.appBorder, lineWidth: isSelected ? 2 : 1)
-                    )
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .selectionFill(isSelected, cornerRadius: 20)
         }
         .buttonStyle(.plain)
     }

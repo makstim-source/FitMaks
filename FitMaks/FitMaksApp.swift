@@ -290,7 +290,7 @@ private struct OnboardingView: View {
                     HStack(spacing: 7) {
                         ForEach(0..<pageCount, id: \.self) { index in
                             Capsule()
-                                .fill(index == page ? Color.appText : Color.appText.opacity(0.14))
+                                .fill(index == page ? Color.appSelected : Color.appText.opacity(0.14))
                                 .frame(width: index == page ? 24 : 7, height: 7)
                                 .animation(.spring(response: 0.32, dampingFraction: 0.8), value: page)
                         }
@@ -623,29 +623,25 @@ private struct OnboardingView: View {
         }
     }
 
-    // a choice is a neutral selected state: bright text on a light fill, the rest muted
+    // a chosen option is filled with the theme gradient and carries the dark accent text, the rest stay muted
     private func setupChoiceButton(title: String, subtitle: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 15, weight: .black))
-                    .foregroundColor(isSelected ? .appText : .appMuted)
+                    .foregroundColor(isSelected ? .appOnSelected : .appMuted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
 
                 Text(subtitle)
                     .font(.system(size: 10, weight: .heavy))
-                    .foregroundColor(isSelected ? .appText.opacity(0.72) : .appMuted)
+                    .foregroundColor(isSelected ? Color.appOnSelected.opacity(0.72) : .appMuted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(13)
-            .background(
-                RoundedRectangle(cornerRadius: 19)
-                    .fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 19).stroke(isSelected ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: 1))
-            )
+            .selectionFill(isSelected, cornerRadius: 19)
         }
         .buttonStyle(.plain)
     }
@@ -671,9 +667,9 @@ private struct OnboardingView: View {
                     .foregroundColor(.appText)
             }
 
-            // body data, not dietary data: neutral (colour means data)
+            // the chosen amount reads like any chosen control: the theme's main colour
             Slider(value: value, in: range, step: step)
-                .tint(Color.appText)
+                .tint(Color.appSelected)
         }
         .padding(15)
         .background(RoundedRectangle(cornerRadius: 22).fill(Color.appSurface))

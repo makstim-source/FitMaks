@@ -590,7 +590,8 @@ extension ShapeStyle where Self == Color {
 
     // MARK: colour means data (1.6)
     // Every metric has one colour, the same on every screen and in every theme: its ring, bar, chart line, macro
-    // dot and icon. Numbers themselves are white (appText); navigation, chips, toggles and statuses are neutral.
+    // dot and icon. Numbers themselves are white (appText). A chosen tab or chip is lit with the theme gradient
+    // (selectionFill below), unchosen ones are neutral.
     // Red (dataOver) is the only state colour: over a limit, an error, a delete.
     static var dataKcal: Color { AppTheme.current.palette.primary }
     static var dataProtein: Color { AppTheme.current.palette.secondary }
@@ -598,6 +599,32 @@ extension ShapeStyle where Self == Color {
     static var dataCarbs: Color { AppTheme.current.palette.carbs }
     static var dataFat: Color { AppTheme.current.palette.fat }
     static var dataOver: Color { AppTheme.current.palette.danger }
+}
+
+// MARK: selection (1.6.25)
+// A chosen tab, chip, segment, range or option must read at a glance: it is filled with the theme's main gradient
+// (the same as the main button) and carries the dark accent text; the ones not chosen stay neutral and muted.
+// Never mark a choice with a faint white wash or an underline alone.
+extension Color {
+    /// the colour of a chosen control (glow, single-colour fills)
+    static var appSelected: Color { AppTheme.current.palette.primary }
+    /// text and icons on a chosen control
+    static var appOnSelected: Color { AppTheme.current.palette.accentText }
+}
+
+extension View {
+    /// Background, edge and glow of a selectable control. Set the label colour yourself:
+    /// `isSelected ? .appOnSelected : .appMuted` (or `.appText` where the unchosen label is primary content).
+    func selectionFill<S: InsettableShape>(_ isSelected: Bool, in shape: S, idle: Color = .appSurface) -> some View {
+        self
+            .background(shape.fill(isSelected ? AnyShapeStyle(themePrimaryButtonGradient()) : AnyShapeStyle(idle)))
+            .overlay(shape.strokeBorder(isSelected ? Color.white.opacity(0.18) : Color.appBorder, lineWidth: 1))
+            .shadow(color: isSelected ? Color.appSelected.opacity(0.38) : .clear, radius: 8, x: 0, y: 2)
+    }
+
+    func selectionFill(_ isSelected: Bool, cornerRadius: CGFloat = 12, idle: Color = .appSurface) -> some View {
+        selectionFill(isSelected, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous), idle: idle)
+    }
 }
 
 /// Forge: colours of hot metal, used where the theme draws heat. Each Forge variant has its own fire.
@@ -958,7 +985,7 @@ private struct ThemeChoiceCard: View {
                     .fill(themeCardGradient(theme))
                     .overlay(
                         RoundedRectangle(cornerRadius: 26)
-                            .stroke(isSelected ? theme.palette.primary.opacity(0.60) : Color.appBorder, lineWidth: isSelected ? 1.5 : 1)
+                            .stroke(isSelected ? theme.palette.primary : Color.appBorder, lineWidth: isSelected ? 2.5 : 1)
                     )
             )
             .shadow(color: isSelected ? themeShadowColor(theme) : Color.clear, radius: 14, x: 0, y: 8)

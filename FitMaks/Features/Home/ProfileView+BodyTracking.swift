@@ -189,20 +189,14 @@ extension ProfileView {
                     }
                 } label: {
                     let forge = AppTheme.current.isForge
+                    let isChosen = selectedWeightRange == range
                     Text(range.title)
                         .font(forge ? .system(size: 10, weight: .heavy) : .caption)
                         .fontWeight(.heavy)
-                        .foregroundColor(selectedWeightRange == range ? .appText : .appMuted)
+                        .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, forge ? 6 : 10)
-                        .background(
-                            Capsule()
-                                .fill(selectedWeightRange == range ? Color.appText.opacity(0.12) : Color.appSurface)
-                        )
-                        .overlay(
-                            Capsule()
-                                .stroke(selectedWeightRange == range ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
-                        )
+                        .selectionFill(isChosen, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -730,25 +724,25 @@ extension ProfileView {
                 selectedBodyChartMetric = metric
             }
         } label: {
+            let isChosen = selectedBodyChartMetric == metric
+            let idleValueColor: Color = value == "—" ? .appMuted : .appText
+            let titleColor: Color = isChosen ? Color.appOnSelected.opacity(0.75) : .appMuted
+            let valueColor: Color = isChosen ? .appOnSelected : idleValueColor
             VStack(alignment: .leading, spacing: 5) {
                 Text(title.uppercased())
                     .font(.system(size: 9, weight: .heavy))
-                    .foregroundColor(.appMuted)
+                    .foregroundColor(titleColor)
                     .tracking(0.8)
 
                 Text(value)
                     .font(.system(size: 18, weight: .black))
-                    .foregroundColor(value == "—" ? .appMuted : .appText)
+                    .foregroundColor(valueColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
             .padding(13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(selectedBodyChartMetric == metric ? Color.appText.opacity(0.10) : Color.appSurface))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(selectedBodyChartMetric == metric ? Color.appText.opacity(0.28) : Color.appBorder, lineWidth: selectedBodyChartMetric == metric ? 1.5 : 1)
-            )
+            .selectionFill(isChosen, cornerRadius: 18)
         }
         .buttonStyle(.plain)
     }

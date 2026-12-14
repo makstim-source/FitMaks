@@ -451,8 +451,7 @@ struct FitMaksLiveView: View {
                                                 .foregroundColor(chipText(isSelected))
                                                 .padding(.horizontal, 14)
                                                 .padding(.vertical, 10)
-                                                .background(Capsule().fill(chipFill(isSelected)))
-                                                .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+                                                .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -475,8 +474,7 @@ struct FitMaksLiveView: View {
                                                     .foregroundColor(chipText(isSelected))
                                                     .padding(.horizontal, 14)
                                                     .padding(.vertical, 10)
-                                                    .background(Capsule().fill(chipFill(isSelected)))
-                                                    .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+                                                    .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
                                             }
                                             .buttonStyle(.plain)
                                         }
@@ -495,8 +493,7 @@ struct FitMaksLiveView: View {
                                                     .foregroundColor(chipText(isSelected))
                                                     .padding(.horizontal, 14)
                                                     .padding(.vertical, 10)
-                                                    .background(Capsule().fill(chipFill(isSelected)))
-                                                    .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+                                                    .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
                                             }
                                             .buttonStyle(.plain)
                                         }
@@ -522,8 +519,7 @@ struct FitMaksLiveView: View {
                                                         .foregroundColor(chipText(isSelected))
                                                         .padding(.horizontal, 14)
                                                         .padding(.vertical, 10)
-                                                        .background(Capsule().fill(chipFill(isSelected)))
-                                                        .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+                                                        .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
                                                 }
                                                 .buttonStyle(.plain)
                                             }
@@ -727,17 +723,9 @@ struct FitMaksLiveView: View {
         }
     }
 
-    // chips are neutral (colour means data): selected = bright text on a light fill, the rest muted
+    // a chosen chip is filled with the theme gradient (`selectionFill`) and carries the dark accent text, the rest muted
     private func chipText(_ isSelected: Bool) -> Color {
-        isSelected ? .appText : .appMuted
-    }
-
-    private func chipFill(_ isSelected: Bool) -> Color {
-        isSelected ? Color.appText.opacity(0.12) : Color.appElevated
-    }
-
-    private func chipStroke(_ isSelected: Bool) -> Color {
-        isSelected ? Color.appText.opacity(0.28) : Color.appBorder
+        isSelected ? .appOnSelected : .appMuted
     }
 
     private func liveControlChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
@@ -747,8 +735,7 @@ struct FitMaksLiveView: View {
                 .foregroundColor(chipText(isSelected))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(Capsule().fill(chipFill(isSelected)))
-                .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+                .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
         }
         .buttonStyle(.plain)
     }
@@ -759,8 +746,7 @@ struct FitMaksLiveView: View {
             .foregroundColor(chipText(isSelected))
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(Capsule().fill(chipFill(isSelected)))
-            .overlay(Capsule().stroke(chipStroke(isSelected), lineWidth: 1))
+            .selectionFill(isSelected, in: Capsule(), idle: .appElevated)
     }
 
     private var contentDragRegionHeightRatio: CGFloat {

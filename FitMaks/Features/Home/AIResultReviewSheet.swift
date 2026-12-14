@@ -82,16 +82,22 @@ struct AIResultReviewSheet: View {
         .padding(.top, 18)
     }
 
+    /// A chosen row is lit with the selection colour (tick, edge, glow); the row is not filled with the gradient,
+    /// since its macro fields keep their data colours.
     private func reviewRow(item: Binding<AIReviewFoodItem>) -> some View {
-        HStack(spacing: 12) {
+        let isChosen = item.wrappedValue.isSelected
+        let rowFill: Color = isChosen ? Color.appElevated : Color.appSurface.opacity(0.55)
+        let rowEdge: Color = isChosen ? Color.appSelected : Color.appBorder
+        let rowGlow: Color = isChosen ? Color.appSelected.opacity(0.30) : Color.clear
+        return HStack(spacing: 12) {
             Button {
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                     item.wrappedValue.isSelected.toggle()
                 }
             } label: {
-                Image(systemName: item.wrappedValue.isSelected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 23, weight: .black))
-                    .foregroundColor(item.wrappedValue.isSelected ? .appText : .appMuted)
+                    .foregroundColor(isChosen ? .appSelected : .appMuted)
             }
 
             Image(uiImage: item.wrappedValue.image)
@@ -121,11 +127,12 @@ struct AIResultReviewSheet: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 24)
-                .fill(item.wrappedValue.isSelected ? Color.appElevated : Color.appSurface.opacity(0.55))
+                .fill(rowFill)
+                .shadow(color: rowGlow, radius: 8, x: 0, y: 2)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 24)
-                .stroke(item.wrappedValue.isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1)
+                .stroke(rowEdge, lineWidth: isChosen ? 1.5 : 1)
         )
     }
 

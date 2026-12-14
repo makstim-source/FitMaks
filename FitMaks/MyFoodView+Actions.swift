@@ -14,17 +14,7 @@ extension MyFoodView {
             }
         } label: {
             HStack(spacing: 13) {
-                ZStack {
-                    Circle()
-                        .stroke(isSelected ? Color.appText : Color.appMuted.opacity(0.4), lineWidth: 2)
-                        .frame(width: 26, height: 26)
-                    if isSelected {
-                        Circle().fill(Color.appText.opacity(0.14)).frame(width: 26, height: 26)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .black))
-                            .foregroundColor(.appText)
-                    }
-                }
+                buildMealCheckMark(isSelected)
 
                 if let image = fav.uiImage {
                     Image(uiImage: image)
@@ -50,11 +40,7 @@ extension MyFoodView {
                 Spacer()
             }
             .padding(11)
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(isSelected ? Color.appText.opacity(0.10) : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
-            )
+            .background(buildMealRowBackground(isSelected))
         }
         .buttonStyle(.plain)
     }
@@ -67,17 +53,7 @@ extension MyFoodView {
             }
         } label: {
             HStack(spacing: 13) {
-                ZStack {
-                    Circle()
-                        .stroke(isSelected ? Color.appText : Color.appMuted.opacity(0.4), lineWidth: 2)
-                        .frame(width: 26, height: 26)
-                    if isSelected {
-                        Circle().fill(Color.appText.opacity(0.14)).frame(width: 26, height: 26)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .black))
-                            .foregroundColor(.appText)
-                    }
-                }
+                buildMealCheckMark(isSelected)
 
                 if let image = recipe.uiImage {
                     Image(uiImage: image)
@@ -107,13 +83,39 @@ extension MyFoodView {
                 Spacer()
             }
             .padding(11)
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(isSelected ? Color.appText.opacity(0.10) : Color.appSurface)
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
-            )
+            .background(buildMealRowBackground(isSelected))
         }
         .buttonStyle(.plain)
+    }
+
+    /// The tick of a Build Meal row: a chosen row gets a disc filled with the theme gradient (selectionFill).
+    func buildMealCheckMark(_ isSelected: Bool) -> some View {
+        ZStack {
+            Circle()
+                .stroke(Color.appMuted.opacity(isSelected ? 0 : 0.4), lineWidth: 2)
+                .frame(width: 26, height: 26)
+            if isSelected {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .black))
+                    .foregroundColor(.appOnSelected)
+                    .frame(width: 26, height: 26)
+                    .selectionFill(true, in: Circle())
+            }
+        }
+    }
+
+    /// A chosen Build Meal row is lit with the selection colour (edge, wash, glow); its macro figures keep their colours,
+    /// so the row itself is not filled with the gradient.
+    func buildMealRowBackground(_ isSelected: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20)
+        let wash: Color = isSelected ? Color.appSelected.opacity(0.12) : Color.clear
+        let edge: Color = isSelected ? Color.appSelected : Color.appBorder
+        let glow: Color = isSelected ? Color.appSelected.opacity(0.30) : Color.clear
+        return shape
+            .fill(Color.appSurface)
+            .overlay(shape.fill(wash))
+            .overlay(shape.stroke(edge, lineWidth: isSelected ? 1.5 : 1))
+            .shadow(color: glow, radius: 8, x: 0, y: 2)
     }
 
     var selectedBuildComponents: [MealBuilderComponent] {

@@ -191,14 +191,13 @@ struct FavoriteChatEditView: View {
                 } label: {
                     Text("\(cat.emoji) \(cat.compactDisplayTitle)")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(favorite.category == cat ? .appText : .appMuted)
+                        .foregroundColor(favorite.category == cat ? .appOnSelected : .appMuted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.76)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(favorite.category == cat ? Color.appText.opacity(0.12) : Color.appSurface))
-                        .overlay(Capsule().stroke(favorite.category == cat ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
+                        .selectionFill(favorite.category == cat, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -237,6 +236,8 @@ struct FavoriteChatEditView: View {
             if isEditingBasis {
                 VStack(spacing: 10) {
                     ForEach(FavoritePortionBasis.allCases, id: \.rawValue) { basis in
+                        let isChosen = selectedBasis == basis
+                        let detailColor: Color = isChosen ? Color.appOnSelected.opacity(0.75) : .appMuted
                         Button {
                             selectedBasis = basis
                         } label: {
@@ -244,23 +245,19 @@ struct FavoriteChatEditView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(basis.title)
                                         .font(.system(size: 14, weight: .black))
-                                        .foregroundColor(.appText)
+                                        .foregroundColor(isChosen ? .appOnSelected : .appText)
                                     Text(basisDescription(for: basis))
                                         .font(.system(size: 11, weight: .semibold))
-                                        .foregroundColor(.appMuted)
+                                        .foregroundColor(detailColor)
                                         .multilineTextAlignment(.leading)
                                 }
                                 Spacer()
-                                Image(systemName: selectedBasis == basis ? "checkmark.circle.fill" : "circle")
+                                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                                     .font(.title3.bold())
-                                    .foregroundColor(selectedBasis == basis ? .appText : .appMuted)
+                                    .foregroundColor(isChosen ? .appOnSelected : .appMuted)
                             }
                             .padding(12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .fill(Color.appSurface)
-                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(selectedBasis == basis ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
-                            )
+                            .selectionFill(isChosen, cornerRadius: 18)
                         }
                         .buttonStyle(.plain)
                     }
@@ -635,14 +632,13 @@ struct MealChatEditView: View {
                 } label: {
                     Text("\(cat.emoji) \(cat.compactDisplayTitle)")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(recipe.category == cat ? .appText : .appMuted)
+                        .foregroundColor(recipe.category == cat ? .appOnSelected : .appMuted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.76)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(recipe.category == cat ? Color.appText.opacity(0.12) : Color.appSurface))
-                        .overlay(Capsule().stroke(recipe.category == cat ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
+                        .selectionFill(recipe.category == cat, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

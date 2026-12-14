@@ -58,7 +58,7 @@ extension MyFoodView {
         .padding(.bottom, 12)
     }
 
-    /// The tabs are navigation: the open one is lit in the text colour, the rest are grey (no data colours).
+    /// The open tab is filled with the theme gradient (selectionFill), the rest are grey.
     func tabButton(title: String, emoji: String, index: Int) -> some View {
         Button {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
@@ -69,23 +69,19 @@ extension MyFoodView {
             }
         } label: {
             if AppTheme.current.isForge {
-                // same control as the day mode on Home: symbols instead of emoji, the open tab lit in the text colour
+                // same control as the day mode on Home: symbols instead of emoji, the open tab filled with the theme gradient
                 ForgeModeLabel(systemName: forgeTabSymbol(index), title: title, accent: .appText, isSelected: currentTab == index)
             } else {
+            let isSelected = currentTab == index
             HStack(spacing: 5) {
                 Text(emoji)
                 Text(title)
                     .font(.system(size: 11, weight: .heavy))
             }
-            .foregroundColor(currentTab == index ? .appText : .appMuted)
+            .foregroundColor(isSelected ? .appOnSelected : .appMuted)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background(
-                Capsule().fill(currentTab == index ? Color.appText.opacity(0.12) : Color.clear)
-            )
-            .overlay(
-                Capsule().stroke(currentTab == index ? Color.appText.opacity(0.26) : Color.clear, lineWidth: 1)
-            )
+            .selectionFill(isSelected, in: Capsule(), idle: .clear)
             }
         }
         .buttonStyle(.plain)
@@ -532,7 +528,7 @@ extension MyFoodView {
         .padding(.bottom, 10)
     }
 
-    /// Filter chips are navigation: selected is the text colour on a faint fill, the rest grey.
+    /// Filter chips: the chosen one is filled with the theme gradient (selectionFill), the rest grey.
     func categoryChip(title: String, emoji: String?, isSelected: Bool, fillsWidth: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 3) {
@@ -543,13 +539,10 @@ extension MyFoodView {
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: fillsWidth ? .infinity : nil)
-            .foregroundColor(isSelected ? .appText : .appMuted)
+            .foregroundColor(isSelected ? .appOnSelected : .appMuted)
             .padding(.horizontal, 8)
             .padding(.vertical, 7)
-            .background(
-                Capsule().fill(isSelected ? Color.appText.opacity(0.12) : Color.appSurface)
-            )
-            .overlay(Capsule().stroke(isSelected ? Color.appText.opacity(0.26) : Color.appBorder, lineWidth: 1))
+            .selectionFill(isSelected, in: Capsule())
         }
         .buttonStyle(.plain)
     }

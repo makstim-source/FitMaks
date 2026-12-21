@@ -10,7 +10,12 @@ final class SubscriptionManager {
     private static let productIDs: Set<String> = [monthlyID, yearlyID]
 
     private(set) var products: [Product] = []
-    private(set) var isPro = false
+    /// an active App Store (or TestFlight) subscription
+    private(set) var hasSubscription = false
+    /// Pro without a subscription, tied to the iCloud account (PermanentAccess)
+    private(set) var hasPermanentAccess = PermanentAccess.isRemembered
+    var isPro: Bool { hasSubscription || hasPermanentAccess }
+
     private(set) var isLoading = false
     private(set) var purchaseError: String?
     private(set) var activeProductID: String?
@@ -30,6 +35,7 @@ final class SubscriptionManager {
             }
         }
         Task { await refreshEntitlements() }
+        Task { await refreshPermanentAccess() }
     }
 
     deinit {
@@ -98,6 +104,11 @@ final class SubscriptionManager {
             purchaseError = "Restore failed. Check your connection and try again."
         }
         await refreshEntitlements()
+        await refreshPermanentAccess()
+    }
+
+    func refreshPermanentAccess() async {
+        hasPermanentAccess = await PermanentAccess.refresh()
     }
 
     func refreshEntitlements() async {
@@ -110,7 +121,7 @@ final class SubscriptionManager {
                 foundProductID = tx.productID
             }
         }
-        isPro = foundPro
+        hasSubscription = foundPro
         activeProductID = foundProductID
     }
 }

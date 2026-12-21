@@ -21,6 +21,18 @@ maps the route to a model and forwards the body to Gemini unchanged. Bodies are 
 | `food` | photo, text and chat corrections of food | `gemini-3.8-flash` (the app asks for `thinkingLevel: low`) |
 | `general` | workouts, body metrics, summaries, recipes, grocery lists | `gemini-3.5-flash-lite` |
 
+## Permanent Pro (`/v1/access`)
+
+Pro without a subscription for the owner, tied to the iCloud account. App side: `FitMaks/Services/PermanentAccess.swift`.
+
+- The list is a JSON array of salted hashes of CloudKit user ids, key `accounts` in the KV namespace `shapeforge-access`
+  (binding `ACCESS`). The app downloads it (`GET`) and compares its own hash on the phone, so no user's id is sent.
+- While enrollment is open, a TestFlight build sends its hash once (`POST`) and takes a free place.
+  It is open until `ACCESS_ENROLL_UNTIL` and while fewer than `ACCESS_PLACES` accounts are on the list.
+- **Never submit a version to App Review while `GET` answers `"enrollment":true`:** reviewers run in the sandbox too
+  and would take the place and never see the paywall.
+- A granted phone remembers it and keeps working offline or without this server.
+
 ## Change a model
 
 Edit `[vars]` in `wrangler.toml` and deploy. No app update is needed, as long as the new model

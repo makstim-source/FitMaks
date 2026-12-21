@@ -51,6 +51,11 @@ struct PaywallView: View {
         }
         .preferredColorScheme(AppTheme.current.palette.preferredScheme)
         .task {
+            // the first launch may have been offline: check the permanent access before asking for money
+            await subscription.refreshPermanentAccess()
+            if subscription.hasPermanentAccess { dismiss() }
+        }
+        .task {
             await subscription.loadProducts()
             selectedProduct = subscription.yearlyProduct ?? subscription.monthlyProduct
         }

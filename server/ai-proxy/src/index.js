@@ -5,6 +5,9 @@
 // route to the Gemini model set in wrangler.toml and forwards the body unchanged.
 // The Gemini key lives only here (secret GEMINI_API_KEY), never in the app.
 // Request and response bodies are passed through as bytes: never parsed, never logged.
+//
+// GET  /v1/access - list of accounts with permanent Pro (salted hashes; the app compares its own hash on the phone).
+// POST /v1/access - a TestFlight build claims a free place on that list, once, while enrollment is open.
 
 const ROUTE = /^\/v1\/models\/([a-z]+):generateContent$/;
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
@@ -16,6 +19,10 @@ export default {
 
     if (url.pathname === "/health") {
       return new Response('{"ok":true}', { headers: { "content-type": "application/json" } });
+    }
+
+    if (url.pathname === "/v1/access") {
+      return handleAccess(request, env);
     }
 
     const match = url.pathname.match(ROUTE);
@@ -80,6 +87,62 @@ export default {
     });
   },
 };
+
+const ACCESS_KEY = "accounts";
+const ACCOUNT_HASH = /^[0-9a-f]{64}$/;
+
+async function handleAccess(request, env) {
+  if (request.method !== "GET" && request.method !== "POST") {
+    return errorResponse(405, "Use GET or POST.");
+  }
+  if (!env.APP_TOKEN || !env.ACCESS) {
+    return errorResponse(503, "The access list is not configured yet.");
+  }
+  if (!(await sameSecret(request.headers.get("x-app-token") || "", env.APP_TOKEN))) {
+    return errorResponse(401, "This app version is not allowed. Please update ShapeForge.");
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!(await env.IP_LIMIT.limit({ key: "access:" + ip })).success) {
+    return errorResponse(429, "Too many requests. Please wait a minute and try again.");
+  }
+
+  const accounts = (await env.ACCESS.get(ACCESS_KEY, "json")) || [];
+  const enrollment = enrollmentOpen(accounts, env);
+  if (request.method === "GET") {
+    // The list almost never changes: the phone may keep it for a day.
+    return accessResponse({ accounts, enrollment }, "private, max-age=86400");
+  }
+
+  let account = "";
+  try {
+    account = (await request.json()).account;
+  } catch {
+    return errorResponse(400, "Bad request.");
+  }
+  if (typeof account !== "string" || !ACCOUNT_HASH.test(account)) {
+    return errorResponse(400, "Bad account.");
+  }
+  if (!accounts.includes(account)) {
+    if (!enrollment) {
+      return errorResponse(403, "Enrollment is closed.");
+    }
+    accounts.push(account);
+    await env.ACCESS.put(ACCESS_KEY, JSON.stringify(accounts));
+  }
+  return accessResponse({ accounts, enrollment: enrollmentOpen(accounts, env) }, "no-store");
+}
+
+// Open until ACCESS_ENROLL_UNTIL and only while fewer than ACCESS_PLACES accounts are on the list.
+function enrollmentOpen(accounts, env) {
+  const until = Date.parse(env.ACCESS_ENROLL_UNTIL || "");
+  return accounts.length < Number(env.ACCESS_PLACES || "0") && Date.now() < until;
+}
+
+function accessResponse(body, cacheControl) {
+  return new Response(JSON.stringify(body), {
+    headers: { "content-type": "application/json", "cache-control": cacheControl },
+  });
+}
 
 function modelFor(route, env) {
   const models = {

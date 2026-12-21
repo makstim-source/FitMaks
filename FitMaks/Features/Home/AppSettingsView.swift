@@ -118,7 +118,7 @@ struct AppSettingsView: View {
                     }
 
                     if sub.isPro {
-                        Text("All features unlocked")
+                        Text(sub.hasPermanentAccess ? "Yours forever, no subscription needed" : "All features unlocked")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.appMuted)
                     } else {
@@ -146,7 +146,7 @@ struct AppSettingsView: View {
                 }
             }
 
-            if sub.isPro {
+            if sub.hasSubscription {
                 Button {
                     Task {
                         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
@@ -167,7 +167,7 @@ struct AppSettingsView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.appBorder, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-            } else {
+            } else if !sub.isPro {
                 Button {
                     Task { await sub.restorePurchases() }
                 } label: {

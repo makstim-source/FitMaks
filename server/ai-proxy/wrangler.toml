@@ -15,6 +15,15 @@ preview_urls = false
 FOOD_MODEL = "gemini-3.8-flash"
 GENERAL_MODEL = "gemini-3.5-flash-lite"
 
+# Permanent Pro (the owner): a TestFlight build may claim a place on the list until this date, and only while
+# fewer than ACCESS_PLACES accounts are on it. After that the list only changes by hand (see README).
+ACCESS_ENROLL_UNTIL = "2027-01-11T00:00:00Z"
+ACCESS_PLACES = "1"
+
+[[kv_namespaces]]
+binding = "ACCESS"
+id = "dd2616e29ae34033a846195decfd63f4"
+
 # Per device: 20 AI requests a minute; per IP: 120 a minute.
 [[ratelimits]]
 name = "DEVICE_LIMIT"

@@ -140,13 +140,13 @@ extension HomeViewModel {
                 for item in items {
                     group.addTask {
                         let (results, error) = await AIProcessingEngine.analyzeFood(for: item)
-                        guard item.textPrompt == nil else {
-                            return (item.id, results, nil, error)
-                        }
 
+                        // A workout that came in through the food door (a screenshot, or "padel 2 hours" typed
+                        // as food) is logged as a workout, but only when the workout answer itself says so:
+                        // a photo of dinner must never turn into a workout because the food answer stumbled.
                         if AIFallbackLogic.shouldRunTrainingFallback(foodResults: results, error: error) {
                             let (trainingResult, trainingError) = await AIProcessingEngine.analyzeTraining(for: item)
-                            if let trainingResult {
+                            if let trainingResult, AIFallbackLogic.isConfirmedWorkout(trainingResult) {
                                 return (item.id, nil, trainingResult, nil)
                             }
                             return (item.id, results, nil, error ?? trainingError)
@@ -213,11 +213,30 @@ extension HomeViewModel {
                             return
                         }
 
+                        if AIFallbackLogic.isFoodNotWorkout(result) {
+                            rerouteToFoodAnalysis(item)
+                            return
+                        }
+
                         addTrainingResult(result, image: processedImage, date: entryDate)
                     }
                 }
             }
         }
+    }
+
+    /// What came in through the workout door is food (a photo of a plate, or "200 g chicken" typed as a workout):
+    /// it goes through the food analysis instead of becoming an invented workout.
+    func rerouteToFoodAnalysis(_ item: ProcessingItem) {
+        guard canUseFreeAIScan else { isShowingPaywall = true; return }
+        let foodItem = ProcessingItem(
+            images: item.textPrompt == nil ? item.images : [generatePlaceholderIcon(systemName: "brain")],
+            textPrompt: item.textPrompt,
+            isTraining: false,
+            targetDate: item.targetDate
+        )
+        enqueueHomeProcessingItem(foodItem)
+        processQueue(items: [foodItem])
     }
 
     func processFridgeQueue(items: [ProcessingItem]) {
@@ -362,6 +381,9 @@ extension HomeViewModel {
 }
 
 enum AIFallbackLogic {
+    /// Whether an answer to "what food is this?" looks like it was really a workout, so the workout question is
+    /// worth asking too. This only decides whether to ask: the food is replaced only when the workout answer
+    /// says the input is a workout (`isConfirmedWorkout`).
     static func shouldRunTrainingFallback(foodResults: [FoodResult]?, error: String?) -> Bool {
         if let foodResults, !foodResults.isEmpty {
             return foodResults.count == 1 && looksLikeWorkoutMisclassified(foodResults[0])
@@ -371,21 +393,40 @@ enum AIFallbackLogic {
     }
 
     static func looksLikeWorkoutMisclassified(_ result: FoodResult) -> Bool {
-        let text = "\(result.food_name.lowercased()) \(result.ingredients_breakdown.lowercased()) \(result.ai_response_text.lowercased())"
-        let workoutHints = [
-            "workout", "training", "session", "run", "running", "cardio",
-            "gym", "strength", "padel", "tennis", "bpm", "strain", "burned",
-            "kcal burned", "steps", "whoop"
-        ]
-
-        if workoutHints.contains(where: { text.contains($0) }) {
-            return true
-        }
-
         let noIngredients = result.ingredients_breakdown
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .isEmpty
-        return noIngredients && result.protein <= 1 && result.calories <= 1
+        if noIngredients && result.protein <= 1 && result.calories <= 1 {
+            return true
+        }
+        if containsWorkoutWord(result.food_name) {
+            return true
+        }
+        // the comment under a real meal often says "great after training": it counts only when there is no food in the answer
+        return noIngredients && containsWorkoutWord(result.ai_response_text)
+    }
+
+    /// Whole words only: "run" must not be found inside "crunchy" or "brunch".
+    static func containsWorkoutWord(_ text: String) -> Bool {
+        let words = text.lowercased().components(separatedBy: CharacterSet.letters.inverted)
+        return words.contains { workoutWords.contains($0) }
+    }
+
+    static let workoutWords: Set<String> = [
+        "workout", "training", "session", "run", "running", "cardio", "gym", "strength",
+        "padel", "tennis", "bpm", "strain", "steps", "whoop",
+        "тренировка", "пробежка", "бег", "кардио", "падел", "теннис", "силовая", "шаги",
+        "treeni", "juoksu", "lenkki"
+    ]
+
+    /// The workout answer itself says the input is a workout. Without that, food stays food.
+    static func isConfirmedWorkout(_ result: TrainingResult) -> Bool {
+        result.is_workout == true
+    }
+
+    /// The workout answer says the input is food, so no workout is made from it.
+    static func isFoodNotWorkout(_ result: TrainingResult) -> Bool {
+        result.is_workout == false
     }
 }
 

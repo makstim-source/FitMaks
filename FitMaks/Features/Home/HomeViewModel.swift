@@ -77,6 +77,9 @@ final class HomeViewModel {
 
     var hasCompletedStartupHydration = false
     var isPerformingStartupHydration = false
+    /// the calendar day the home screen last treated as today
+    @ObservationIgnored private var knownToday = Calendar.current.startOfDay(for: Date())
+    @ObservationIgnored private var isReturningFromBackground = false
     var onWeightChanged: ((Double) -> Void)?
 
     var cachedLast30Stats: [DayProgress] = []
@@ -310,10 +313,13 @@ final class HomeViewModel {
         let selectedKey = DateFormatter.yyyyMMdd.string(from: selectedDate)
         let todayKey = DateFormatter.yyyyMMdd.string(from: Date())
 
-        cachedDailyFood = foodByDate[selectedKey] ?? []
-        cachedDailyTraining = trainingByDate[selectedKey] ?? []
-        cachedTodayFood = foodByDate[todayKey] ?? []
-        cachedTodayTraining = trainingByDate[todayKey] ?? []
+        // every entry of a day is stored at the same instant, so the order comes from when it was logged
+        let foodOrder: (FoodEntry, FoodEntry) -> Bool = { ($0.createdAt ?? $0.date) < ($1.createdAt ?? $1.date) }
+        let trainingOrder: (TrainingEntry, TrainingEntry) -> Bool = { ($0.createdAt ?? $0.date) < ($1.createdAt ?? $1.date) }
+        cachedDailyFood = (foodByDate[selectedKey] ?? []).sorted(by: foodOrder)
+        cachedDailyTraining = (trainingByDate[selectedKey] ?? []).sorted(by: trainingOrder)
+        cachedTodayFood = (foodByDate[todayKey] ?? []).sorted(by: foodOrder)
+        cachedTodayTraining = (trainingByDate[todayKey] ?? []).sorted(by: trainingOrder)
 
         cachedDailyCalories = cachedDailyFood.reduce(0) { $0 + $1.calories }
         cachedDailyProtein = cachedDailyFood.reduce(0) { $0 + $1.protein }
@@ -525,6 +531,18 @@ final class HomeViewModel {
     // MARK: - Lifecycle & Events
 
     func onAppear() {
+        #if DEBUG
+        // UI tests only: as if the app had been opened yesterday and left in the background overnight
+        if !hasCompletedStartupHydration, UserDefaults.standard.bool(forKey: "debugStartOnYesterday") {
+            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+            selectedDate = yesterday
+            knownToday = Calendar.current.startOfDay(for: yesterday)
+        }
+        // UI tests only: as if every earlier day had been lived in another time zone
+        if !hasCompletedStartupHydration, let zone = UserDefaults.standard.string(forKey: "debugStepZoneBase") {
+            DayZoneStore.save(DayZoneLedger(baseZone: zone))
+        }
+        #endif
         if hasCompletedStartupHydration {
             // data refreshed by onChange sync
         } else {
@@ -534,6 +552,7 @@ final class HomeViewModel {
             Task { @MainActor in
                 await Task.yield()
                 await runMigrations()
+                anchorLoadedEntryDays()
 
                 rebuildDateIndices()
                 rebuildDailyCache()
@@ -558,6 +577,45 @@ final class HomeViewModel {
         rebuildDailyCache()
         rebuildCopyablePlanDates()
         fetchDailySteps()
+    }
+
+    /// The app went to the background: remember it, so the next time it comes to the front counts as a return.
+    func noteEnteredBackground() {
+        isReturningFromBackground = true
+    }
+
+    /// The app is at the front again. If a new day began while it was away, the diary opens on the new today,
+    /// so breakfast is not logged to yesterday. Returns true when it was a return from the background.
+    /// Midnight passing with the app open moves nothing: a late dinner being logged at 00:01 still belongs to
+    /// the evening, and the next return from the background brings today.
+    @discardableResult
+    func handleBecameActive(now: Date = Date()) -> Bool {
+        guard isReturningFromBackground else { return false }
+        isReturningFromBackground = false
+        let today = Calendar.current.startOfDay(for: now)
+        if today != knownToday {
+            knownToday = today
+            if !Calendar.current.isDate(selectedDate, inSameDayAs: now) {
+                selectedDate = now
+            }
+        }
+        return true
+    }
+
+    /// Everything that comes from outside the diary and goes stale while the app is away: steps, weigh-ins
+    /// from Health and the reminders for today.
+    func refreshLiveData() {
+        anchorLoadedEntryDays()
+        syncWeightFromHealthKit()
+        fetchDailySteps()
+        fetchWeeklySteps()
+        syncDailyReminders()
+    }
+
+    /// Entries written by an older build on another device arrive stored at the moment they were logged.
+    func anchorLoadedEntryDays() {
+        let changed = DataMigrator.anchorLoadedEntryDays(food: allFoodEntries, training: allTrainingEntries)
+        if changed > 0 { try? modelContext?.save() }
     }
 
     func handleGoalSnapshotChange() {

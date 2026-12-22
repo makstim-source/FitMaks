@@ -400,7 +400,8 @@ enum AchievementEngine {
         let midnightLogDays: Int = {
             var dayIDs: Set<String> = []
             for entry in foodEntries {
-                let hour = calendar.component(.hour, from: entry.date)
+                // an entry's date is its day's stamp; the hour it was logged at is createdAt
+                let hour = calendar.component(.hour, from: entry.createdAt ?? entry.date)
                 guard hour >= 22 else { continue }
                 let id = dayID(for: entry.date, calendar: calendar)
                 if last30IDs.contains(id) { dayIDs.insert(id) }

@@ -13,6 +13,22 @@ private struct HealthQuantitySnapshot {
     let value: Double
 }
 
+/// Per-day step sums filled in from several Health queries at once.
+private final class StepSums: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: Double]
+
+    init(_ values: [String: Double]) { self.values = values }
+
+    func set(_ steps: Double, for day: String) {
+        lock.withLock { values[day] = steps }
+    }
+
+    var all: [String: Double] {
+        lock.withLock { values }
+    }
+}
+
 final class HealthKitManager {
     static let shared = HealthKitManager()
 
@@ -63,11 +79,10 @@ final class HealthKitManager {
                 return
             }
 
-            let start = Calendar.current.startOfDay(for: date)
-            let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? start
+            let interval = Self.dayInterval(for: date, ledger: DayZoneStore.current())
             let predicate = HKQuery.predicateForSamples(
-                withStart: start,
-                end: end,
+                withStart: interval.start,
+                end: interval.end,
                 options: .strictStartDate
             )
 
@@ -124,7 +139,7 @@ final class HealthKitManager {
                         stat.sumQuantity()?.doubleValue(for: HKUnit.count()) ?? 0
                 }
 
-                DispatchQueue.main.async { completion(stepsByDay) }
+                self.correctingTravelDays(stepsByDay, stepType: stepType, completion: completion)
             }
 
             self.healthStore.execute(query)
@@ -172,10 +187,76 @@ final class HealthKitManager {
                         stat.sumQuantity()?.doubleValue(for: HKUnit.count()) ?? 0
                 }
 
-                DispatchQueue.main.async { completion(stepsByDay) }
+                self.correctingTravelDays(stepsByDay, stepType: stepType, completion: completion)
             }
 
             self.healthStore.execute(query)
+        }
+    }
+
+    /// The moments a day starts and ends for step counting. At home it is the plain local day; a day lived in
+    /// another time zone, or on the way between two, keeps the boundaries it had then (see `DayZoneLedger`).
+    static func dayInterval(for date: Date, ledger: DayZoneLedger, calendar: Calendar = .current) -> DateInterval {
+        let start = calendar.startOfDay(for: date)
+        let plain = DateInterval(start: start, end: calendar.date(byAdding: .day, value: 1, to: start) ?? start)
+        let day = DayZoneLedger.dayID(for: date, in: calendar.timeZone)
+        guard !ledger.isRegular(day: day, zone: calendar.timeZone.identifier) else { return plain }
+        return ledger.interval(for: day) ?? plain
+    }
+
+    /// The days of a per-day result that were not plain local days, with the boundaries they really had.
+    static func travelDays(
+        in days: [String],
+        ledger: DayZoneLedger,
+        zone: String = TimeZone.current.identifier
+    ) -> [(day: String, interval: DateInterval)] {
+        days.compactMap { day in
+            guard !ledger.isRegular(day: day, zone: zone), let interval = ledger.interval(for: day) else { return nil }
+            return (day, interval)
+        }
+    }
+
+    /// Per-day sums come back cut by the phone's current midnight. Days lived elsewhere are summed again over
+    /// their own boundaries; at home there are none, and the result goes out as it came.
+    private func correctingTravelDays(
+        _ stepsByDay: [String: Double],
+        stepType: HKQuantityType,
+        completion: @escaping ([String: Double]) -> Void
+    ) {
+        let travelDays = Self.travelDays(in: Array(stepsByDay.keys), ledger: DayZoneStore.current())
+        guard !travelDays.isEmpty else {
+            DispatchQueue.main.async { completion(stepsByDay) }
+            return
+        }
+
+        let group = DispatchGroup()
+        let corrected = StepSums(stepsByDay)
+
+        for travelDay in travelDays {
+            group.enter()
+            let predicate = HKQuery.predicateForSamples(
+                withStart: travelDay.interval.start,
+                end: travelDay.interval.end,
+                options: .strictStartDate
+            )
+            let query = HKStatisticsQuery(
+                quantityType: stepType,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum
+            ) { _, result, error in
+                // A day without samples is a real zero; any other failure keeps the sum that came with the batch.
+                let hasNoSamples = (error as? HKError)?.code == .errorNoData
+                if error == nil || hasNoSamples {
+                    let steps = result?.sumQuantity()?.doubleValue(for: HKUnit.count()) ?? 0
+                    corrected.set(steps, for: travelDay.day)
+                }
+                group.leave()
+            }
+            healthStore.execute(query)
+        }
+
+        group.notify(queue: .main) {
+            completion(corrected.all)
         }
     }
 

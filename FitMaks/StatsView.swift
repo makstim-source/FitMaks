@@ -311,7 +311,7 @@ struct StatsView: View {
         aiInsightLoading = true
 
         let calendar = Calendar.current
-        let sevenDaysAgo = calendar.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        let sevenDaysAgo = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -6, to: Date()) ?? Date())
         let weightData = bodyMetrics
             .filter { $0.date >= sevenDaysAgo }
             .sorted { $0.date < $1.date }

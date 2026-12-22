@@ -50,7 +50,7 @@ struct FitMaksApp: App {
                         }
                         .transition(.opacity)
                     } else {
-                        ContentView()
+                        HomeRootView()
                             .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     }
                 }
@@ -63,6 +63,11 @@ struct FitMaksApp: App {
             }
             .id(rootViewIdentity)
             .preferredColorScheme(selectedTheme.palette.preferredScheme)
+            .onOpenURL { url in
+                // a ShapeForge data file opened from Files, Telegram or Mail
+                guard url.isFileURL else { return }
+                DataImportInbox.shared.pending = DataImportRequest(url: url)
+            }
             .task {
                 await SubscriptionManager.shared.loadProducts()
                 await SubscriptionManager.shared.refreshEntitlements()

@@ -1,6 +1,7 @@
 import SwiftUI
 import StoreKit
 import SwiftData
+import UniformTypeIdentifiers
 
 private struct ExportedFile: Identifiable {
     let url: URL
@@ -18,6 +19,8 @@ struct AppSettingsView: View {
     @State private var isExporting = false
     @State private var exportedFile: ExportedFile?
     @State private var exportError: String?
+    @State private var isPickingImportFile = false
+    @State private var importRequest: DataImportRequest?
 
     private var appVersionLabel: String {
         let info = Bundle.main.infoDictionary
@@ -82,6 +85,17 @@ struct AppSettingsView: View {
         .sheet(item: $exportedFile) { file in
             ShareFileSheet(url: file.url)
                 .presentationDetents([.medium, .large])
+        }
+        .fileImporter(isPresented: $isPickingImportFile, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            // the file picker is still closing: the import sheet comes up right after it
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                importRequest = DataImportRequest(url: url)
+            }
+        }
+        .sheet(item: $importRequest) { request in
+            DataImportSheet(request: request)
+                .presentationDetents([.large])
         }
         .alert("Sign Out", isPresented: $isShowingSignOutConfirm) {
             Button("Sign Out", role: .destructive) {
@@ -344,7 +358,7 @@ struct AppSettingsView: View {
                     .foregroundColor(.appText)
             }
 
-            Text("One file with your diary, workouts, body metrics, steps and daily goals. Photos are not included.")
+            Text("One file with your diary, workouts, weigh-ins, steps, daily goals, Fridge, Meals and shopping list. Photos are not included. The same file can be loaded back: it adds what is missing and never deletes.")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(.appMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -373,6 +387,25 @@ struct AppSettingsView: View {
             .buttonStyle(.plain)
             .disabled(isExporting)
             .accessibilityIdentifier("exportDataButton")
+
+            Button {
+                isPickingImportFile = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "square.and.arrow.down")
+                        .font(.system(size: 14, weight: .bold))
+                    Text("Import Data")
+                        .font(.subheadline)
+                        .fontWeight(.heavy)
+                }
+                .foregroundColor(.appText)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.appSurface))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.appBorder, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("importDataButton")
 
             if let exportError {
                 Text(exportError)

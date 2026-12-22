@@ -77,7 +77,61 @@ enum DataMigrator {
         UserDefaults.standard.set(true, forKey: "hasRefinedFridgeCategoriesV7")
     }
 
+    /// 1.6 (27): every meal and workout moves to its day's stamp (see `EntryDay`), so its day no longer depends
+    /// on the phone's time zone. The day it keeps is the one the phone shows at this moment; the time it was
+    /// logged stays in `createdAt`. Runs once over the whole diary.
+    static func anchorEntryDaysIfNeeded(modelContext: ModelContext) async {
+        guard !UserDefaults.standard.bool(forKey: "hasAnchoredEntryDaysV1") else { return }
+        guard let food = try? modelContext.fetch(FetchDescriptor<FoodEntry>()),
+              let training = try? modelContext.fetch(FetchDescriptor<TrainingEntry>()) else { return }
+
+        var changed = 0
+        for (index, entry) in food.enumerated() {
+            if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {
+                entry.createdAt = anchored.createdAt
+                entry.date = anchored.date
+                changed += 1
+            }
+            await yieldIfNeeded(index, every: 200)
+        }
+        for entry in training {
+            if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {
+                entry.createdAt = anchored.createdAt
+                entry.date = anchored.date
+                changed += 1
+            }
+        }
+
+        if changed > 0 {
+            do { try modelContext.save() } catch { return }
+        }
+        UserDefaults.standard.set(true, forKey: "hasAnchoredEntryDaysV1")
+    }
+
+    /// Entries that reached this phone still stored at the moment they were logged (written by an older build on
+    /// another device) get their day's stamp too. Looks only at what is already loaded.
+    @discardableResult
+    static func anchorLoadedEntryDays(food: [FoodEntry], training: [TrainingEntry]) -> Int {
+        var changed = 0
+        for entry in food {
+            if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {
+                entry.createdAt = anchored.createdAt
+                entry.date = anchored.date
+                changed += 1
+            }
+        }
+        for entry in training {
+            if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {
+                entry.createdAt = anchored.createdAt
+                entry.date = anchored.date
+                changed += 1
+            }
+        }
+        return changed
+    }
+
     static func runAll(modelContext: ModelContext) async {
+        await anchorEntryDaysIfNeeded(modelContext: modelContext)
         await migrateCarbsFatIfNeeded(modelContext: modelContext)
         await migrateCategoriesIfNeeded(modelContext: modelContext)
         await refineFridgeCategoriesIfNeeded(modelContext: modelContext)

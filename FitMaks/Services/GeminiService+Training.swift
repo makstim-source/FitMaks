@@ -11,6 +11,7 @@ extension GeminiService {
         Return ONLY a single JSON object.
 
         RULES:
+        - "is_workout": true when the image shows a workout, an activity or training stats. false ONLY when it clearly shows food, a drink, a meal, a product package or a nutrition label instead of a workout; then fill the other fields with empty values.
         - "activity_name": a clear, descriptive name for the workout. Prefer the exact sport or session type if visible (e.g. "Padel", "Outdoor Run", "Cycling", "Leg Day", "Upper Body", "Treadmill Walk") instead of generic labels like "Workout".
         - "calories_burned": total active calories from the session. Use 0 if not visible.
         - "steps": step count if visible, otherwise null.
@@ -22,7 +23,7 @@ extension GeminiService {
         LANGUAGE RULE: Detect the language visible in the screenshot. Write activity_name and ai_summary in that same language.
 
         CRITICAL RULE: You MUST use exactly this structure:
-        {"activity_name": "...", "calories_burned": 0, "steps": null, "tonnage_kg": null, "day_mode": null, "duration": "...", "ai_summary": "..."}
+        {"is_workout": true, "activity_name": "...", "calories_burned": 0, "steps": null, "tonnage_kg": null, "day_mode": null, "duration": "...", "ai_summary": "..."}
         """
         sendToGemini(images: images, prompt: prompt, responseType: TrainingResult.self, temperature: 0.1, topP: 0.3, topK: 1, completion: completion)
     }
@@ -39,6 +40,7 @@ extension GeminiService {
         - "Swimming 45 min" → Swimming, 45 min
 
         RULES:
+        - "is_workout": true when the text describes physical activity. false ONLY when it clearly describes something the user ate or drank (food, a meal, a product) and no activity; then fill the other fields with empty values.
         - "activity_name": the exact sport or session type. Use the user's language. Recognize: padel/падел, бег/run, плавание/swimming, велосипед/cycling, зал/gym, ходьба/walk, теннис/tennis, йога/yoga, бокс/boxing, футбол/football, баскетбол/basketball, etc.
         - "calories_burned": estimate realistic calories based on the activity, duration, and moderate intensity. Use 0 only if you truly cannot estimate.
         - "steps": estimate steps if it's a walking/running activity, otherwise null.
@@ -48,7 +50,7 @@ extension GeminiService {
         - "ai_summary": 1-2 sentence summary with key metrics. Write in the user's language.
 
         CRITICAL RULE: Return ONLY a single JSON object:
-        {"activity_name": "...", "calories_burned": 0, "steps": null, "tonnage_kg": null, "day_mode": null, "duration": "...", "ai_summary": "..."}
+        {"is_workout": true, "activity_name": "...", "calories_burned": 0, "steps": null, "tonnage_kg": null, "day_mode": null, "duration": "...", "ai_summary": "..."}
         """
         sendToGemini(images: [], prompt: prompt, responseType: TrainingResult.self, temperature: 0.1, topP: 0.3, topK: 1, useSearchGrounding: true, completion: completion)
     }

@@ -3,8 +3,50 @@ import SwiftData
 import PhotosUI
 
 // MARK: - Main Home Screen
+/// Holds how far back the diary is loaded. The home screen keeps the last 120 days in memory; when the calendar
+/// or the day arrows go further back, the window grows to take in that month.
+struct HomeRootView: View {
+    @State private var historyStart = DiaryHistoryWindow.defaultStart()
+    @Bindable private var importInbox = DataImportInbox.shared
+
+    var body: some View {
+        ContentView(historyStart: historyStart) { date in
+            let wanted = DiaryHistoryWindow.start(covering: date)
+            if wanted < historyStart { historyStart = wanted }
+        }
+        // a data file opened from another app ("Open in ShapeForge")
+        .sheet(item: $importInbox.pending) { request in
+            DataImportSheet(request: request)
+                .presentationDetents([.large])
+        }
+        #if DEBUG
+        .onAppear {
+            // UI tests only: open the import sheet on a file, as if it came from another app
+            if let path = UserDefaults.standard.string(forKey: "debugImportFile") {
+                importInbox.pending = DataImportRequest(url: URL(fileURLWithPath: path))
+            }
+        }
+        #endif
+    }
+}
+
+enum DiaryHistoryWindow {
+    static let defaultDays = 120
+
+    static func defaultStart(now: Date = Date(), calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: -defaultDays, to: now) ?? now)
+    }
+
+    /// Far enough back for the whole month `date` is in, with the week rows that begin in the month before.
+    static func start(covering date: Date, calendar: Calendar = .current) -> Date {
+        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
+        return calendar.startOfDay(for: calendar.date(byAdding: .day, value: -14, to: monthStart) ?? monthStart)
+    }
+}
+
 struct ContentView: View {
     @Environment(\.modelContext) var modelContext
+    @Environment(\.scenePhase) var scenePhase
     @AppStorage("seenAchievementUnlockIDs") private var seenAchievementUnlockIDs = ""
     @Query var allFoodEntries: [FoodEntry]
     @Query var allTrainingEntries: [TrainingEntry]
@@ -12,8 +54,12 @@ struct ContentView: View {
     @Query var favorites: [FavoriteFood]
     @Query(sort: \BodyMetricEntry.date, order: .reverse) var allBodyMetrics: [BodyMetricEntry]
 
-    init() {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -120, to: .now) ?? .distantPast
+    /// asks the root to load the diary far enough back to show this date
+    let requestHistory: (Date) -> Void
+
+    init(historyStart: Date, requestHistory: @escaping (Date) -> Void) {
+        self.requestHistory = requestHistory
+        let cutoff = historyStart
         _allFoodEntries = Query(
             filter: #Predicate<FoodEntry> { $0.date >= cutoff },
             sort: \FoodEntry.date,
@@ -488,6 +534,7 @@ struct ContentView: View {
                 baseProtein: baseProteinGoal,
                 targetSteps: targetSteps,
                 allSetups: allDailySetups,
+                onVisibleMonth: { monthStart in requestHistory(monthStart) },
                 onWeeklyReport: { monday in
                     viewModel.isShowingCalendar = false
                     viewModel.calendarReportDate = monday
@@ -1083,7 +1130,28 @@ extension View {
                 view.syncViewModel()
                 view.viewModel.onAppear()
             }
-            .onChange(of: view.viewModel.selectedDate) { _, newDate in view.viewModel.handleDateChange(newDate) }
+            .onChange(of: view.viewModel.selectedDate) { _, newDate in
+                view.requestHistory(newDate)
+                view.viewModel.handleDateChange(newDate)
+            }
+            .onChange(of: view.scenePhase) { _, phase in
+                switch phase {
+                case .background:
+                    view.viewModel.noteEnteredBackground()
+                case .active:
+                    // back from the background: a new day may have begun, and steps, weigh-ins and reminders are stale
+                    guard view.viewModel.handleBecameActive() else { return }
+                    view.syncViewModel()
+                    view.viewModel.refreshLiveData()
+                default:
+                    break
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                // midnight, or the clock or the time zone changed: "today" is a different day now
+                view.syncViewModel()
+                view.viewModel.refreshLiveData()
+            }
             .onChange(of: view.viewModel.goalSnapshotSignature) { _, _ in view.viewModel.handleGoalSnapshotChange() }
             .onChange(of: view.viewModel.cachedLoggedPastDaysSignature) { _, _ in view.viewModel.handleLoggedPastDaysChange() }
             .onChange(of: view.viewModel.dailyReminderSignature) { _, _ in view.viewModel.syncDailyReminders() }

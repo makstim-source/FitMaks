@@ -99,7 +99,7 @@ final class FoodEntry {
         self.carbs = max(0, carbs)
         self.fat = max(0, fat)
         self.ingredients = ingredients
-        self.date = date
+        self.date = EntryDay.stamp(for: date)
         self.location = location
     }
 

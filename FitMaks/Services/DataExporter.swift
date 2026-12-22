@@ -3,13 +3,19 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// "Export my data": everything ShapeForge keeps about the user, as one JSON file to keep or send.
-/// Food photos are left out (they would make the file hundreds of megabytes); every entry says whether it had one.
+/// "Export my data": everything ShapeForge keeps about the user, as one JSON file to keep or send: the diary,
+/// workouts, body metrics, day plans, the Fridge, Meals, the shopping list and the profile settings.
+/// Photos are left out (they would make the file hundreds of megabytes); every record says whether it had one.
 /// Each day also carries the targets and results the app itself computed for it, so the file can be checked
-/// against the app's own logic without re-implementing it.
+/// against the app's own logic without re-implementing it. `DataImporter` reads the same file back.
 @MainActor
 enum DataExporter {
+    static let format = "shapeforge-backup"
+    static let formatVersion = 2
+
     struct Export: Encodable {
+        let format: String
+        let formatVersion: Int
         let exportedAt: Date
         let appVersion: String
         let timeZone: String
@@ -20,6 +26,44 @@ enum DataExporter {
         let training: [Training]
         let bodyMetrics: [BodyMetric]
         let daySetups: [DaySetup]
+        let fridge: [FridgeItem]
+        let meals: [Meal]
+        let shoppingList: [ShoppingEntry]
+    }
+
+    struct FridgeItem: Encodable {
+        let id: UUID
+        let createdAt: Date?
+        let name: String
+        let calories: Double
+        let protein: Double
+        let carbs: Double
+        let fat: Double
+        let ingredients: String
+        let portionBasis: String
+        let portionGramsReference: Double?
+        let category: String
+        let hasPhoto: Bool
+    }
+
+    struct Meal: Encodable {
+        let id: UUID
+        let dateSaved: Date
+        let name: String
+        let instructions: String
+        let calories: Double
+        let protein: Double
+        let carbs: Double
+        let fat: Double
+        let ingredients: String
+        let category: String
+        let hasPhoto: Bool
+    }
+
+    struct ShoppingEntry: Encodable {
+        let id: UUID
+        let name: String
+        let isCompleted: Bool
     }
 
     struct Settings: Encodable {
@@ -76,6 +120,7 @@ enum DataExporter {
     }
 
     struct Food: Encodable {
+        let id: UUID
         let day: String
         let date: Date
         let createdAt: Date?
@@ -90,6 +135,7 @@ enum DataExporter {
     }
 
     struct Training: Encodable {
+        let id: UUID
         let day: String
         let date: Date
         let createdAt: Date?
@@ -102,6 +148,7 @@ enum DataExporter {
     }
 
     struct BodyMetric: Encodable {
+        let id: UUID
         let day: String
         let date: Date
         let weightKg: Double
@@ -123,15 +170,38 @@ enum DataExporter {
 
     /// Builds the file in the app's temporary folder and returns its URL.
     static func makeFile(context: ModelContext) async throws -> URL {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let firstDate = try firstRecordedDay(context: context) ?? today
+        let steps = await healthSteps(from: firstDate, to: today)
+        let data = try makeData(context: context, steps: steps)
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ShapeForge-data-\(DateFormatter.yyyyMMdd.string(from: Date())).json")
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    private static func firstRecordedDay(context: ModelContext) throws -> Date? {
+        var food = FetchDescriptor<FoodEntry>(sortBy: [SortDescriptor(\.date)]); food.fetchLimit = 1
+        var training = FetchDescriptor<TrainingEntry>(sortBy: [SortDescriptor(\.date)]); training.fetchLimit = 1
+        var metrics = FetchDescriptor<BodyMetricEntry>(sortBy: [SortDescriptor(\.date)]); metrics.fetchLimit = 1
+        let dates = [try context.fetch(food).first?.date, try context.fetch(training).first?.date, try context.fetch(metrics).first?.date]
+        return dates.compactMap { $0 }.min().map { Calendar.current.startOfDay(for: $0) }
+    }
+
+    /// The file's contents. `steps` are Health steps by day ("yyyy-MM-dd"), read by the caller.
+    static func makeData(context: ModelContext, steps: [String: Double]) throws -> Data {
         let food = try context.fetch(FetchDescriptor<FoodEntry>(sortBy: [SortDescriptor(\.date)]))
         let training = try context.fetch(FetchDescriptor<TrainingEntry>(sortBy: [SortDescriptor(\.date)]))
         let metrics = try context.fetch(FetchDescriptor<BodyMetricEntry>(sortBy: [SortDescriptor(\.date)]))
         let setups = try context.fetch(FetchDescriptor<DailySetup>(sortBy: [SortDescriptor(\.dateID)]))
+        let fridge = try context.fetch(FetchDescriptor<FavoriteFood>(sortBy: [SortDescriptor(\.name)]))
+        let meals = try context.fetch(FetchDescriptor<SavedRecipe>(sortBy: [SortDescriptor(\.name)]))
+        let shopping = try context.fetch(FetchDescriptor<ShoppingItem>(sortBy: [SortDescriptor(\.name)]))
 
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let firstDate = ([food.first?.date, training.first?.date, metrics.first?.date].compactMap { $0 }.min()).map { calendar.startOfDay(for: $0) } ?? today
-        let steps = await healthSteps(from: firstDate, to: today)
 
         let settings = readSettings()
         let maintenance = NutritionCalculator.maintenanceCalories(
@@ -205,6 +275,8 @@ enum DataExporter {
 
         let info = Bundle.main.infoDictionary
         let export = Export(
+            format: format,
+            formatVersion: formatVersion,
             exportedAt: Date(),
             appVersion: "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))",
             timeZone: TimeZone.current.identifier,
@@ -212,31 +284,39 @@ enum DataExporter {
             currentGoals: goals,
             days: days,
             food: food.map {
-                Food(day: day($0.date), date: $0.date, createdAt: $0.createdAt, name: $0.name,
+                Food(id: $0.id, day: day($0.date), date: $0.date, createdAt: $0.createdAt, name: $0.name,
                      calories: $0.calories, protein: $0.protein, carbs: $0.carbs, fat: $0.fat,
                      ingredients: $0.ingredients, source: $0.location, hasPhoto: !$0.imageData.isEmpty)
             },
             training: training.map {
-                Training(day: day($0.date), date: $0.date, createdAt: $0.createdAt, name: $0.name,
+                Training(id: $0.id, day: day($0.date), date: $0.date, createdAt: $0.createdAt, name: $0.name,
                          caloriesBurned: $0.caloriesBurned, steps: $0.steps, tonnageKg: $0.tonnageKg,
                          duration: $0.duration, summary: $0.aiSummary)
             },
             bodyMetrics: metrics.map {
-                BodyMetric(day: day($0.date), date: $0.date, weightKg: $0.weightKg, bodyFatPercent: $0.bodyFatPercent,
+                BodyMetric(id: $0.id, day: day($0.date), date: $0.date, weightKg: $0.weightKg, bodyFatPercent: $0.bodyFatPercent,
                            musclePercent: $0.musclePercent, waterPercent: $0.waterPercent, visceralFat: $0.visceralFat,
                            metabolicAge: $0.metabolicAge, source: $0.source, note: $0.note)
             },
-            daySetups: setups.map { DaySetup(day: $0.dateID, mode: $0.mode, baseCalories: $0.baseCalories, baseProtein: $0.baseProtein) }
+            daySetups: setups.map { DaySetup(day: $0.dateID, mode: $0.mode, baseCalories: $0.baseCalories, baseProtein: $0.baseProtein) },
+            fridge: fridge.map {
+                FridgeItem(id: $0.id, createdAt: $0.createdAt, name: $0.name, calories: $0.calories, protein: $0.protein,
+                           carbs: $0.carbs, fat: $0.fat, ingredients: $0.ingredients, portionBasis: $0.portionBasisRaw,
+                           portionGramsReference: $0.portionGramsReference, category: $0.categoryRaw,
+                           hasPhoto: !($0.imageData ?? Data()).isEmpty)
+            },
+            meals: meals.map {
+                Meal(id: $0.id, dateSaved: $0.dateSaved, name: $0.name, instructions: $0.instructions,
+                     calories: $0.calories, protein: $0.protein, carbs: $0.carbs, fat: $0.fat,
+                     ingredients: $0.ingredients, category: $0.categoryRaw, hasPhoto: !($0.imageData ?? Data()).isEmpty)
+            },
+            shoppingList: shopping.map { ShoppingEntry(id: $0.id, name: $0.name, isCompleted: $0.isCompleted) }
         )
 
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(export)
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ShapeForge-data-\(day(Date())).json")
-        try data.write(to: url, options: .atomic)
-        return url
+        return try encoder.encode(export)
     }
 
     private static func readSettings() -> Settings {

@@ -306,3 +306,23 @@ extension DateFormatter {
         return formatter
     }()
 }
+
+/// A delete button that asks first. The trash icon sits right next to other buttons, and a slip of the finger
+/// must not cost a meal with its photo.
+struct ConfirmedDeleteButton<Label: View>: View {
+    let question: String
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    @State private var isAsking = false
+
+    var body: some View {
+        Button { isAsking = true } label: { label() }
+            .accessibilityLabel("Delete")
+            .accessibilityIdentifier("deleteEntryButton")
+            .confirmationDialog(question, isPresented: $isAsking, titleVisibility: .visible) {
+                Button("Delete", role: .destructive, action: action)
+                Button("Cancel", role: .cancel) {}
+            }
+    }
+}

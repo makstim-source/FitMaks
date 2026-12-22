@@ -47,7 +47,7 @@ struct FavoriteChatEditView: View {
                 HStack(spacing: 15) {
                     Button(action: onMove) { Text("Move to Meals").font(.caption).bold().padding(.horizontal, 10).padding(.vertical, 6).background(Color.appText.opacity(0.10)).foregroundColor(.appText).cornerRadius(8) }
                     Button(action: recalculateFresh) { Image(systemName: "arrow.clockwise").foregroundColor(.appText) }.disabled(isWaiting)
-                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.dataOver.opacity(0.8)) }
+                    ConfirmedDeleteButton(question: "Delete this item from the Fridge?", action: onDelete) { Image(systemName: "trash").foregroundColor(.dataOver.opacity(0.8)) }
                 }
             }
             .padding()
@@ -489,7 +489,7 @@ struct MealChatEditView: View {
                 HStack(spacing: 15) {
                     Button(action: onMove) { Text("Move to Fridge").font(.caption).bold().padding(.horizontal, 10).padding(.vertical, 6).background(Color.appText.opacity(0.10)).foregroundColor(.appText).cornerRadius(8) }
                     Button(action: recalculateFresh) { Image(systemName: "arrow.clockwise").foregroundColor(.appText) }.disabled(isWaiting)
-                    Button(action: onDelete) { Image(systemName: "trash").foregroundColor(.dataOver.opacity(0.8)) }
+                    ConfirmedDeleteButton(question: "Delete this meal from Meals?", action: onDelete) { Image(systemName: "trash").foregroundColor(.dataOver.opacity(0.8)) }
                 }
             }
             .padding()

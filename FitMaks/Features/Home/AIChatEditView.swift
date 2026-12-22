@@ -116,7 +116,7 @@ struct AIChatEditView: View {
                         .buttonStyle(.plain)
                     }
 
-                    Button(action: onDelete) {
+                    ConfirmedDeleteButton(question: "Delete this meal from the diary?", action: onDelete) {
                         Image(systemName: "trash")
                             .foregroundColor(.dataOver.opacity(0.85))
                             .font(.system(size: 17, weight: .bold))

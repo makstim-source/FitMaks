@@ -28,6 +28,9 @@ extension ProfileView {
             }
             .navigationTitle("Goals & Data")
             .navigationBarTitleDisplayMode(.inline)
+            // a solid bar: the lit rows must not show through Cancel and Save while the page scrolls
+            .toolbarBackground(Color.appBackgroundStart, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {

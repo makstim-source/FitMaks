@@ -450,7 +450,7 @@ final class TrainingEntry {
         self.steps = steps.map { max(0, $0) }
         self.tonnageKg = tonnageKg.map { max(0, $0) }
         self.duration = duration
-        self.date = date
+        self.date = EntryDay.stamp(for: date)
         self.aiSummary = aiSummary
         self.imageData = image?.preparedForAppStorage().jpegData(compressionQuality: 0.72)
     }
@@ -565,7 +565,37 @@ enum BodyMetricDailyBest {
         return false
     }
 
+    /// A weigh-in the person typed or confirmed from a scan, as opposed to a reading pulled from Apple Health.
+    static func isEnteredByPerson(source: String) -> Bool {
+        source != "Apple Health"
+    }
+
+    /// Whether a weigh-in that has just come in takes the place of the one kept for that day.
+    /// What the person enters is a correction and always wins, up or down. A reading from Apple Health never
+    /// overrides what was entered by hand; among Health readings the lower one of the day stays.
+    static func newInputReplaces(existingSource: String, candidateSource: String, lowerOrRicher: Bool) -> Bool {
+        if isEnteredByPerson(source: candidateSource) { return true }
+        if isEnteredByPerson(source: existingSource) { return false }
+        return lowerOrRicher
+    }
+
     static func shouldReplace(existing: BodyMetricEntry, candidate: BodyMetricEntry) -> Bool {
+        newInputReplaces(
+            existingSource: existing.source,
+            candidateSource: candidate.source,
+            lowerOrRicher: isLowerOrRicher(existing: existing, candidate: candidate)
+        )
+    }
+
+    /// Which of two weigh-ins already stored for one day is kept: one entered by hand before one from Health,
+    /// otherwise the lower or the more complete one.
+    static func keepsStored(_ candidate: BodyMetricEntry, over existing: BodyMetricEntry) -> Bool {
+        let candidateByPerson = isEnteredByPerson(source: candidate.source)
+        if candidateByPerson != isEnteredByPerson(source: existing.source) { return candidateByPerson }
+        return isLowerOrRicher(existing: existing, candidate: candidate)
+    }
+
+    static func isLowerOrRicher(existing: BodyMetricEntry, candidate: BodyMetricEntry) -> Bool {
         shouldReplace(
             existingWeight: existing.weightKg,
             existingScore: measurementScore(

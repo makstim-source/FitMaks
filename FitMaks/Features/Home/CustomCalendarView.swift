@@ -10,6 +10,8 @@ struct CustomCalendarView: View {
     var baseProtein: Double
     var targetSteps: Double
     var allSetups: [DailySetup]
+    /// tells the home screen which month is on screen, so it can load the diary that far back
+    var onVisibleMonth: ((Date) -> Void)?
     var onWeeklyReport: ((Date) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
@@ -36,6 +38,8 @@ struct CustomCalendarView: View {
                             .foregroundColor(.appText)
                             .font(.title2)
                     }
+                    .accessibilityLabel("Previous month")
+                    .accessibilityIdentifier("calendarPreviousMonth")
 
                     Spacer()
 
@@ -52,6 +56,8 @@ struct CustomCalendarView: View {
                             .font(.title2)
                     }
                     .disabled(currentMonthOffset >= 0)
+                    .accessibilityLabel("Next month")
+                    .accessibilityIdentifier("calendarNextMonth")
                 }
                 .padding(.horizontal)
                 .padding(.top, 25)
@@ -97,13 +103,18 @@ struct CustomCalendarView: View {
                 .edgesIgnoringSafeArea(.all)
         )
         .onAppear {
+            onVisibleMonth?(visibleMonthRange().start)
             loadStepsForVisibleMonth()
             rebuildProgressCache()
         }
         .onChange(of: currentMonthOffset) { _, _ in
+            onVisibleMonth?(visibleMonthRange().start)
             loadStepsForVisibleMonth()
             rebuildProgressCache()
         }
+        // an older month arrives a moment after it is asked for
+        .onChange(of: allEntries.count) { _, _ in rebuildProgressCache() }
+        .onChange(of: allTrainingEntries.count) { _, _ in rebuildProgressCache() }
         .onChange(of: stepsByDay) { _, _ in
             rebuildProgressCache()
         }

@@ -170,6 +170,8 @@ struct StructuredFoodItems: Decodable {
 }
 
 struct TrainingResult: Codable {
+    /// false when the model says the input is food, not a workout; nil when it did not say
+    let is_workout: Bool?
     let activity_name: String
     let calories_burned: Double
     let steps: Double?
@@ -179,12 +181,19 @@ struct TrainingResult: Codable {
     let ai_summary: String
 
     private enum CodingKeys: String, CodingKey {
-        case activity_name, calories_burned, steps, tonnage_kg, day_mode, duration, ai_summary
+        case is_workout, activity_name, calories_burned, steps, tonnage_kg, day_mode, duration, ai_summary
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        activity_name = try c.decode(String.self, forKey: .activity_name)
+        if let flag = try? c.decodeIfPresent(Bool.self, forKey: .is_workout) {
+            is_workout = flag
+        } else if let text = try? c.decodeIfPresent(String.self, forKey: .is_workout) {
+            is_workout = ["true": true, "false": false][text.lowercased()]
+        } else {
+            is_workout = nil
+        }
+        activity_name = (try c.decodeIfPresent(String.self, forKey: .activity_name)) ?? ""
         calories_burned = try c.flexibleDouble(forKey: .calories_burned)
         steps = try c.flexibleOptionalDouble(forKey: .steps)
         tonnage_kg = try c.flexibleOptionalDouble(forKey: .tonnage_kg)

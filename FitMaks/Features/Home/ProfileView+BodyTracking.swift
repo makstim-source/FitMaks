@@ -1033,7 +1033,7 @@ extension ProfileView {
             return false
         }
 
-        for entry in sameDayEntries.dropFirst() where BodyMetricDailyBest.shouldReplace(existing: keeper, candidate: entry) {
+        for entry in sameDayEntries.dropFirst() where BodyMetricDailyBest.keepsStored(entry, over: keeper) {
             keeper = entry
         }
 

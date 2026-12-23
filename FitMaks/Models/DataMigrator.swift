@@ -1,6 +1,12 @@
 import Foundation
 import SwiftData
 
+/// One-time passes over the stored data.
+///
+/// They work on the main `ModelContext`, the one the screens read through, so they must run on the main actor.
+/// Without the annotation an `async` function here runs on a background thread while the home screen fetches
+/// through the same context, and SwiftData aborts the app (build 27 crashed that way on the first launch).
+@MainActor
 enum DataMigrator {
     private static func yieldIfNeeded(_ index: Int, every batchSize: Int = 40) async {
         if index > 0 && index.isMultiple(of: batchSize) { await Task.yield() }
@@ -85,14 +91,14 @@ enum DataMigrator {
         guard let food = try? modelContext.fetch(FetchDescriptor<FoodEntry>()),
               let training = try? modelContext.fetch(FetchDescriptor<TrainingEntry>()) else { return }
 
+        // One uninterrupted pass: nothing else touches the diary between the fetch and the save.
         var changed = 0
-        for (index, entry) in food.enumerated() {
+        for entry in food {
             if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {
                 entry.createdAt = anchored.createdAt
                 entry.date = anchored.date
                 changed += 1
             }
-            await yieldIfNeeded(index, every: 200)
         }
         for entry in training {
             if let anchored = EntryDay.anchored(date: entry.date, createdAt: entry.createdAt) {

@@ -14,7 +14,6 @@ struct PaywallView: View {
         ("sparkles", "AI Coach", "—", "Full access"),
         ("fork.knife", "Meal Critique", "—", "Full access"),
         ("chart.bar.fill", "Weekly Reports", "Basic", "Detailed"),
-        ("paintpalette.fill", "Themes", "Default", "All themes"),
     ]
 
     var body: some View {
@@ -173,9 +172,21 @@ struct PaywallView: View {
                 productCard(monthly, isYearly: false)
             }
 
+            if subscription.products.isEmpty && subscription.isLoading {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .tint(.appText)
+                    Text("Loading prices…")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.appMuted)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+            }
+
             if subscription.products.isEmpty && !subscription.isLoading {
                 VStack(spacing: 10) {
-                    Text("Subscriptions are loading...")
+                    Text("The prices did not load.")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.appText)
 

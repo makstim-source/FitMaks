@@ -55,6 +55,19 @@ struct DayZoneLedger: Codable, Equatable {
         return DateInterval(start: start, end: end)
     }
 
+    /// The day a moment belonged to: the one whose boundaries, as the person lived them, hold it.
+    func day(containing moment: Date) -> String {
+        let home = TimeZone(identifier: baseZone) ?? .current
+        guard !changes.isEmpty else { return Self.dayID(for: moment, in: home) }
+        // no zone is more than a day away from the base zone's calendar
+        let guess = Self.dayID(for: moment, in: home)
+        for offset in [0, -1, 1] {
+            guard let day = Self.shift(guess, by: offset), let interval = interval(for: day) else { continue }
+            if moment >= interval.start && moment < interval.end { return day }
+        }
+        return guess
+    }
+
     // MARK: - Day strings
 
     static func dayID(for date: Date, in timeZone: TimeZone) -> String {

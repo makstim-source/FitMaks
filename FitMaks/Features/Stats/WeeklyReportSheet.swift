@@ -23,44 +23,38 @@ struct WeeklyReportData: Identifiable {
         return Int((Double(completedChecks) / Double(totalChecks) * 100).rounded())
     }
 
-    var avgCalories: Double {
-        guard !days.isEmpty else { return 0 }
-        return days.map(\.consumed).reduce(0, +) / Double(days.count)
+    /// Food averages count only the days with food in the diary: a day nobody logged is not a day of zero calories.
+    var loggedDays: [DayProgress] { days.filter(\.hasFood) }
+
+    private func loggedAverage(_ value: (DayProgress) -> Double) -> Double {
+        let logged = loggedDays
+        guard !logged.isEmpty else { return 0 }
+        return logged.map(value).reduce(0, +) / Double(logged.count)
     }
 
-    var avgCalorieTarget: Double {
-        guard !days.isEmpty else { return 0 }
-        return days.map(\.target).reduce(0, +) / Double(days.count)
-    }
-
-    var avgProtein: Double {
-        guard !days.isEmpty else { return 0 }
-        return days.map(\.protein).reduce(0, +) / Double(days.count)
-    }
-
-    var avgProteinTarget: Double {
-        guard !days.isEmpty else { return 0 }
-        return days.map(\.proteinTarget).reduce(0, +) / Double(days.count)
-    }
+    var avgCalories: Double { loggedAverage(\.consumed) }
+    /// what those same days aimed for, workout bonuses included
+    var avgCalorieTarget: Double { loggedAverage(\.target) }
+    var avgProtein: Double { loggedAverage(\.protein) }
+    var avgProteinTarget: Double { loggedAverage(\.proteinTarget) }
+    var avgCarbs: Double { loggedDays.isEmpty ? 0 : totalCarbs / Double(loggedDays.count) }
+    var avgFat: Double { loggedDays.isEmpty ? 0 : totalFat / Double(loggedDays.count) }
 
     var totalSteps: Double {
         days.map(\.effectiveSteps).reduce(0, +)
     }
 
-    var avgCarbs: Double {
-        guard !days.isEmpty else { return 0 }
-        return totalCarbs / Double(days.count)
-    }
-
-    var avgFat: Double {
-        guard !days.isEmpty else { return 0 }
-        return totalFat / Double(days.count)
+    /// The seven days up to yesterday; any other week was picked in the calendar.
+    func isLastSevenDays(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) else { return false }
+        return calendar.isDate(weekEnd, inSameDayAs: yesterday)
     }
 
     var modeBreakdown: [(mode: DayMode, count: Int)] {
         var counts: [DayMode: Int] = [:]
         for day in days { counts[day.mode, default: 0] += 1 }
-        return DayMode.allCases.compactMap { mode in
+        // allCases are the three modes one can pick; a day with both cardio and gym is a fourth
+        return (DayMode.allCases + [.cardioGym]).compactMap { mode in
             guard let count = counts[mode], count > 0 else { return nil }
             return (mode, count)
         }
@@ -135,6 +129,16 @@ struct WeeklyReportData: Identifiable {
         )
     }
 
+    /// Monday and Sunday of the week a date is in.
+    static func week(containing date: Date, calendar: Calendar = .current) -> (monday: Date, sunday: Date)? {
+        let daysSinceMonday = (calendar.component(.weekday, from: date) + 5) % 7
+        guard
+            let monday = calendar.date(byAdding: .day, value: -daysSinceMonday, to: calendar.startOfDay(for: date)),
+            let sunday = calendar.date(byAdding: .day, value: 6, to: monday)
+        else { return nil }
+        return (monday, sunday)
+    }
+
     static func forWeekContaining(
         date: Date,
         allFoodEntries: [FoodEntry],
@@ -147,12 +151,7 @@ struct WeeklyReportData: Identifiable {
     ) -> WeeklyReportData? {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        let weekday = calendar.component(.weekday, from: date)
-        let daysSinceMonday = (weekday + 5) % 7
-        guard let monday = calendar.date(byAdding: .day, value: -daysSinceMonday, to: calendar.startOfDay(for: date)) else { return nil }
-        let sunday = calendar.date(byAdding: .day, value: 6, to: monday)!
-
-        guard sunday < today else { return nil }
+        guard let (monday, sunday) = week(containing: date, calendar: calendar), sunday < today else { return nil }
 
         let stepTarget = DayProgressEngine.defaultStepTarget
         var days: [DayProgress] = []
@@ -376,7 +375,7 @@ struct WeeklyReportSheet: View {
 
     private var scoreCard: some View {
         VStack(spacing: 14) {
-            Text("LAST 7 DAYS")
+            Text(report.isLastSevenDays() ? "LAST 7 DAYS" : "WEEK")
                 .font(.system(size: 10, weight: .heavy))
                 .foregroundColor(.appMuted)
                 .tracking(1.2)
@@ -465,11 +464,20 @@ struct WeeklyReportSheet: View {
 
     private var statsCards: some View {
         VStack(spacing: 10) {
+            if report.loggedDays.count < report.days.count {
+                Text(averagesNote)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.appMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 4)
+                    .accessibilityIdentifier("weeklyReportAveragesNote")
+            }
+
             HStack(spacing: 10) {
                 metricCard(
                     title: "AVG CALORIES",
                     value: "\(Int(report.avgCalories))",
-                    target: "/ \(Int(baseCalories)) kcal",
+                    target: "/ \(Int(report.avgCalorieTarget)) kcal",
                     detail: "\(report.calorieWins)/\(report.days.count) on target",
                     color: .dataKcal
                 )
@@ -477,7 +485,7 @@ struct WeeklyReportSheet: View {
                 metricCard(
                     title: "AVG PROTEIN",
                     value: "\(Int(report.avgProtein))g",
-                    target: "/ \(Int(baseProtein))g",
+                    target: "/ \(Int(report.avgProteinTarget))g",
                     detail: "\(report.proteinWins)/\(report.days.count) on target",
                     color: .dataProtein
                 )
@@ -496,7 +504,7 @@ struct WeeklyReportSheet: View {
                     title: "AVG FAT",
                     value: "\(Int(report.avgFat))g",
                     target: "",
-                    detail: "per day avg",
+                    detail: "per logged day",
                     color: .dataFat
                 )
             }
@@ -512,6 +520,15 @@ struct WeeklyReportSheet: View {
 
                 modeCard
             }
+        }
+    }
+
+    private var averagesNote: String {
+        let logged = report.loggedDays.count
+        switch logged {
+        case 0: return "No food logged this week, so there are no averages."
+        case 1: return "Averages come from the one day with food logged."
+        default: return "Averages come from the \(logged) days with food logged."
         }
     }
 
@@ -625,7 +642,8 @@ struct WeeklyReportSheet: View {
                     Text(aiError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.dataOver.opacity(0.8))
+                        // turned off by the person is not an error
+                        .foregroundColor(aiError == AIConsent.declinedMessage ? .appMuted : .dataOver.opacity(0.8))
                 }
             } else {
                 ZStack {
@@ -666,28 +684,27 @@ struct WeeklyReportSheet: View {
     }
 
     private func loadAIAnalysis() async {
+        // it starts by itself when the report opens: after a "Not now" it waits for the person to turn AI on
+        guard !AIConsent.shared.isDeclined else {
+            aiError = AIConsent.declinedMessage
+            return
+        }
         aiLoading = true
-
-        let tracked = report.days.filter(\.hasFood)
-        let trackedCount = Double(max(tracked.count, 1))
-        let avgCal = tracked.map(\.consumed).reduce(0, +) / trackedCount
-        let avgProt = tracked.map(\.protein).reduce(0, +) / trackedCount
-        let avgCarbs = report.totalCarbs / trackedCount
-        let avgFat = report.totalFat / trackedCount
+        let trackedDays = report.loggedDays.count
 
         let (result, error) = await GeminiService.shared.generateNutritionWeightReportAsync(
-            dateRange: "\(report.dateRangeLabel) (\(tracked.count)/\(report.days.count) days tracked)",
-            avgCalories: Int(avgCal),
+            dateRange: "\(report.dateRangeLabel) (\(trackedDays)/\(report.days.count) days tracked)",
+            avgCalories: Int(report.avgCalories),
             targetCalories: Int(baseCalories),
-            avgProtein: Int(avgProt),
+            avgProtein: Int(report.avgProtein),
             targetProtein: Int(baseProtein),
-            avgCarbs: Int(avgCarbs),
-            avgFat: Int(avgFat),
+            avgCarbs: Int(report.avgCarbs),
+            avgFat: Int(report.avgFat),
             avgTrainingCalories: Int(avgTrainingCalories),
             weightEntries: weightEntries,
             weeklyScore: report.weeklyScore,
             perfectDays: report.perfectDays,
-            totalDays: tracked.count,
+            totalDays: trackedDays,
             userName: userName
         )
         aiLoading = false

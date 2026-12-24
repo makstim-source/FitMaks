@@ -147,12 +147,28 @@ class GeminiService {
             }
         }
 
-        guard let request = makeGeminiRequest(images: images, prompt: prompt, options: options) else {
-            finish(nil, "The AI service is not set up in this build.")
+        func send() {
+            guard let request = makeGeminiRequest(images: images, prompt: prompt, options: options) else {
+                finish(nil, "The AI service is not set up in this build.")
+                return
+            }
+
+            performRequest(request, responseType: responseType, retriesRemaining: 2, completion: finish)
+        }
+
+        if AIConsent.stored() == .allowed {
+            send()
             return
         }
 
-        performRequest(request, responseType: responseType, retriesRemaining: 2, completion: finish)
+        Task { @MainActor in
+            guard await AIConsent.shared.request() else {
+                finish(nil, AIConsent.declinedMessage)
+                return
+            }
+            // shrinking and encoding the photos stays off the main thread
+            DispatchQueue.global(qos: .userInitiated).async { send() }
+        }
     }
 
     /// Builds the proxy request. The body is a regular Gemini generateContent body.

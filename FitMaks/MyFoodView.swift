@@ -15,6 +15,9 @@ struct MyFoodView: View {
     var selectedDate: Date
     @Binding var processingItems: [ProcessingItem]
     @Binding var pendingAIReview: AIResultReview?
+    /// shared with the home screen, which cannot show its own windows while this screen covers it
+    @Binding var aiErrorMessage: String?
+    @Binding var isShowingPaywall: Bool
     var onProcessQueue: ([ProcessingItem]) -> Void
     var onScanReceiptQueue: ([ProcessingItem]) -> Void
     var onConfirmReview: (AIResultReview, [AIReviewFoodItem]) -> Void
@@ -42,7 +45,6 @@ struct MyFoodView: View {
     @State var showRecipeSuggestions = false
     @State var selectedRecipeToShow: RecipeResult?
     @State var isScanningReceipt = false
-    @State var aiErrorMessage: String?
     @State var isBuildingMeal = false
     @State var selectedForMeal: Set<UUID> = []
     @State var isShowingMealBuilder = false
@@ -164,7 +166,7 @@ struct MyFoodView: View {
                 }
                 Button("Cancel", role: .cancel) { manualText = "" }
             }
-            .alert("AI Error", isPresented: Binding(
+            .alert(AIConsent.alertTitle(for: aiErrorMessage), isPresented: Binding(
                 get: { aiErrorMessage != nil },
                 set: { if !$0 { aiErrorMessage = nil } }
             )) {
@@ -243,6 +245,9 @@ struct MyFoodView: View {
                 )
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $isShowingPaywall) {
+                PaywallView()
             }
             .sheet(isPresented: $isShowingMealBuilder) {
                 MealBuilderSheet(

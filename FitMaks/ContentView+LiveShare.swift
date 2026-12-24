@@ -11,7 +11,7 @@ extension ContentView {
             .compactMap { entry -> FitMaksShareWeightPoint? in
                 guard let value = metric.value(from: entry) else { return nil }
                 return FitMaksShareWeightPoint(
-                    label: entry.date.formatted(.dateTime.day().month(.abbreviated)),
+                    label: entry.dayDate.formatted(.dateTime.day().month(.abbreviated)),
                     value: value
                 )
             }
@@ -127,12 +127,13 @@ extension ContentView {
     }
 
     func streakSharePayload() -> FitMaksSharePayload {
+        // the same three numbers Streak Mode shows; the home flame stops at seven and is not one of them
         .streak(
             FitMaksShareStreakSnapshot(
-                current: homePerfectStreak,
+                current: AchievementEngine.currentPerfectStreak(in: homeLast30Stats),
                 target: Int(AppRules.weeklyStreakTarget),
-                best30: homePerfectStreak,
-                perfect30: min(homePerfectStreak, 30)
+                best30: AchievementEngine.bestPerfectStreak(in: homeLast30Stats, skipIncompleteToday: true),
+                perfect30: homeLast30Stats.filter(\.isPerfect).count
             )
         )
     }

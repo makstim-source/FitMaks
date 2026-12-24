@@ -4,7 +4,7 @@ enum ICloudSettingsSync {
     private static let kvStore = NSUbiquitousKeyValueStore.default
     private static let queue = DispatchQueue(label: "com.fitmaks.icloud-sync")
 
-    private static let syncKeys = [
+    static let syncKeys = [
         "userGender", "userAge", "userWeight", "userHeight",
         "userGoal", "userActivity", "useCustomGoals",
         "customCalories", "customProtein",
@@ -38,6 +38,14 @@ enum ICloudSettingsSync {
                     UserDefaults.standard.set(cloudValue, forKey: key)
                 }
             }
+        }
+    }
+
+    /// Part of deleting all data: the copies of the profile and goals in iCloud.
+    static func removeFromICloud() {
+        queue.async {
+            for key in syncKeys { kvStore.removeObject(forKey: key) }
+            kvStore.synchronize()
         }
     }
 

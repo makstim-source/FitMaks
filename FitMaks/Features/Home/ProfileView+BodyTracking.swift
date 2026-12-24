@@ -225,7 +225,7 @@ extension ProfileView {
 
         let direction = delta < 0 ? "down" : "up"
         let absDelta = abs(delta)
-        let dateText = latest.date.formatted(date: .abbreviated, time: .omitted)
+        let dateText = latest.dayDate.formatted(date: .abbreviated, time: .omitted)
 
         if absDelta < 0.15 {
             return "Stable since the previous check-in. Nice: one reading is noise, the trend is the signal."
@@ -344,11 +344,12 @@ extension ProfileView {
         aiWeightLoading = true
         aiWeightError = nil
 
+        let ledger = DayZoneStore.current()
         let rangeMetrics = cachedRangeMetrics.isEmpty ? Array(bodyMetrics.prefix(30)) : cachedRangeMetrics
         let weightData = rangeMetrics
             .filter { $0.weightKg > 0 }
             .sorted { $0.date < $1.date }
-            .map { (DateFormatter.yyyyMMdd.string(from: $0.date), $0.weightKg) }
+            .map { (WeighInDay.id(for: $0.date, ledger: ledger), $0.weightKg) }
 
         guard !weightData.isEmpty else {
             aiWeightLoading = false
@@ -769,7 +770,7 @@ extension ProfileView {
     func bodyMetricHistoryRow(_ entry: BodyMetricEntry) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                Text(entry.dayDate.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
                     .fontWeight(.heavy)
                     .foregroundColor(.appMuted)
@@ -1016,8 +1017,8 @@ extension ProfileView {
         modelContext.insert(entry)
 
         if BodyMetricProfileSync.shouldPromoteProfileWeight(
-            candidateDate: date,
-            currentLatestDate: latestBodyMetric?.date
+            candidateDate: entry.dayDate,
+            currentLatestDate: latestBodyMetric?.dayDate
         ) {
             weight = weightKg
         }
@@ -1025,9 +1026,9 @@ extension ProfileView {
 
     @discardableResult
     func mergeIntoDailyBestIfNeeded(_ candidate: BodyMetricEntry) -> Bool {
-        let sameDayEntries = bodyMetrics.filter {
-            Calendar.current.isDate($0.date, inSameDayAs: candidate.date)
-        }
+        let ledger = DayZoneStore.current()
+        let day = ledger.day(containing: candidate.date)
+        let sameDayEntries = bodyMetrics.filter { ledger.day(containing: $0.date) == day }
 
         guard var keeper = sameDayEntries.first else {
             return false
@@ -1046,8 +1047,8 @@ extension ProfileView {
         }
 
         if BodyMetricProfileSync.shouldPromoteProfileWeight(
-            candidateDate: keeper.date,
-            currentLatestDate: latestBodyMetric?.date
+            candidateDate: keeper.dayDate,
+            currentLatestDate: latestBodyMetric?.dayDate
         ) {
             weight = keeper.weightKg
         }
@@ -1087,7 +1088,7 @@ extension ProfileView {
             }
 
             return FitMaksShareWeightPoint(
-                label: entry.date.formatted(.dateTime.day().month(.abbreviated)),
+                label: entry.dayDate.formatted(.dateTime.day().month(.abbreviated)),
                 value: value
             )
         }
@@ -1121,7 +1122,7 @@ extension ProfileView {
                     .compactMap { entry -> FitMaksShareWeightPoint? in
                         guard let value = metric.value(from: entry) else { return nil }
                         return FitMaksShareWeightPoint(
-                            label: entry.date.formatted(.dateTime.day().month(.abbreviated)),
+                            label: entry.dayDate.formatted(.dateTime.day().month(.abbreviated)),
                             value: value
                         )
                     }
@@ -1227,7 +1228,13 @@ extension ProfileView {
             return nil
         }
 
-        return DateFormatter.yyyyMMdd.date(from: value)
+        // Only the day is printed on the screenshot. Midnight sits on the edge between two days, so a day that is over
+        // gets its noon; today's reading has just been taken.
+        return DateFormatter.yyyyMMdd.date(from: value.trimmingCharacters(in: .whitespacesAndNewlines)).map { midnight in
+            let calendar = Calendar.current
+            if calendar.isDateInToday(midnight) { return Date() }
+            return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: midnight) ?? midnight
+        }
     }
 
     func percentText(_ value: Double?) -> String {

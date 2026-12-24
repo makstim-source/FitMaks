@@ -287,6 +287,7 @@ final class HealthKitManager {
 
             let bodyFatType = self.bodyFatType
             let leanBodyMassType = self.leanBodyMassType
+            let ledger = DayZoneStore.current()
             let group = DispatchGroup()
             var weightSamples: [HealthQuantitySnapshot] = []
             var bodyFatByDay: [String: HealthQuantitySnapshot] = [:]
@@ -301,7 +302,7 @@ final class HealthKitManager {
             if let bodyFatType {
                 group.enter()
                 self.fetchQuantitySamples(for: bodyFatType, unit: .percent(), from: startDate, to: endDate) { samples in
-                    bodyFatByDay = self.latestSamplesByDay(samples)
+                    bodyFatByDay = self.latestSamplesByDay(samples, ledger: ledger)
                     group.leave()
                 }
             }
@@ -309,17 +310,17 @@ final class HealthKitManager {
             if let leanBodyMassType {
                 group.enter()
                 self.fetchQuantitySamples(for: leanBodyMassType, unit: .gramUnit(with: .kilo), from: startDate, to: endDate) { samples in
-                    leanMassByDay = self.latestSamplesByDay(samples)
+                    leanMassByDay = self.latestSamplesByDay(samples, ledger: ledger)
                     group.leave()
                 }
             }
 
             group.notify(queue: .main) {
-                let latestWeightByDay = self.latestSamplesByDay(weightSamples)
+                let latestWeightByDay = self.latestSamplesByDay(weightSamples, ledger: ledger)
                 let snapshots = latestWeightByDay.values
                     .sorted { $0.date < $1.date }
                     .map { weightSample in
-                        let dayID = DateFormatter.yyyyMMdd.string(from: weightSample.date)
+                        let dayID = ledger.day(containing: weightSample.date)
                         let bodyFatPercent = bodyFatByDay[dayID].map { $0.value * 100 }
                         let musclePercent = leanMassByDay[dayID].flatMap { leanSample -> Double? in
                             guard weightSample.value > 0 else {
@@ -419,9 +420,12 @@ final class HealthKitManager {
         healthStore.execute(query)
     }
 
-    private func latestSamplesByDay(_ samples: [HealthQuantitySnapshot]) -> [String: HealthQuantitySnapshot] {
+    private func latestSamplesByDay(
+        _ samples: [HealthQuantitySnapshot],
+        ledger: DayZoneLedger
+    ) -> [String: HealthQuantitySnapshot] {
         samples.reduce(into: [:]) { result, sample in
-            let dayID = DateFormatter.yyyyMMdd.string(from: sample.date)
+            let dayID = ledger.day(containing: sample.date)
 
             if let existing = result[dayID], existing.date > sample.date {
                 return

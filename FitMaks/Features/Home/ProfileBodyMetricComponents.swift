@@ -327,7 +327,7 @@ struct WeightTrendChart: View {
                 .position(point)
 
             VStack(spacing: 3) {
-                Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                Text(entry.dayDate.formatted(date: .abbreviated, time: .omitted))
                     .font(.system(size: 9, weight: .heavy))
                     .foregroundColor(.appMuted)
 

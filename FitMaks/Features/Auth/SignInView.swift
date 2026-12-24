@@ -47,7 +47,7 @@ struct SignInView: View {
                         .foregroundColor(.appText)
                         .tracking(1.2)
 
-                    Text("Sign in to sync your data\nacross all your devices")
+                    Text("Signing in is optional: your diary syncs\nthrough your own iCloud anyway")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.appMuted)
                         .multilineTextAlignment(.center)
@@ -55,9 +55,9 @@ struct SignInView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    featureRow(icon: "icloud.fill", text: "Sync food, workouts & metrics via iCloud")
-                    featureRow(icon: "arrow.clockwise", text: "Restore everything after reinstall")
-                    featureRow(icon: "lock.shield.fill", text: "Private & secure with Apple ID")
+                    featureRow(icon: "icloud.fill", text: "Your diary stays in your own iCloud")
+                    featureRow(icon: "arrow.clockwise", text: "It all comes back after a reinstall")
+                    featureRow(icon: "person.fill", text: "Apple ID adds only name and e-mail")
                 }
                 .padding(16)
                 .background(
@@ -123,6 +123,7 @@ struct SignInView: View {
             Text(text)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.appText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

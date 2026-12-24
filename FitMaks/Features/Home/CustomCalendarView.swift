@@ -20,8 +20,7 @@ struct CustomCalendarView: View {
     @State private var progressCache: [String: CachedDayInfo] = [:]
 
     private struct CachedDayInfo {
-        let hasEntries: Bool
-        let calorieWin: Bool
+        let calories: CalendarCalorieState
         let proteinWin: Bool
         let stepWin: Bool
         let isPerfect: Bool
@@ -123,8 +122,11 @@ struct CustomCalendarView: View {
     @ViewBuilder
     private func calendarCell(for date: Date) -> some View {
         let isSelected = Calendar.current.isDate(date, inSameDayAs: selectedDate)
-        let dayAfterTomorrow = Calendar.current.date(byAdding: .day, value: 2, to: Calendar.current.startOfDay(for: Date()))!
+        let today = Calendar.current.startOfDay(for: Date())
+        let dayAfterTomorrow = Calendar.current.date(byAdding: .day, value: 2, to: today)!
         let isFuture = date >= dayAfterTomorrow
+        // tomorrow can be opened and planned, but nothing on it is done yet
+        let hasBegun = Calendar.current.startOfDay(for: date) <= today
         let dateID = DateFormatter.yyyyMMdd.string(from: date)
         let cached = progressCache[dateID]
 
@@ -132,10 +134,10 @@ struct CustomCalendarView: View {
             date: date,
             isSelected: isSelected,
             isFuture: isFuture,
-            hasEntries: cached?.hasEntries ?? false,
-            calorieGoalMet: cached?.calorieWin ?? false,
-            proteinGoalMet: cached?.proteinWin ?? false,
-            stepsGoalMet: cached?.stepWin ?? false,
+            hasBegun: hasBegun,
+            calories: cached?.calories ?? .empty,
+            proteinGoalMet: hasBegun && (cached?.proteinWin ?? false),
+            stepsGoalMet: hasBegun && (cached?.stepWin ?? false),
             isPerfectDay: cached?.isPerfect ?? false,
             mode: cached?.mode ?? .chill
         ) {
@@ -205,8 +207,9 @@ struct CustomCalendarView: View {
     }
 
     private var calendarLegend: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 11) {
             legendItem(color: .dataKcal, text: "Deficit")
+            legendItem(color: .dataOver, text: "Off target")
             legendItem(color: .dataProtein, text: "Protein")
             legendItem(color: .dataSteps, text: "10k steps")
             HStack(spacing: 4) {
@@ -217,6 +220,8 @@ struct CustomCalendarView: View {
             .font(.system(size: 11, weight: .bold))
             .foregroundColor(.appMuted)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .padding(.top, 4)
     }
 
@@ -350,8 +355,7 @@ struct CustomCalendarView: View {
                 stepTarget: targetSteps
             )
             newCache[dateID] = CachedDayInfo(
-                hasEntries: !dayFood.isEmpty,
-                calorieWin: progress.calorieWin,
+                calories: CalendarCalorieState.of(progress),
                 proteinWin: progress.proteinWin,
                 stepWin: progress.stepWin,
                 isPerfect: progress.isPerfectPastDay(),
@@ -411,8 +415,9 @@ private struct CalendarDayCell: View {
     var date: Date
     var isSelected: Bool
     var isFuture: Bool
-    var hasEntries: Bool
-    var calorieGoalMet: Bool
+    /// today or earlier: only such a day has results to show
+    var hasBegun: Bool
+    var calories: CalendarCalorieState
     var proteinGoalMet: Bool
     var stepsGoalMet: Bool
     var isPerfectDay: Bool
@@ -422,6 +427,10 @@ private struct CalendarDayCell: View {
     private var dayNumber: Int {
         Calendar.current.component(.day, from: date)
     }
+
+    private var hasEntries: Bool { calories != .empty }
+    /// on target or off it: the circle is filled with a data colour
+    private var hasVerdict: Bool { calories == .onTarget || calories == .offTarget }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -461,11 +470,12 @@ private struct CalendarDayCell: View {
                 }
             }
 
-            if isFuture {
-                Color.clear.frame(height: 3)
+            if !hasBegun {
+                // as tall as the pips, so the plan badges of one week stay on one line
+                Color.clear.frame(height: isFuture ? 3 : 4)
             } else {
                 HStack(spacing: 2) {
-                    statusPip(isMet: calorieGoalMet, color: .dataKcal)
+                    statusPip(isMet: calories == .onTarget, color: .dataKcal)
                     statusPip(isMet: proteinGoalMet, color: .dataProtein)
                     statusPip(isMet: stepsGoalMet, color: .dataSteps)
                 }
@@ -528,8 +538,8 @@ private struct CalendarDayCell: View {
             Circle()
                 .fill(standardFillColor)
                 .frame(width: 32, height: 32)
-                // the day's calories glow in their colour (red when over); an empty day does not
-                .shadow(color: hasEntries ? standardFillColor.opacity(0.7) : .clear, radius: 6)
+                // the day's calories glow in their colour; an empty day and one that is still going on do not
+                .shadow(color: hasVerdict ? standardFillColor.opacity(0.7) : .clear, radius: 6)
 
             if proteinGoalMet {
                 Circle()
@@ -580,13 +590,14 @@ private struct CalendarDayCell: View {
         }
     }
 
-    /// the day's calories: the kcal colour when the goal is met, red when it is not
+    /// the day's calories: the kcal colour on target, red off it, grey while the day is still going on
     private var standardFillColor: Color {
-        guard hasEntries else {
-            return Color.appMuted.opacity(0.15)
+        switch calories {
+        case .empty: return Color.appMuted.opacity(0.15)
+        case .open: return Color.appMuted.opacity(0.34)
+        case .onTarget: return Color.dataKcal.opacity(0.82)
+        case .offTarget: return Color.dataOver.opacity(0.82)
         }
-
-        return calorieGoalMet ? Color.dataKcal.opacity(0.82) : Color.dataOver.opacity(0.82)
     }
 
     private var dayTextColor: Color {
@@ -595,8 +606,8 @@ private struct CalendarDayCell: View {
             return .appAccentText
         }
 
-        // on a filled data circle the number takes the CTA text colour; on an empty day it is plain text
-        return hasEntries ? .appAccentText : .appText
+        // on a filled data circle the number takes the CTA text colour; on a grey one it is plain text
+        return hasVerdict ? .appAccentText : .appText
     }
 
     private var perfectGlowColor: Color {

@@ -408,7 +408,8 @@ enum DataImporter {
         if let section = file.bodyMetrics {
             let existing = try context.fetch(FetchDescriptor<BodyMetricEntry>())
             let byID = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            var byDay = Dictionary(existing.map { (dayID($0.date), $0) }, uniquingKeysWith: { first, _ in first })
+            let ledger = DayZoneStore.current()
+            var byDay = Dictionary(existing.map { (ledger.day(containing: $0.date), $0) }, uniquingKeysWith: { first, _ in first })
             for _ in 0..<section.unreadable { note(.bodyMetrics, .unreadable) }
             for record in section.items {
                 guard let weight = record.weightKg, weight > 0, let day = resolveDay(record.day, record.date) else {
@@ -435,8 +436,10 @@ enum DataImporter {
                     continue
                 }
                 note(.bodyMetrics, .new)
+                // the file knows the day; a moment this phone would put on another day gives way to that day's noon
+                let moment = record.date.flatMap { ledger.day(containing: $0) == day.id ? $0 : nil }
                 let entry = BodyMetricEntry(
-                    date: record.date ?? Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: day.date) ?? day.date,
+                    date: moment ?? WeighInDay.noon(of: day.id) ?? day.date,
                     weightKg: weight, bodyFatPercent: record.bodyFatPercent, musclePercent: record.musclePercent,
                     waterPercent: record.waterPercent, visceralFat: record.visceralFat, metabolicAge: record.metabolicAge,
                     note: record.note ?? "", source: record.source ?? "Manual"

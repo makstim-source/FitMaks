@@ -62,6 +62,8 @@ final class HomeViewModel {
     var isShowingGoalBreakdown = false
     var isShowingWeeklyReport = false
     var calendarReportDate: Date?
+    /// steps of the week picked in the calendar: the home screen keeps only the last 30 days
+    var reportWeekSteps: [String: Double] = [:]
     var isShowingPaywall = false
     var selectedGoalBreakdownSection: DailyGoalBreakdownSection = .calories
     var aiErrorMessage: String?
@@ -660,7 +662,7 @@ final class HomeViewModel {
     }
 
     var lastWeighInDate: Date? {
-        allBodyMetrics.lazy.filter { $0.weightKg > 0 }.map(\.date).max()
+        allBodyMetrics.lazy.filter { $0.weightKg > 0 }.map(\.date).max().map { WeighInDay.date(for: $0) }
     }
 
     // MARK: - Day Management
@@ -733,8 +735,45 @@ final class HomeViewModel {
             date: date,
             allFoodEntries: allFoodEntries, allTrainingEntries: allTrainingEntries,
             setupIndex: setupIndex, baseCaloriesGoal: baseCaloriesGoal, baseProteinGoal: baseProteinGoal,
-            stepsIndex: homeWeeklySteps, activityLevel: settings.activityLevel
+            stepsIndex: homeWeeklySteps.merging(reportWeekSteps) { _, week in week },
+            activityLevel: settings.activityLevel
         )
+    }
+
+    /// Opens the report picked in the calendar: the last seven days, or the week of an earlier date. A week further
+    /// back than the home screen's 30 days first gets its steps from Health, otherwise it would show no step wins.
+    func openCalendarReport(for date: Date) {
+        isShowingCalendar = false
+        calendarReportDate = date
+        reportWeekSteps = [:]
+
+        // the calendar has to be gone before the next sheet can come up
+        let closingTime = 0.4
+        guard !Calendar.current.isDateInToday(date), let week = WeeklyReportData.week(containing: date) else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + closingTime) { self.isShowingWeeklyReport = true }
+            return
+        }
+
+        let closed = DispatchTime.now() + closingTime
+        let opening = ReportOpening { [weak self] in self?.isShowingWeeklyReport = true }
+        HealthKitManager.shared.fetchSteps(from: week.monday, to: week.sunday) { [weak self] steps in
+            DispatchQueue.main.async {
+                self?.reportWeekSteps = steps
+                DispatchQueue.main.asyncAfter(deadline: max(closed, .now())) { opening.open() }
+            }
+        }
+        // Health can be slow to answer: the report opens anyway and the steps join it when they come
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { opening.open() }
+    }
+
+    /// Lets the first of two callers open the report, once.
+    private final class ReportOpening {
+        private var action: (() -> Void)?
+        init(_ action: @escaping () -> Void) { self.action = action }
+        func open() {
+            action?()
+            action = nil
+        }
     }
 
     var activeWeeklyReport: WeeklyReportData? {
@@ -745,11 +784,7 @@ final class HomeViewModel {
     }
 
     func weightEntriesForReport(_ report: WeeklyReportData) -> [(date: String, weight: Double)] {
-        let calendar = Calendar.current
-        return allBodyMetrics
-            .filter { calendar.startOfDay(for: $0.date) >= report.weekStart && calendar.startOfDay(for: $0.date) <= report.weekEnd }
-            .sorted { $0.date < $1.date }
-            .map { (DateFormatter.yyyyMMdd.string(from: $0.date), $0.weightKg) }
+        WeighInDay.entries(of: allBodyMetrics, from: report.weekStart, to: report.weekEnd)
     }
 
     func avgTrainingCaloriesForReport(_ report: WeeklyReportData) -> Double {
@@ -799,9 +834,10 @@ extension HomeViewModel {
     }
 
     func rebuildAdaptiveEstimate(today: Date = Date()) {
+        let ledger = DayZoneStore.current()
         let weighIns = allBodyMetrics
             .filter { $0.weightKg > 0 }
-            .map { AdaptiveCalories.WeighIn(date: $0.date, kg: $0.weightKg) }
+            .map { AdaptiveCalories.WeighIn(date: WeighInDay.date(for: $0.date, ledger: ledger), kg: $0.weightKg) }
         cachedAdaptiveEstimate = AdaptiveCalories.estimate(
             days: adaptiveDayInputs(today: today),
             weighIns: weighIns,
@@ -843,7 +879,9 @@ extension HomeViewModel {
 
         HealthKitManager.shared.fetchBodyMetrics(from: start, to: now) { [weak self] snapshots in
             guard let self else { return }
-            let newSnapshots = Self.healthWeightsToImport(snapshots, existingDates: metrics.map(\.date), after: lastSync, calendar: calendar)
+            let newSnapshots = Self.healthWeightsToImport(
+                snapshots, existingDates: metrics.map(\.date), after: lastSync, ledger: DayZoneStore.current()
+            )
             UserDefaults.standard.set(now, forKey: "lastHealthWeightSyncDate")
             guard let latest = newSnapshots.last else { return }
 
@@ -857,7 +895,8 @@ extension HomeViewModel {
 
             let currentLatest = metrics.map(\.date).max()
             if BodyMetricProfileSync.shouldPromoteProfileWeight(
-                candidateDate: latest.date, currentLatestDate: currentLatest
+                candidateDate: WeighInDay.date(for: latest.date),
+                currentLatestDate: currentLatest.map { WeighInDay.date(for: $0) }
             ) { self.onWeightChanged?(latest.weightKg) }
 
             self.sendWeightSyncNotification(snapshot: latest, count: newSnapshots.count)
@@ -871,12 +910,12 @@ extension HomeViewModel {
         _ snapshots: [HealthBodyMetricSnapshot],
         existingDates: [Date],
         after lastSync: Date,
-        calendar: Calendar = .current
+        ledger: DayZoneLedger = DayZoneLedger(baseZone: TimeZone.current.identifier)
     ) -> [HealthBodyMetricSnapshot] {
-        var knownDays = Set(existingDates.map { calendar.startOfDay(for: $0) })
+        var knownDays = Set(existingDates.map { ledger.day(containing: $0) })
         var result: [HealthBodyMetricSnapshot] = []
         for snapshot in snapshots.sorted(by: { $0.date < $1.date }) where snapshot.date > lastSync && snapshot.weightKg > 0 {
-            let day = calendar.startOfDay(for: snapshot.date)
+            let day = ledger.day(containing: snapshot.date)
             guard !knownDays.contains(day) else { continue }
             knownDays.insert(day)
             result.append(snapshot)

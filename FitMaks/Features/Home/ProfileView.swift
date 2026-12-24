@@ -94,16 +94,31 @@ struct ProfileView: View {
         NutritionCalculator.calorieAdjustment(for: goal)
     }
 
+    /// the same number the home screen counts by, with the minimum included
     var recommendedCalories: Double {
-        maintenanceCalories + goalAdjustment
+        NutritionCalculator.recommendedCalories(
+            gender: gender,
+            age: age,
+            weight: weight,
+            height: height,
+            activityLevel: activityLevel,
+            goal: goal
+        )
+    }
+
+    /// the goal would take the target below the minimum the app ever sets
+    private var isAtMinimumCalories: Bool {
+        maintenanceCalories + goalAdjustment < recommendedCalories
     }
 
     var recommendedProtein: Double {
         NutritionCalculator.recommendedProtein(weight: weight, goal: goal)
     }
 
+    /// what the target really adds or takes off, which is less than the goal's adjustment at the minimum
     private var weeklyWeightChangeKg: Double {
-        abs(goalAdjustment) * 7 / 7700
+        let change = recommendedCalories - maintenanceCalories
+        return (goalAdjustment < 0 ? max(-change, 0) : max(change, 0)) * 7 / AdaptiveCalories.kcalPerKg
     }
 
     /// the adaptive target has taken its first step and now sets the base calories
@@ -155,7 +170,7 @@ struct ProfileView: View {
 
     var bodyMetricReadoutTitle: String {
         guard let selectedBodyMetricForReadout else { return "Today" }
-        return selectedBodyMetricForReadout.date.formatted(.dateTime.day().month(.abbreviated))
+        return selectedBodyMetricForReadout.dayDate.formatted(.dateTime.day().month(.abbreviated))
     }
 
     var goalBadgeText: String {
@@ -336,6 +351,13 @@ struct ProfileView: View {
                 explanationRow(title: "BMR", value: "\(Int(bmr)) kcal", detail: "Your base burn at rest")
                 explanationRow(title: "Maintenance", value: "\(Int(maintenanceCalories)) kcal", detail: "\(selectedActivity.title) x\(String(format: "%.3g", selectedActivity.multiplier))")
                 explanationRow(title: "Adjustment", value: adjustmentText, detail: adjustmentDetail)
+                if isAtMinimumCalories {
+                    explanationRow(
+                        title: "Minimum",
+                        value: "\(Int(recommendedCalories)) kcal",
+                        detail: "The target never goes lower than this"
+                    )
+                }
                 explanationRow(title: "Protein", value: "\(Int(recommendedProtein))g", detail: proteinDetail, accent: .dataProtein)
             }
         }
@@ -428,7 +450,7 @@ struct ProfileView: View {
                                 .fill(Color.appText.opacity(sub.isPro ? 0.14 : 0.08))
                         )
 
-                    Text(AuthService.shared.isSignedIn ? "iCloud sync" : "Local only")
+                    Text(AuthService.shared.isSignedIn ? "Signed in" : "Not signed in")
                         .font(.caption2)
                         .fontWeight(.heavy)
                         .foregroundColor(.appMuted)

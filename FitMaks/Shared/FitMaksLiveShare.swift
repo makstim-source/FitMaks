@@ -1866,6 +1866,7 @@ private struct FitMaksLiveWeeklyCard: View {
         var parts: [String] = []
         if cardioDays > 0 { parts.append("🏃 \(cardioDays)× cardio") }
         if strengthDays > 0 { parts.append("🏋️ \(strengthDays)× gym") }
+        if hybridDays > 0 { parts.append("🏃🏋️ \(hybridDays)× cardio + gym") }
         if chillDays > 0 { parts.append("💤 \(chillDays)× chill") }
         return parts
     }
@@ -1880,6 +1881,11 @@ private struct FitMaksLiveWeeklyCard: View {
 
     private var strengthDays: Int {
         snapshot.dayResults.filter { $0.modeLabel.localizedCaseInsensitiveContains("strength") }.count
+    }
+
+    /// a day with both cardio and gym is labelled "Hybrid"
+    private var hybridDays: Int {
+        snapshot.dayResults.filter { $0.modeLabel.localizedCaseInsensitiveContains("hybrid") }.count
     }
 
     private func weeklyStatCard(

@@ -19,13 +19,8 @@ struct StatsMetricGrid: View {
 }
 
 struct StatsLast7DaysReportButton: View {
-    let dateRange: String
-    let weeklyScore: Int
-    let perfectDays: Int
-    let calorieWins: Int
-    let proteinWins: Int
-    let stepWins: Int
-    let scoreColor: Color
+    /// the very report the tap opens, so the row and the report never disagree
+    let report: WeeklyReportData
     let action: () -> Void
 
     var body: some View {
@@ -36,13 +31,13 @@ struct StatsLast7DaysReportButton: View {
                         .font(.system(size: 17, weight: .black))
                         .foregroundColor(.appText)
 
-                    Text(dateRange)
+                    Text(report.dateRangeLabel)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(.appMuted)
 
-                    Text("\(weeklyScore)% score · \(perfectDays)/7 perfect days")
+                    Text("\(report.weeklyScore)% score · \(report.perfectDays)/\(report.days.count) perfect days")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(scoreColor)
+                        .foregroundColor(report.isLowScore ? .dataOver : .appMuted)
                 }
 
                 Spacer(minLength: 10)

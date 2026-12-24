@@ -16,8 +16,12 @@ enum NutritionCalculator {
             height: height,
             activityLevel: activityLevel
         ) + calorieAdjustment(for: goal)
-        let floor: Double = gender == "Female" ? 1200 : 1500
-        return max(raw, floor)
+        return max(raw, minimumCalories(gender: gender))
+    }
+
+    /// No target the app works out goes below this, whatever the goal takes off.
+    static func minimumCalories(gender: String) -> Double {
+        gender == "Female" ? 1200 : 1500
     }
 
     static func maintenanceCalories(

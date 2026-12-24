@@ -260,6 +260,8 @@ struct ContentView: View {
                 selectedDate: viewModel.selectedDate,
                 processingItems: $viewModel.fridgeProcessingItems,
                 pendingAIReview: $viewModel.pendingAIReview,
+                aiErrorMessage: $viewModel.aiErrorMessage,
+                isShowingPaywall: $viewModel.isShowingPaywall,
                 onProcessQueue: viewModel.processFridgeQueue,
                 onScanReceiptQueue: viewModel.processReceiptQueue,
                 onConfirmReview: { review, items in viewModel.confirmAIReview(review, selectedItems: items) },
@@ -417,8 +419,9 @@ struct ContentView: View {
         } message: {
             Text("Food, training, and the selected plan for this day will be deleted.")
         }
-        .alert("AI Error", isPresented: Binding(
-            get: { viewModel.aiErrorMessage != nil },
+        .alert(AIConsent.alertTitle(for: viewModel.aiErrorMessage), isPresented: Binding(
+            // My Food covers this screen and shows these messages itself
+            get: { viewModel.aiErrorMessage != nil && !viewModel.isShowingMyFood },
             set: { if !$0 { viewModel.aiErrorMessage = nil } }
         )) {
             Button("OK", role: .cancel) {}
@@ -498,7 +501,10 @@ struct ContentView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $viewModel.isShowingPaywall) {
+        .sheet(isPresented: Binding(
+            get: { viewModel.isShowingPaywall && !viewModel.isShowingMyFood },
+            set: { viewModel.isShowingPaywall = $0 }
+        )) {
             PaywallView()
         }
         .background {
@@ -535,13 +541,7 @@ struct ContentView: View {
                 targetSteps: targetSteps,
                 allSetups: allDailySetups,
                 onVisibleMonth: { monthStart in requestHistory(monthStart) },
-                onWeeklyReport: { monday in
-                    viewModel.isShowingCalendar = false
-                    viewModel.calendarReportDate = monday
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        viewModel.isShowingWeeklyReport = true
-                    }
-                }
+                onWeeklyReport: { date in viewModel.openCalendarReport(for: date) }
             )
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)

@@ -21,6 +21,8 @@ struct StatsView: View {
     @State private var livePayload: FitMaksSharePayload?
     @State private var cachedStats: [WeekStat] = []
     @State private var cachedLast30Stats: [WeekStat] = []
+    /// the seven finished days up to yesterday, the same report the row below opens
+    @State private var lastSevenDaysReport: WeeklyReportData?
     @State private var cachedAchievements: StatsAchievementCollection?
     @State private var aiInsight: String?
     @State private var aiInsightLoading = false
@@ -48,7 +50,6 @@ struct StatsView: View {
     var stepWins: Int { cachedWins.steps }
     var completedChecks: Int { cachedWins.calories + cachedWins.protein + cachedWins.steps }
     var totalChecks: Int { stats.count * 3 }
-    var weeklyScore: Int { Int((Double(completedChecks) / Double(max(totalChecks, 1)) * 100).rounded()) }
     var avgCalories: Double { cachedWins.avgCalories }
     var totalSteps: Double { cachedWins.totalSteps }
     var remainingChecks: Int { max(totalChecks - completedChecks, 0) }
@@ -113,16 +114,10 @@ struct StatsView: View {
                                 )
                             }
                         )
-                        StatsLast7DaysReportButton(
-                            dateRange: statsDateRangeLabel,
-                            weeklyScore: weeklyScore,
-                            perfectDays: stats.filter { $0.isPerfect }.count,
-                            calorieWins: calorieWins,
-                            proteinWins: proteinWins,
-                            stepWins: stepWins,
-                            scoreColor: scoreColor(for: weeklyScore)
-                        ) {
-                            onLast7DaysReport?()
+                        if let report = lastSevenDaysReport {
+                            StatsLast7DaysReportButton(report: report) {
+                                onLast7DaysReport?()
+                            }
                         }
                         StatsWeeklyArena(stats: stats)
                         StatsFuelChart(stats: stats)
@@ -209,21 +204,6 @@ struct StatsView: View {
 
     // MARK: - AI Insight
 
-    private var statsDateRangeLabel: String {
-        guard let first = stats.first?.date, let last = stats.last?.date else {
-            return "Last 7 days"
-        }
-
-        let earlier = min(first, last)
-        let later = max(first, last)
-        return "\(StatsFormatters.shortDay(earlier)) — \(StatsFormatters.shortDay(later))"
-    }
-
-    /// The report row is navigation, so its score line stays neutral; only a weak week (under 60%) turns red.
-    private func scoreColor(for score: Int) -> Color {
-        score < 60 ? .dataOver : .appMuted
-    }
-
     private var statsAIInsightCard: some View {
         let isPro = SubscriptionManager.shared.isPro
         return VStack(alignment: .leading, spacing: 12) {
@@ -267,7 +247,8 @@ struct StatsView: View {
                     Text(aiInsightError)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.dataOver.opacity(0.8))
+                        // turned off by the person is not an error
+                        .foregroundColor(aiInsightError == AIConsent.declinedMessage ? .appMuted : .dataOver.opacity(0.8))
                 }
             } else {
                 ZStack {
@@ -308,43 +289,37 @@ struct StatsView: View {
 
     private func loadAIInsight() async {
         guard !aiInsightLoading, aiInsight == nil else { return }
+        // it starts by itself when the screen opens: after a "Not now" it waits for the person to turn AI on
+        guard !AIConsent.shared.isDeclined else {
+            aiInsightError = AIConsent.declinedMessage
+            return
+        }
+        // the seven finished days, like the report above it: half of today would read as a day of undereating
+        guard let report = lastSevenDaysReport else {
+            aiInsightError = "Nothing logged in the last 7 days yet."
+            return
+        }
         aiInsightLoading = true
 
+        let trackedDays = report.loggedDays.count
         let calendar = Calendar.current
-        let sevenDaysAgo = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -6, to: Date()) ?? Date())
-        let weightData = bodyMetrics
-            .filter { $0.date >= sevenDaysAgo }
-            .sorted { $0.date < $1.date }
-            .map { (DateFormatter.yyyyMMdd.string(from: $0.date), $0.weightKg) }
-
-        let trackedDays = stats.filter(\.hasFood)
-        let trackedCount = Double(max(trackedDays.count, 1))
-        let avgCalTracked = trackedDays.map(\.consumed).reduce(0, +) / trackedCount
-        let avgProtTracked = trackedDays.map(\.protein).reduce(0, +) / trackedCount
-
-        let recentFood = allFoodEntries.filter { $0.date >= sevenDaysAgo }
-        let totalCarbs = recentFood.reduce(0.0) { $0 + $1.carbs }
-        let totalFat = recentFood.reduce(0.0) { $0 + $1.fat }
-        let avgCarbsVal = totalCarbs / trackedCount
-        let avgFatVal = totalFat / trackedCount
-
-        let recentTraining = allTrainingEntries.filter { $0.date >= sevenDaysAgo }
-        let totalTrainingCal = recentTraining.reduce(0.0) { $0 + $1.caloriesBurned }
-        let avgTrainingCal = totalTrainingCal / Double(max(stats.count, 1))
+        let trainingCalories = allTrainingEntries
+            .filter { (report.weekStart...report.weekEnd).contains(calendar.startOfDay(for: $0.date)) }
+            .reduce(0.0) { $0 + $1.caloriesBurned }
 
         let (result, error) = await GeminiService.shared.generateNutritionWeightReportAsync(
-            dateRange: "Last 7 days (\(trackedDays.count) days with food logged)",
-            avgCalories: Int(avgCalTracked),
+            dateRange: "Last 7 days (\(trackedDays) days with food logged)",
+            avgCalories: Int(report.avgCalories),
             targetCalories: Int(baseCalories),
-            avgProtein: Int(avgProtTracked),
+            avgProtein: Int(report.avgProtein),
             targetProtein: Int(baseProtein),
-            avgCarbs: Int(avgCarbsVal),
-            avgFat: Int(avgFatVal),
-            avgTrainingCalories: Int(avgTrainingCal),
-            weightEntries: weightData,
-            weeklyScore: weeklyScore,
-            perfectDays: stats.filter(\.isPerfect).count,
-            totalDays: trackedDays.count,
+            avgCarbs: Int(report.avgCarbs),
+            avgFat: Int(report.avgFat),
+            avgTrainingCalories: Int(trainingCalories / Double(max(report.days.count, 1))),
+            weightEntries: WeighInDay.entries(of: bodyMetrics, from: report.weekStart, to: report.weekEnd),
+            weeklyScore: report.weeklyScore,
+            perfectDays: report.perfectDays,
+            totalDays: trackedDays,
             userName: AuthService.shared.displayName
         )
         aiInsightLoading = false
@@ -406,6 +381,16 @@ struct StatsView: View {
 
         cachedStats = newStats
         cachedLast30Stats = newLast30
+        lastSevenDaysReport = WeeklyReportData.trailingDays(
+            endingOn: calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date(),
+            allFoodEntries: allFoodEntries,
+            allTrainingEntries: allTrainingEntries,
+            setupIndex: index,
+            baseCaloriesGoal: baseCalories,
+            baseProteinGoal: baseProtein,
+            stepsIndex: weeklySteps,
+            activityLevel: activityLevel
+        )
         cachedAchievements = AchievementEngine.achievementCollection(
             last30Stats: newLast30,
             recentSevenDayStats: newStats,

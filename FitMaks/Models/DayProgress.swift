@@ -112,6 +112,27 @@ struct DayProgress: Equatable, Identifiable {
     }
 }
 
+/// What a calendar day says about its calories. A day that is not over yet gets no verdict until the limit is passed:
+/// breakfast is not a failed day.
+enum CalendarCalorieState: Equatable {
+    /// nothing logged
+    case empty
+    /// food is there, but the day is still going on or has not come yet
+    case open
+    case onTarget
+    case offTarget
+
+    static func of(_ progress: DayProgress, now: Date = Date(), calendar: Calendar = .current) -> CalendarCalorieState {
+        guard progress.hasFood else { return .empty }
+        let today = calendar.startOfDay(for: now)
+        let day = calendar.startOfDay(for: progress.date)
+        guard day <= today else { return .open }
+        if progress.calorieWin { return .onTarget }
+        if day == today, progress.consumed <= progress.calorieGraceLimit { return .open }
+        return .offTarget
+    }
+}
+
 enum DayProgressEngine {
     static let defaultStepTarget: Double = 10_000
     static let gymStepBonus: Double = 5_000

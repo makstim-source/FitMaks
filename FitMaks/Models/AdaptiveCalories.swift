@@ -94,7 +94,7 @@ enum AdaptiveCalories {
         let averageBonus = loggedDays.isEmpty ? 0 : loggedDays.reduce(0) { $0 + $1.calorieBonus } / Double(loggedDays.count)
         let slopePerDay = slope(points)
         let dailySpend = averageIntake - slopePerDay * kcalPerKg
-        let floor: Double = gender == "Female" ? 1200 : 1500
+        let floor = NutritionCalculator.minimumCalories(gender: gender)
         let rawSuggestion = dailySpend - averageBonus + NutritionCalculator.calorieAdjustment(for: goal)
         let suggestedBase = max((rawSuggestion / 10).rounded() * 10, floor)
 

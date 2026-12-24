@@ -36,6 +36,14 @@ import Foundation
         UserDefaults.standard.set(current + count, forKey: scanCountKey)
     }
 
+    /// A scan the person did not allow never went out, so it is not used up.
+    static func refundScans(_ count: Int) {
+        guard !SubscriptionManager.shared.isPro else { return }
+        resetIfNewDay()
+        let current = UserDefaults.standard.integer(forKey: scanCountKey)
+        UserDefaults.standard.set(max(current - count, 0), forKey: scanCountKey)
+    }
+
     private static func resetIfNewDay() {
         let today = DateFormatter.yyyyMMdd.string(from: Date())
         let stored = UserDefaults.standard.string(forKey: scanDateKey) ?? ""

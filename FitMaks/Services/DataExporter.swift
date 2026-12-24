@@ -194,6 +194,7 @@ enum DataExporter {
         let food = try context.fetch(FetchDescriptor<FoodEntry>(sortBy: [SortDescriptor(\.date)]))
         let training = try context.fetch(FetchDescriptor<TrainingEntry>(sortBy: [SortDescriptor(\.date)]))
         let metrics = try context.fetch(FetchDescriptor<BodyMetricEntry>(sortBy: [SortDescriptor(\.date)]))
+        let ledger = DayZoneStore.current()
         let setups = try context.fetch(FetchDescriptor<DailySetup>(sortBy: [SortDescriptor(\.dateID)]))
         let fridge = try context.fetch(FetchDescriptor<FavoriteFood>(sortBy: [SortDescriptor(\.name)]))
         let meals = try context.fetch(FetchDescriptor<SavedRecipe>(sortBy: [SortDescriptor(\.name)]))
@@ -294,7 +295,7 @@ enum DataExporter {
                          duration: $0.duration, summary: $0.aiSummary)
             },
             bodyMetrics: metrics.map {
-                BodyMetric(id: $0.id, day: day($0.date), date: $0.date, weightKg: $0.weightKg, bodyFatPercent: $0.bodyFatPercent,
+                BodyMetric(id: $0.id, day: ledger.day(containing: $0.date), date: $0.date, weightKg: $0.weightKg, bodyFatPercent: $0.bodyFatPercent,
                            musclePercent: $0.musclePercent, waterPercent: $0.waterPercent, visceralFat: $0.visceralFat,
                            metabolicAge: $0.metabolicAge, source: $0.source, note: $0.note)
             },

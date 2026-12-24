@@ -3,7 +3,7 @@ import StoreKit
 import SwiftData
 import UniformTypeIdentifiers
 
-private struct ExportedFile: Identifiable {
+struct ExportedDataFile: Identifiable {
     let url: URL
     var id: String { url.path }
 }
@@ -15,9 +15,10 @@ struct AppSettingsView: View {
     @State private var isShowingThemeSelection = false
     @State private var isShowingPaywall = false
     @State private var isShowingSignOutConfirm = false
-    @State private var isShowingDeleteConfirm = false
+    @State private var isShowingDeleteData = false
+    @State private var isShowingAIConsent = false
     @State private var isExporting = false
-    @State private var exportedFile: ExportedFile?
+    @State private var exportedFile: ExportedDataFile?
     @State private var exportError: String?
     @State private var isPickingImportFile = false
     @State private var importRequest: DataImportRequest?
@@ -54,6 +55,7 @@ struct AppSettingsView: View {
                             themeCard
                         }
                         accountCard
+                        aiCard
                         dataCard
                         supportCard
                     }
@@ -103,15 +105,17 @@ struct AppSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your data stays on this device, but iCloud sync will stop until you sign in again.")
+            Text("Your diary stays on this device and keeps syncing through your own iCloud. Only the link to your Apple ID is removed.")
         }
-        .alert("Delete Account", isPresented: $isShowingDeleteConfirm) {
-            Button("Delete", role: .destructive) {
-                AuthService.shared.signOut()
+        .sheet(isPresented: $isShowingAIConsent) {
+            aiConsentSheet
+        }
+        .sheet(isPresented: $isShowingDeleteData) {
+            DeleteDataSheet(isSignedIn: AuthService.shared.isSignedIn) {
+                isShowingDeleteData = false
+                DataEraser.shared.begin()
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This removes your Apple ID link from ShapeForge. Your local data stays on this device. To fully delete iCloud data, go to Settings → Apple ID → iCloud → Manage Storage.")
+            .presentationDetents([.large])
         }
     }
 
@@ -261,7 +265,7 @@ struct AppSettingsView: View {
                             .fontWeight(.heavy)
                             .foregroundColor(.appText)
 
-                        Text(AuthService.shared.email ?? "iCloud sync active")
+                        Text(AuthService.shared.email ?? "Signed in with Apple")
                             .font(.caption)
                             .fontWeight(.semibold)
                             .foregroundColor(.appMuted)
@@ -271,7 +275,7 @@ struct AppSettingsView: View {
                             .fontWeight(.heavy)
                             .foregroundColor(.appText)
 
-                        Text("Data is local only")
+                        Text("Your diary syncs through your own iCloud anyway")
                             .font(.caption)
                             .fontWeight(.semibold)
                             .foregroundColor(.appMuted)
@@ -300,23 +304,7 @@ struct AppSettingsView: View {
                 }
                 .buttonStyle(.plain)
 
-                Button {
-                    isShowingDeleteConfirm = true
-                } label: {
-                    HStack {
-                        Image(systemName: "trash")
-                            .font(.system(size: 14, weight: .bold))
-                        Text("Delete Account")
-                            .font(.subheadline)
-                            .fontWeight(.heavy)
-                    }
-                    .foregroundColor(.dataOver)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.dataOver.opacity(0.08)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.dataOver.opacity(0.18), lineWidth: 1))
-                }
-                .buttonStyle(.plain)
+                deleteButton("Delete Account and Data")
             } else {
                 Button {
                     AuthService.shared.startSignIn()
@@ -412,9 +400,108 @@ struct AppSettingsView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.dataOver)
             }
+
+            // signed in, the same button sits with the account
+            if !AuthService.shared.isSignedIn {
+                deleteButton("Delete All Data")
+            }
         }
         .padding(18)
         .background(cardBackground)
+    }
+
+    private func deleteButton(_ title: String) -> some View {
+        Button {
+            isShowingDeleteData = true
+        } label: {
+            HStack {
+                Image(systemName: "trash")
+                    .font(.system(size: 14, weight: .bold))
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.heavy)
+            }
+            .foregroundColor(.dataOver)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Color.dataOver.opacity(0.08)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.dataOver.opacity(0.18), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("deleteDataButton")
+    }
+
+    // MARK: - AI and the data it gets
+
+    private var aiStatus: String {
+        let consent = AIConsent.shared
+        guard let decision = consent.decision else { return "Not allowed yet: ShapeForge asks before the first scan" }
+        let day = consent.decidedAt.map { " since \($0.formatted(date: .abbreviated, time: .omitted))" } ?? ""
+        return decision == .allowed ? "On\(day). See what is sent" : "Off\(day). Nothing is sent"
+    }
+
+    private var aiCard: some View {
+        Button {
+            isShowingAIConsent = true
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Color.appText.opacity(0.10))
+
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.appText)
+                }
+                .frame(width: 44, height: 44)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("AI and your data")
+                        .font(.headline)
+                        .fontWeight(.heavy)
+                        .foregroundColor(.appText)
+
+                    Text(aiStatus)
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.appMuted)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundColor(.appMuted)
+            }
+            .padding(16)
+            .background(cardBackground)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("aiConsentRow")
+    }
+
+    private var aiConsentSheet: some View {
+        ZStack {
+            LinearGradient(
+                colors: [.appBackgroundStart, .appBackgroundMid, .appBackgroundEnd],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                AIConsentCard(isAllowed: AIConsent.shared.isAllowed) { allowed in
+                    AIConsent.shared.decide(allowed)
+                    isShowingAIConsent = false
+                }
+                .padding(.top, 10)
+            }
+        }
+        .preferredColorScheme(AppTheme.current.palette.preferredScheme)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     private func exportData() {
@@ -422,7 +509,7 @@ struct AppSettingsView: View {
         exportError = nil
         Task {
             do {
-                exportedFile = ExportedFile(url: try await DataExporter.makeFile(context: modelContext))
+                exportedFile = ExportedDataFile(url: try await DataExporter.makeFile(context: modelContext))
             } catch {
                 exportError = "Could not prepare the file: \(error.localizedDescription)"
             }
@@ -452,7 +539,7 @@ struct AppSettingsView: View {
                     .foregroundColor(.appMuted)
             }
 
-            Link(destination: URL(string: "https://aback-spot-4bb.notion.site/Privacy-Policy-for-ShapeForge-34bd5554b61f80a49697e680e256a038")!) {
+            Link(destination: AIConsentCard.privacyPolicy) {
                 settingsLinkRow(title: "Privacy Policy", icon: "hand.raised.fill")
             }
 

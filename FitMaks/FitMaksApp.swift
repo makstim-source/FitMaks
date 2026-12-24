@@ -33,7 +33,10 @@ struct FitMaksApp: App {
         WindowGroup {
             ZStack {
                 Group {
-                    if !hasSeenSignIn {
+                    if DataEraser.shared.isErasing {
+                        ErasingDataView()
+                            .transition(.opacity)
+                    } else if !hasSeenSignIn {
                         SignInView {
                             withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
                                 hasSeenSignIn = true
@@ -69,8 +72,9 @@ struct FitMaksApp: App {
                 DataImportInbox.shared.pending = DataImportRequest(url: url)
             }
             .task {
-                await SubscriptionManager.shared.loadProducts()
-                await SubscriptionManager.shared.refreshEntitlements()
+                // prices come from the App Store in their own time (up to seven seconds without an answer): the diary
+                // does not wait for them. What the person already bought is read when the manager is created.
+                Task { await SubscriptionManager.shared.loadProducts() }
                 guard isShowingLaunchSplash else { return }
                 try? await Task.sleep(nanoseconds: 350_000_000)
                 withAnimation(.easeInOut(duration: 0.42)) {

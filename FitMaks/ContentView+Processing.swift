@@ -173,7 +173,7 @@ extension HomeViewModel {
                         }
 
                         guard let results, !results.isEmpty else {
-                            aiErrorMessage = AIProcessingEngine.friendlyError(error, fallback: "Food analysis failed. Please try again.")
+                            reportAIFailure(error, fallback: "Food analysis failed. Please try again.", usedFreeScan: true)
                             return
                         }
 
@@ -209,7 +209,7 @@ extension HomeViewModel {
                         let entryDate = item.targetDate ?? selectedDate
 
                         guard let result else {
-                            aiErrorMessage = AIProcessingEngine.friendlyError(error, fallback: "Workout analysis failed. Please try again.")
+                            reportAIFailure(error, fallback: "Workout analysis failed. Please try again.", usedFreeScan: false)
                             return
                         }
 
@@ -239,9 +239,26 @@ extension HomeViewModel {
         processQueue(items: [foodItem])
     }
 
-    func processFridgeQueue(items: [ProcessingItem]) {
-        guard AIUsageLimiter.canConsume(items.count) else { isShowingPaywall = true; return }
+    private func reportAIFailure(_ error: String?, fallback: String, usedFreeScan: Bool) {
+        if usedFreeScan, error == AIConsent.declinedMessage { AIUsageLimiter.refundScans(1) }
+        aiErrorMessage = AIProcessingEngine.friendlyError(error, fallback: fallback)
+    }
+
+    /// My Food puts the rows in the queue before asking: when the free scans are used up, they come out again
+    /// and the paywall opens instead of a row that would spin forever.
+    func holdFreeScans(for items: [ProcessingItem]) -> Bool {
+        guard AIUsageLimiter.canConsume(items.count) else {
+            let refused = Set(items.map(\.id))
+            withAnimation { fridgeProcessingItems.removeAll { refused.contains($0.id) } }
+            isShowingPaywall = true
+            return false
+        }
         AIUsageLimiter.recordScans(items.count)
+        return true
+    }
+
+    func processFridgeQueue(items: [ProcessingItem]) {
+        guard holdFreeScans(for: items) else { return }
         Task {
             await withTaskGroup(of: (UUID, [FoodResult]?, String?).self) { group in
                 for item in items {
@@ -260,7 +277,7 @@ extension HomeViewModel {
                         let originalImage = item.images.first ?? UIImage()
 
                         guard let results, !results.isEmpty else {
-                            aiErrorMessage = AIProcessingEngine.friendlyError(error, fallback: "My Food analysis failed. Please try again.")
+                            reportAIFailure(error, fallback: "My Food analysis failed. Please try again.", usedFreeScan: true)
                             return
                         }
 
@@ -276,8 +293,7 @@ extension HomeViewModel {
     }
 
     func processReceiptQueue(items: [ProcessingItem]) {
-        guard AIUsageLimiter.canConsume(items.count) else { isShowingPaywall = true; return }
-        AIUsageLimiter.recordScans(items.count)
+        guard holdFreeScans(for: items) else { return }
         Task {
             await withTaskGroup(of: (UUID, [FoodResult]?, String?).self) { group in
                 for item in items {
@@ -294,7 +310,7 @@ extension HomeViewModel {
                         }
 
                         guard let results, !results.isEmpty else {
-                            aiErrorMessage = AIProcessingEngine.friendlyError(error, fallback: "Receipt scan failed. Please try again.")
+                            reportAIFailure(error, fallback: "Receipt scan failed. Please try again.", usedFreeScan: true)
                             return
                         }
 
@@ -389,7 +405,8 @@ enum AIFallbackLogic {
             return foodResults.count == 1 && looksLikeWorkoutMisclassified(foodResults[0])
         }
 
-        return error != nil
+        // not allowed is not a stumble: asking the workout question would only bring the same window up again
+        return error != nil && error != AIConsent.declinedMessage
     }
 
     static func looksLikeWorkoutMisclassified(_ result: FoodResult) -> Bool {

@@ -1,13 +1,15 @@
 // ShapeForge AI proxy.
 //
 // The app calls POST /v1/models/<route>:generateContent with a Gemini request body.
-// This Worker checks the app token, limits requests per device and per IP, maps the
+// This Worker checks the app token, limits requests per device (a minute and a day) and per IP, maps the
 // route to the Gemini model set in wrangler.toml and forwards the body unchanged.
 // The Gemini key lives only here (secret GEMINI_API_KEY), never in the app.
 // Request and response bodies are passed through as bytes: never parsed, never logged.
 //
 // GET  /v1/access - list of accounts with permanent Pro (salted hashes; the app compares its own hash on the phone).
 // POST /v1/access - a TestFlight build claims a free place on that list, once, while enrollment is open.
+
+import { DurableObject } from "cloudflare:workers";
 
 const ROUTE = /^\/v1\/models\/([a-z]+):generateContent$/;
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
@@ -59,7 +61,10 @@ export default {
       return errorResponse(429, "Too many AI requests. Please wait a minute and try again.");
     }
 
-    const body = await request.arrayBuffer();
+    const [body, dayAllowed] = await Promise.all([request.arrayBuffer(), withinDayLimit(device, env)]);
+    if (!dayAllowed) {
+      return errorResponse(429, "You have reached today's AI limit. Please try again tomorrow.");
+    }
     if (body.byteLength === 0) {
       return errorResponse(400, "Empty request.");
     }
@@ -142,6 +147,43 @@ function accessResponse(body, cacheControl) {
   return new Response(JSON.stringify(body), {
     headers: { "content-type": "application/json", "cache-control": cacheControl },
   });
+}
+
+// Counts one device's AI requests for the current UTC day and forgets the device an hour after the day is over.
+export class DeviceDay extends DurableObject {
+  async take(limit) {
+    const today = new Date().toISOString().slice(0, 10);
+    const saved = await this.ctx.storage.get("day");
+    const used = saved && saved.date === today ? saved.used : 0;
+    if (used >= limit) {
+      return false;
+    }
+    await this.ctx.storage.put("day", { date: today, used: used + 1 });
+    if (used === 0) {
+      await this.ctx.storage.setAlarm(Date.parse(today) + 25 * 60 * 60 * 1000);
+    }
+    return true;
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+}
+
+// If the counter fails or does not answer in time (an outage, its own free daily limit), the request goes
+// through: the limits per minute still hold, and AI must not depend on a counter.
+async function withinDayLimit(device, env) {
+  const limit = Number(env.DEVICE_DAY_LIMIT || "0");
+  if (!env.DEVICE_DAY || !(limit > 0)) {
+    return true;
+  }
+  try {
+    const counter = env.DEVICE_DAY.get(env.DEVICE_DAY.idFromName(device));
+    return await Promise.race([counter.take(limit), scheduler.wait(1500).then(() => true)]);
+  } catch (error) {
+    console.error("day limit unavailable:", error?.message);
+    return true;
+  }
 }
 
 function modelFor(route, env) {

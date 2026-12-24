@@ -15,6 +15,9 @@ preview_urls = false
 FOOD_MODEL = "gemini-3.8-flash"
 GENERAL_MODEL = "gemini-3.5-flash-lite"
 
+# AI requests a day (UTC) from one device. "0" switches the day limit off.
+DEVICE_DAY_LIMIT = "200"
+
 # Permanent Pro (the owner): a TestFlight build may claim a place on the list until this date, and only while
 # fewer than ACCESS_PLACES accounts are on it. After that the list only changes by hand (see README).
 ACCESS_ENROLL_UNTIL = "2027-01-11T00:00:00Z"
@@ -23,6 +26,15 @@ ACCESS_PLACES = "1"
 [[kv_namespaces]]
 binding = "ACCESS"
 id = "dd2616e29ae34033a846195decfd63f4"
+
+# Day limit per device: one small counter per device. SQLite storage is the kind the free plan allows.
+[[durable_objects.bindings]]
+name = "DEVICE_DAY"
+class_name = "DeviceDay"
+
+[exports.DeviceDay]
+type = "durable-object"
+storage = "sqlite"
 
 # Per device: 20 AI requests a minute; per IP: 120 a minute.
 [[ratelimits]]
